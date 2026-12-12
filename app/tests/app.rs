@@ -405,7 +405,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(16), "expected migrations 0001..0016");
+    assert_eq!(latest, Some(17), "expected migrations 0001..0017");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -2536,7 +2536,7 @@ async fn marketing_pages_negotiate_markdown(pool: PgPool) {
     }
     let (_, _, body) =
         send(&router, Request::get("/").header(header::ACCEPT, "text/markdown").body(Body::empty()).unwrap()).await;
-    assert!(body.contains("Say what it does."));
+    assert!(body.contains("Nitpick reviews GitHub pull requests"));
     for path in ["/healthz", "/sitemap.xml"] {
         let (status, headers, _) =
             send(&router, Request::get(path).header(header::ACCEPT, "text/markdown").body(Body::empty()).unwrap())

@@ -1,4 +1,9 @@
 # Changelog
+
+## 2026-12-12 — Hosted site and deployment
+
+- Default to the light Nitpick site design while preserving explicit theme choices. Replace CapRover delivery with Kamal on prod-1, including Postgres 18, Mailgun and Turnstile.
+
 ## 2026-12-12 — Review navigation and identity
 
 - Restore the Nitpick robot and favicon, correct social titles, link repository PRs and retain the latest score between checks. Health probes follow the configured port.

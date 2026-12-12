@@ -3,17 +3,17 @@
   --bg: #ffffff;
   --bg-soft: #eef2f8;
   --fg: #0b0b0b;
-  --fg-muted: #78716c;
-  --border: #e7e5e4;
-  --border-strong: #d6d3d1;
+  --fg-muted: #5b6470;
+  --border: #d9e1ee;
+  --border-strong: #b0bfd1;
   --accent: #d63a00;
   --accent-fg: #ffffff;
   --accent-soft: #fdf1ea;
   --card: #ffffff;
   --shadow: 0 1px 2px rgba(0,0,0,.04);
   --radius: 12px;
-  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -43,7 +43,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
 p { margin: 0; }
 code { font-family: var(--mono); font-size: 13px; }
-.container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .muted { color: var(--fg-muted); }
 .small { font-size: 13px; }
 .icon { width: 1em; height: 1em; vertical-align: -0.15em; flex: none; }
@@ -85,7 +85,6 @@ code { font-family: var(--mono); font-size: 13px; }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 22px 22px; background-position: center; -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%); }
 .eyebrow { display: inline-block; font-size: 12px; font-weight: 500; color: var(--fg-muted); border: 1px solid var(--border); background: var(--card); padding: 3px 10px; border-radius: 999px; margin-bottom: 18px; font-family: var(--mono); }
 .hero .lede { font-size: 19px; margin-top: 24px; }
 .lede { font-size: 17px; color: var(--fg-muted); max-width: 620px; margin: 16px auto 0; }
@@ -330,7 +329,25 @@ img.account-avatar { object-fit: cover; }
   .settings-toc ul { flex-direction: row; flex-wrap: wrap; gap: 6px; }
   .settings-toc a { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; }
 }
-.review-example {width:min(100%,36rem); margin:2rem auto; padding:1.4rem; text-align:left; background:var(--bg-soft); border:2px solid var(--fg); box-shadow:5px 5px 0 var(--fg); border-radius:12px}
-.review-example code {color:var(--accent)}
+/* nitpick-site: ruled canvas, marker headline and pill actions. */
+main.container { border-inline: 1px solid var(--border); }
+.screen { min-height: auto; padding: 80px 0; gap: 0; }
+.hero h1 { font-size: clamp(36px, 5.2vw, 64px); letter-spacing: -.03em; line-height: 1.18; }
+.screen-title { font-size: clamp(28px, 3.2vw, 40px); }
+.screen-title-soft { background: #ff4500; color: white; padding: .02em .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cta { flex-wrap: wrap; }
+.screen > .btn { margin-top: 24px; }
+.btn, .btn-lg { border-radius: 999px; }
+:root:not([data-theme="dark"]) .btn-primary { background: #0b0b0b; border-color: #0b0b0b; color: white; }
+:root:not([data-theme="dark"]) .btn-primary:hover { background: #3a3f47; }
+.review-example {
+  width: min(100%, 38rem); margin: 40px auto 0; padding: clamp(18px, 4vw, 32px);
+  text-align: left; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+}
+.review-example code { display: block; color: var(--fg-muted); margin-bottom: 8px; }
+.review-example h2 { display: inline; background: #fff9d6; color: #0b0b0b; padding: 0 .18em; }
+.review-example p { margin-top: 10px; }
+.review-example p + code { margin-top: 22px; color: var(--accent); }
+@media (max-width: 720px) { .screen { padding: 56px 0; } }
 .panel textarea {display:block; width:100%; min-height:6rem; padding:.75rem; background:var(--bg);color:var(--fg);border:1px solid var(--border-strong); border-radius:8px}
 .panel label {display:block; margin-bottom:1rem}

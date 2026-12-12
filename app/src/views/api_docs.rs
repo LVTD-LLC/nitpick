@@ -19,7 +19,7 @@ pub fn swagger(state: &AppState, spec_url: &str) -> Markup {
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 meta name="robots" content="noindex";
                 title { "API reference · " (super::SITE_NAME) }
-                link rel="icon" href=(state.asset_url("favicon.svg")) type="image/svg+xml";
+                link rel="icon" href=(state.asset_url("favicon.png")) type="image/png";
                 link rel="stylesheet" href={ (SWAGGER_UI) "/swagger-ui.css" } integrity=(CSS_INTEGRITY) crossorigin="anonymous";
             }
             body {

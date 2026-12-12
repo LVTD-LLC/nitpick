@@ -65,7 +65,7 @@ code { font-family: var(--mono); font-size: 13px; }
 .header-inner { display: flex; align-items: center; gap: 24px; height: 56px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 .brand:hover { text-decoration: none; }
-.brand-icon { width: 20px; height: 20px; color: var(--accent); }
+.brand-icon { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; background: white; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .header-actions form { display: contents; }
 

@@ -25,12 +25,12 @@ use app_auth::User;
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 pub const SITE_NAME: &str = "Nitpick";
-pub const HOME_TITLE: &str = "Ship your SaaS in Rust";
+pub const HOME_TITLE: &str = "AI code review for GitHub pull requests";
 /// Search and link-preview summary for pages that do not pass their own description.
 pub const SITE_DESCRIPTION: &str =
     "AI code review for GitHub pull requests and local diffs, powered by your OpenRouter key.";
 /// Alt text for `assets/og-image.png`; update both together (see app/og-image/).
-const OG_IMAGE_ALT: &str = "Ship your SaaS in Rust.";
+const OG_IMAGE_ALT: &str = "AI code review for GitHub pull requests.";
 
 /// `08 Oct 2026`, for account and key listings.
 pub fn short_date(t: time::OffsetDateTime) -> String {
@@ -108,7 +108,7 @@ pub fn layout_with_metadata(
                 @if cfg!(feature = "blog") {
                     link rel="alternate" type="application/rss+xml" title={ (SITE_NAME) " Blog" } href="/blog/rss.xml";
                 }
-                link rel="icon" href=(state.asset_url("favicon.svg")) type="image/svg+xml";
+                link rel="icon" href=(state.asset_url("favicon.png")) type="image/png";
                 link rel="stylesheet" href=(state.asset_url("style.css"));
                 // Apply the saved theme before first paint to avoid a flash.
                 script { (PreEscaped(THEME_BOOT)) }
@@ -197,24 +197,27 @@ fn account_avatar(state: &AppState, user: &User) -> Markup {
 fn navbar(state: &AppState, page: &Page<'_>) -> Markup {
     let dashboard_active = page.path == "/dashboard";
     html! {
-        header class=(if page.user.is_some() { "site-header nav-account" } else { "site-header" }) {
-            div class="container header-inner" {
-                a class="brand" href="/" { (logo()) span { (SITE_NAME) } }
-                @if page.user.is_some() {
-                    nav class="primary-nav" aria-label="Main navigation" {
-                        a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { "Dashboard" }
-                    }
-                }
-                div class="header-actions" {
-                    nav class="resource-nav" aria-label="Resources" {
-                        @if cfg!(feature = "docs") { a class="nav-link" href="/docs" { "Docs" } }
-                        @if cfg!(feature = "blog") { a class="nav-link" href="/blog" { "Blog" } }
-                    }
-                    (account_actions(state, page))
-                }
-            }
-        }
+           header class=(if page.user.is_some() { "site-header nav-account" } else { "site-header" }) {
+               div class="container header-inner" {
+                   a class="brand" href="/" { img class="brand-icon" src=(state.asset_url("logo.png")) alt="" width="34" height="34"; span { (SITE_NAME) } }
+                   @if page.user.is_some() {
+                       nav class="primary-nav" aria-label="Main navigation" {
+                           a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { "Dashboard" }
+    @if cfg!(feature="api"){
+    a class="nav-item" href="/reviews" aria-current=[(page.path=="/reviews").then_some("page")]{"Reviews"}
     }
+                       }
+                   }
+                   div class="header-actions" {
+                       nav class="resource-nav" aria-label="Resources" {
+                           @if cfg!(feature = "docs") { a class="nav-link" href="/docs" { "Docs" } }
+                           @if cfg!(feature = "blog") { a class="nav-link" href="/blog" { "Blog" } }
+                       }
+                       (account_actions(state, page))
+                   }
+               }
+           }
+       }
 }
 
 /// The account menu when signed in, else sign-in and sign-up buttons.
@@ -252,13 +255,6 @@ fn account_actions(_: &AppState, _: &Page<'_>) -> Markup {
     html! {}
 }
 
-pub fn logo() -> Markup {
-    html! { svg class="icon brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {
-        path d="M3 17h18l-2 4H5l-2-4z" {}
-        path d="M5 17V9l7-5 7 5v8" {}
-        path d="M12 4v13" {}
-    } }
-}
 pub fn sun_icon() -> Markup {
     html! { svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" { circle cx="12" cy="12" r="4" {} path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" {} } }
 }

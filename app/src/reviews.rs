@@ -78,7 +78,7 @@ pub async fn page(State(s): State<SharedState>, CurrentUser(user): CurrentUser) 
        a class="btn" href="https://github.com/apps/nitpick-sh/installations/new"{"Install Nitpick on GitHub"}
        p{"On the default branch, add " code{".nitpick-owner"} " containing just this account ID: " code{(user.id)} ". Keep it there to authorize automatic reviews of open and future same-repository PRs. Remove it to pause."}
        form method="post" class="panel"{label{"Repository" input name="repo" required placeholder="owner/repo";} button class="btn"{"Connect repository"}}
-       @for r in repos{form method="post"{strong{(r.repo)} " · " (r.status) " " button class="btn" name="remove" value=(r.repo){"Disconnect"}}}
+       @for r in repos{form method="post"{a href={ "https://github.com/" (r.repo) "/pulls" } {strong{(r.repo)}} " · " (r.status) " " button class="btn" name="remove" value=(r.repo){"Disconnect"}}}
        p{"For local changes, create a " a href="/settings"{"personal API key"} " and run " code{"nitpick hosted"} "."}
        form method="post"{button class="btn" name="reset" value="yes"{"Remove key and disconnect all repositories"}}
        }

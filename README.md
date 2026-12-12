@@ -1,6 +1,7 @@
 # Nitpick
 ## Hosted review service
 
+The engine in app/src/reviews/engine.rs is vendored from the MIT-licensed LVTD-LLC/nitpick src/runner/engine.rs. Keep them byte-identical. GitHub reviews use up to six base-commit excerpts and two model passes. The local-diff endpoint runs both passes on the submitted diff only.
 Configure NITPICK_MASTER_KEY (32 random bytes, hex), NITPICK_APP_PEM (nitpick-sh) and ShipRust email verification before rollout. Set DEPLOY_ENABLED=true in Actions only after staging the database, mail and runtime secrets. The previous static site listens on 80; the service defaults to 3000.
 
 Open /reviews to set a model, focus and OpenRouter key. Confirm repository control with .nitpick-owner on the default branch. The worker polls every 90 seconds, processes one head per repository per scan, ignores forks and skips incomplete or oversized patches. Failed attempts require another push. Current limits: 100 latest open PRs, 100 files, 100 KB per diff. Scores are advisory only.

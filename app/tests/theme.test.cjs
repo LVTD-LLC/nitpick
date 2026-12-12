@@ -61,15 +61,15 @@ test('saved themes agree with first paint and persist across page loads', () => 
   assert.equal(next.theme, 'light');
 });
 
-test('system mode clears the override and follows live system appearance changes', () => {
+test('system mode persists and follows live system appearance changes', () => {
   const page = browser({ saved: 'light', dark: true });
   page.choose('system');
-  assert.equal(page.storage.has('theme'), false);
+  assert.equal(page.storage.get('theme'), 'system');
   assert.equal(page.theme, 'dark');
   assert.deepEqual(page.selected, ['system']);
   page.systemDark(false);
   assert.equal(page.theme, 'light');
-  const next = browser({ dark: true });
+  const next = browser({ saved: page.storage.get('theme'), dark: true });
   assert.equal(next.firstPaint, 'dark');
   assert.equal(next.theme, 'dark');
   assert.deepEqual(next.selected, ['system']);
@@ -77,7 +77,7 @@ test('system mode clears the override and follows live system appearance changes
 
 test('blocked browser storage does not prevent changing themes', () => {
   const page = browser({ storageBlocked: true, dark: true });
-  assert.equal(page.firstPaint, 'dark');
+  assert.equal(page.firstPaint, 'light');
   page.choose('light');
   assert.equal(page.theme, 'light');
   assert.deepEqual(page.selected, ['light']);
@@ -89,19 +89,19 @@ test('blocked browser storage does not prevent changing themes', () => {
   assert.deepEqual(page.selected, ['system']);
 });
 
-test('invalid saved preferences fall back to the system before first paint', () => {
+test('invalid saved preferences fall back to light before first paint', () => {
   const page = browser({ saved: 'invalid', dark: true });
-  assert.equal(page.firstPaint, 'dark');
-  assert.equal(page.theme, 'dark');
-  assert.deepEqual(page.selected, ['system']);
+  assert.equal(page.firstPaint, 'light');
+  assert.equal(page.theme, 'light');
+  assert.deepEqual(page.selected, ['light']);
 });
 
-test('new browsers default to System for either device appearance without saving an override', () => {
+test('new browsers default to light for either device appearance without saving an override', () => {
   for (const dark of [false, true]) {
     const page = browser({ dark });
-    assert.deepEqual(page.selected, ['system']);
-    assert.equal(page.firstPaint, dark ? 'dark' : 'light');
-    assert.equal(page.theme, dark ? 'dark' : 'light');
+    assert.deepEqual(page.selected, ['light']);
+    assert.equal(page.firstPaint, 'light');
+    assert.equal(page.theme, 'light');
     assert.equal(page.storage.size, 0);
   }
 });

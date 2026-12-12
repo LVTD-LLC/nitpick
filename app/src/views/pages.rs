@@ -35,27 +35,25 @@ fn contact_button() -> Markup {
 }
 
 #[cfg(feature = "auth")]
-pub fn dashboard(user: &User) -> Markup {
+pub fn dashboard(user: &User, overview: Markup) -> Markup {
     let billing_enabled = cfg!(feature = "stripe");
     let joined = user.created_at.format(format_description!("[day] [month repr:long] [year]")).unwrap_or_default();
     html! {
-           section class="page" {
-               h1 { "Dashboard" }
-    @if cfg!(feature="api"){
-    p class="lede"{"Connect GitHub, choose a model and set your review rules."}
-    a class="btn btn-primary" href="/reviews"{"Configure reviews"}
+        section class="page" {
+            h1 { "Dashboard" }
+            (overview)
+            @if billing_enabled { a class="btn" href="/billing" { "Billing" } }
+            details class="account-info" { summary { "Account details" }
+            div class="panel" {
+                dl {
+                    dt { "Email" } dd { (user.email) }
+                    dt { "Member since" } dd { (joined) }
+                    dt { "User ID" } dd { code { (user.id) } }
+                }
+            }
+            }
+        }
     }
-               @if billing_enabled { a class="btn" href="/billing" { "Billing" } }
-               p class="lede" { "You're signed in as " strong { (user.email) } "." }
-               div class="panel" {
-                   dl {
-                       dt { "Email" } dd { (user.email) }
-                       dt { "Member since" } dd { (joined) }
-                       dt { "User ID" } dd { code { (user.id) } }
-                   }
-               }
-           }
-       }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

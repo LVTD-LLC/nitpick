@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Guided review setup
+
+- Show the next action after signup, link directly to GitHub installation and OpenRouter, provide a downloadable ownership file and surface repository scan status on the dashboard.
+
 ## 2026-12-12 — Email verification
 
 - Separate the verify and resend buttons and group the code field with its label and instructions.

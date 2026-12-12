@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-12 — Repository context and verification
+
+- Review GitHub patches with up to six read-only base revision excerpts and a second pass to check findings. Share the review engine with the self-hosted runner.
+
 
 ## 2026-12-12 — Hosted review preview
 

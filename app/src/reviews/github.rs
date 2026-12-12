@@ -36,7 +36,7 @@ impl Repo {
             .await?;
         let conn = Self {
             url: format!("https://api.github.com/repos/{repo}"),
-            http: client()?,
+            http: engine::client()?,
             token: reply["token"].as_str().context("token")?.into(),
         };
         let owner = conn
@@ -73,52 +73,6 @@ pub(super) async fn verify(repo: &str, user: Uuid) -> Result<(i64, i64)> {
     Ok((installation, meta["id"].as_i64().context("repo")?))
 }
 
-fn added(patch: &str, target: u32) -> bool {
-    let mut line = None;
-    for row in patch.lines() {
-        if row.starts_with("@@ ") {
-            line = row
-                .split_whitespace()
-                .nth(2)
-                .and_then(|s| s.strip_prefix('+'))
-                .and_then(|s| s.split(',').next()?.parse::<u32>().ok());
-        } else if let Some(n) = line
-            && (row.starts_with(' ') || row.starts_with('+'))
-        {
-            if n == target && row.starts_with('+') {
-                return true;
-            }
-            line = n.checked_add(1);
-        }
-    }
-    false
-}
-fn plain(text: &str) -> String {
-    text.replace('@', "＠")
-        .replace(['[', ']', '<', '>', '`', '!', '\\'], " ")
-        .replace("://", "∶//")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-fn payload(report: Report, sha: &str, files: &[Value], inline: bool) -> Value {
-    let mut body = format!("## Nitpick · Merge safety {}/5\n\n{}", report.score, plain(&report.summary));
-    let mut comments = vec![];
-    for finding in report.findings {
-        let note = plain(&finding.comment);
-        if inline
-            && files
-                .iter()
-                .any(|f| f["filename"] == finding.path && f["patch"].as_str().is_some_and(|p| added(p, finding.line)))
-        {
-            comments.push(json!({"path":finding.path,"line":finding.line,"side":"RIGHT","body":note}));
-        } else {
-            body.push_str(&format!("\n\n- {}:{} — {note}", plain(&finding.path), finding.line));
-        }
-    }
-    body.push_str("\n\n_AI review of changed lines only. Verify before merging._");
-    json!({"commit_id":sha,"event":"COMMENT","body":body,"comments":comments})
-}
 async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i64) -> Result<String> {
     let c = Repo::connect(repo, installation, user).await?;
     let cfg = sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user)
@@ -148,19 +102,9 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
         if current["changed_files"] != files.len() || files.iter().any(|f| !f["patch"].is_string()) {
             continue;
         }
-        let patch = files
-            .iter()
-            .map(|f| {
-                format!(
-                    "+++ b/{}\n{}\n",
-                    f["filename"].as_str().unwrap_or_default(),
-                    f["patch"].as_str().unwrap_or_default()
-                )
-            })
-            .collect::<String>();
-        if patch.len() > 100_000 {
+        let Ok(patch) = engine::patch(files) else {
             continue;
-        }
+        };
         // Claim before spending money. Never automatically repeat an ambiguous POST.
         if sqlx::query!("INSERT INTO reviewed_heads VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", rid, pr, sha)
             .execute(&s.pool)
@@ -170,7 +114,8 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
         {
             continue;
         }
-        let report = review(s, user, &patch).await?;
+        let context = engine::context(&c.http, &c.url, &c.token, &current, files).await;
+        let report = review(s, user, &patch, &context).await?;
         let current = c.json(&path).await?;
         if current["head"]["sha"] != sha || current["state"] != "open" {
             continue;
@@ -185,7 +130,7 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
         c.http
             .post(format!("{}/{path}/reviews", c.url))
             .bearer_auth(&c.token)
-            .json(&payload(report, sha, files, cfg.inline_notes))
+            .json(&engine::payload(report, sha, files, cfg.inline_notes))
             .send()
             .await?
             .error_for_status()?;
@@ -214,12 +159,4 @@ pub(super) async fn poll(s: SharedState) {
         }
         tokio::time::sleep(Duration::from_secs(90)).await;
     }
-}
-#[test]
-fn only_anchor_added_lines() {
-    let patch = "@@ -1,2 +7,3 @@\n context\n-old\n+new\n+more\n@@ -30 +40 @@\n-x\n+y";
-    for n in [7, 8, 9, 10, 40] {
-        assert_eq!(added(patch, n), matches!(n, 8 | 9 | 40));
-    }
-    assert!(!plain("@team ![click](https://example.com)").contains('@'));
 }

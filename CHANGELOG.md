@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Email verification
+
+- Separate the verify and resend buttons and group the code field with its label and instructions.
+
 ## 2026-12-12 — Hosted site and deployment
 
 - Default to the light Nitpick site design while preserving explicit theme choices. Replace CapRover delivery with Kamal on prod-1, including Postgres 18, Mailgun and Turnstile.

@@ -250,6 +250,10 @@ img.account-avatar { object-fit: cover; }
 .btn-danger:hover { background: #b91c1c; color: #fff; }
 
 .auth-head a { color: var(--accent); font-weight: 500; }
+.verification .auth-form { gap: 8px; }
+.verification .auth-form .btn-block { margin-top: 12px; }
+.verification .resend { margin-top: 12px; gap: 8px; }
+.verification .hint { font-size: 14px; color: var(--fg-muted); }
 .verification button:disabled { opacity: .55; cursor: not-allowed; }
 .verification #code { text-transform: uppercase; letter-spacing: .18em; font-size: 22px; }
 

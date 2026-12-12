@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pr FROM reviewed_heads WHERE repo_id=$1 AND pr=$2 AND sha=$3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pr",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "pr"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7616e8e9f0090256dc4bdc2dcc9275266f0d3ff899b65898ab2799c2a3bbf6d7"
+}

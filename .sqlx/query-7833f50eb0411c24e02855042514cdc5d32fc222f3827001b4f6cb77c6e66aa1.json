@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT model,focus,inline_notes,drafts FROM review_settings WHERE user_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "focus",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "focus"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "inline_notes",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "inline_notes"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "drafts",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "drafts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7833f50eb0411c24e02855042514cdc5d32fc222f3827001b4f6cb77c6e66aa1"
+}

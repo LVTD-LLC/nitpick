@@ -2834,10 +2834,54 @@ async fn review_settings_require_account_and_api_does_not_accept_cookies(pool: P
     let (status, _, page) = send(&app, get("/reviews", Some(&cookie))).await;
     assert_eq!(status, StatusCode::OK);
     assert!(page.contains("OpenRouter key"));
+    assert!(page.contains("https://github.com/apps/nitpick-sh/installations/new"));
+    assert!(page.contains("https://openrouter.ai/settings/keys"));
+    assert!(page.contains("Save your key first"));
+    assert!(!page.contains("name=\"repo\""));
+    let dashboard = send(&app, get("/dashboard", Some(&cookie))).await.2;
+    assert!(dashboard.contains("Set up your first review"));
+    assert!(dashboard.contains("href=\"/reviews#provider\""));
     let req = Request::post("/api/v1/reviews")
         .header("content-type", "application/json")
         .header("cookie", cookie)
         .body(Body::from(r#"{"diff":"test"}"#))
         .unwrap();
     assert_eq!(send(&app, req).await.0, StatusCode::UNAUTHORIZED);
+}
+
+#[cfg(feature = "api")]
+#[sqlx::test(migrations = "../migrations")]
+async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
+    let (user, cookie) = settings_user(&pool, "setup@example.com").await;
+    let site = app(pool.clone());
+    let (status, _, error) = send(&site, form("/reviews", "model=test%2Fmodel&key=not-a-secret", Some(&cookie))).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(error.contains("role=\"alert\""));
+    assert!(!error.contains("not-a-secret"));
+    sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",user.id,b"private-placeholder".as_slice(),"test/model","",true,false).execute(&pool).await.unwrap();
+    let dashboard = send(&site, get("/dashboard", Some(&cookie))).await.2;
+    assert!(dashboard.contains("Continue with GitHub"));
+    let page = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(page.contains(".nitpick-owner") && page.contains(&user.id.to_string()));
+    assert!(!page.contains("private-placeholder"));
+    let path = "/reviews/owner-file";
+    assert_ne!(send(&site, get(path, None)).await.0, StatusCode::OK);
+    let (status, headers, body) = send(&site, get(path, Some(&cookie))).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CONTENT_DISPOSITION], "attachment; filename=\".nitpick-owner\"");
+    assert_eq!(body.trim(), user.id.to_string());
+    sqlx::query!(
+        "INSERT INTO review_repos (repo_id,owner_id,repo,installation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+        1_i64,
+        user.id,
+        "demo/example",
+        2_i64
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let dashboard = send(&site, get("/dashboard", Some(&cookie))).await.2;
+    assert!(dashboard.contains("https://github.com/demo/example/pulls"));
+    assert!(dashboard.contains("Waiting for first scan"));
+    assert!(!dashboard.contains("Set up your first review"));
 }

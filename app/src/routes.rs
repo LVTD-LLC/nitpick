@@ -98,6 +98,7 @@ pub fn router(state: SharedState) -> Router {
     #[cfg(feature = "api")]
     let router = router
         .route(crate::api::OPENAPI_PATH, get(crate::api::openapi_json))
+        .route("/reviews/owner-file", get(crate::reviews::owner_file))
         .route("/reviews", get(crate::reviews::page).post(crate::reviews::save))
         .nest(crate::api::BASE_PATH, crate::api::router())
         // The consent page is a browser form, so it stays behind the same-origin guard.
@@ -226,18 +227,31 @@ fn privacy(state: &SharedState, user: Option<&User>) -> Markup {
 }
 
 #[cfg(feature = "auth")]
-async fn dashboard(State(state): State<SharedState>, CurrentUser(user): CurrentUser, headers: HeaderMap) -> Response {
+async fn dashboard(
+    State(state): State<SharedState>,
+    CurrentUser(user): CurrentUser,
+    headers: HeaderMap,
+) -> Result<Response, AppError> {
     #[cfg(feature = "posthog")]
     crate::analytics::record_user(&user);
     // Every sign-in path lands here; an interrupted OAuth consent resumes first.
     #[cfg(feature = "api")]
     if let Some(resume) = crate::oauth_server::resume(&headers, state.cfg.secure_cookies()) {
-        return resume;
+        return Ok(resume);
     }
     #[cfg(not(feature = "api"))]
     let _ = headers;
-    let page = Page { title: "Dashboard", path: "/dashboard", user: Some(&user), body: views::pages::dashboard(&user) };
-    html(StatusCode::OK, views::layout(&state, page))
+    #[cfg(feature = "api")]
+    let overview = crate::reviews::overview(&state, user.id).await?;
+    #[cfg(not(feature = "api"))]
+    let overview = maud::html! {};
+    let page = Page {
+        title: "Dashboard",
+        path: "/dashboard",
+        user: Some(&user),
+        body: views::pages::dashboard(&user, overview),
+    };
+    Ok(html(StatusCode::OK, views::layout(&state, page)))
 }
 
 async fn not_found(

@@ -37,5 +37,5 @@ ENV STORAGE_LOCAL_DIR=/app/storage
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl --fail --silent http://127.0.0.1:3000/healthz || exit 1
+    CMD curl --fail --silent http://127.0.0.1:${BIND_ADDR##*:}/healthz || exit 1
 ENTRYPOINT ["nitpick"]

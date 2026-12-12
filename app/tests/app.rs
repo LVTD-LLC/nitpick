@@ -392,9 +392,9 @@ async fn assets_are_immutable(pool: PgPool) {
     assert!(headers[header::CACHE_CONTROL].to_str().unwrap().contains("immutable"));
     assert!(headers[header::CONTENT_TYPE].to_str().unwrap().starts_with("text/css"));
 
-    let (status, headers, _) = send(&app, get("/assets/favicon.svg", None)).await;
+    let (status, headers, _) = send(&app, get("/assets/favicon.png", None)).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(headers[header::CONTENT_TYPE], "image/svg+xml");
+    assert_eq!(headers[header::CONTENT_TYPE], "image/png");
     let (status, _, _) = send(&app, get("/assets/missing.css", None)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }

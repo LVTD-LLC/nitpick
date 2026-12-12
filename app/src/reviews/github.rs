@@ -127,6 +127,7 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
         {
             break;
         }
+        let score = report.score;
         c.http
             .post(format!("{}/{path}/reviews", c.url))
             .bearer_auth(&c.token)
@@ -134,19 +135,26 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
             .send()
             .await?
             .error_for_status()?;
-        return Ok(format!("Reviewed #{pr}"));
+        return Ok(format!("Reviewed #{pr} · {score}/5"));
     }
     Ok("Watching for new commits".into())
 }
 pub(super) async fn poll(s: SharedState) {
     loop {
         if let Ok(rows) =
-            sqlx::query!("SELECT repo_id,owner_id,repo,installation FROM review_repos").fetch_all(&s.pool).await
+            sqlx::query!("SELECT repo_id,owner_id,repo,installation,status FROM review_repos").fetch_all(&s.pool).await
         {
             for r in rows {
                 let status = scan(&s, r.owner_id, &r.repo, r.repo_id, r.installation).await.unwrap_or_else(|_| {
                     "Scan failed. Check installation, owner file and model. Push a new commit to retry.".into()
                 });
+                // Preserve the last successful score across quiet scans.
+                if status == "Watching for new commits" && r.status.starts_with("Reviewed #") {
+                    continue;
+                }
+                if r.status == status {
+                    continue;
+                }
                 let _ = sqlx::query!(
                     "UPDATE review_repos SET status=$1 WHERE repo_id=$2 AND owner_id=$3",
                     status,

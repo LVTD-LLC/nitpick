@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-12 — Review navigation and identity
+
+- Restore the Nitpick robot and favicon, correct social titles, link repository PRs and retain the latest score between checks. Health probes follow the configured port.
+
 ## 2026-12-12 — Repository context and verification
 
 - Review GitHub patches with up to six read-only base revision excerpts and a second pass to check findings. Share the review engine with the self-hosted runner.

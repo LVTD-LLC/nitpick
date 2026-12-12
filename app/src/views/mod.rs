@@ -153,13 +153,13 @@ fn og_image<'a>(state: &'a AppState, path: &str) -> (String, &'a str) {
     (state.asset_url("og-image.png"), OG_IMAGE_ALT)
 }
 
-const THEME_BOOT: &str = r#"(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';})();"#;
+const THEME_BOOT: &str = r#"(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';})();"#;
 
 const THEME_TOGGLE: &str = r#"(function(){
-var media=matchMedia('(prefers-color-scheme: dark)'),preference='system';
-try{var saved=localStorage.getItem('theme');if(saved==='light'||saved==='dark')preference=saved}catch(e){}
+var media=matchMedia('(prefers-color-scheme: dark)'),preference='light';
+try{var saved=localStorage.getItem('theme');if(saved==='light'||saved==='dark'||saved==='system')preference=saved}catch(e){}
 function apply(){document.documentElement.dataset.theme=preference==='system'?(media.matches?'dark':'light'):preference;document.querySelectorAll('[data-theme-value]').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.themeValue===preference))})}
-function choose(value){preference=value;try{if(value==='system')localStorage.removeItem('theme');else localStorage.setItem('theme',value)}catch(e){}apply()}
+function choose(value){preference=value;try{localStorage.setItem('theme',value)}catch(e){}apply()}
 document.querySelectorAll('[data-theme-value]').forEach(function(button){button.addEventListener('click',function(){choose(button.dataset.themeValue)})});
 media.addEventListener('change',apply);apply();
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.account-menu[open]').forEach(function(menu){menu.removeAttribute('open');menu.querySelector('summary').focus()})});
@@ -169,9 +169,9 @@ document.addEventListener('click',function(e){document.querySelectorAll('.accoun
 pub fn theme_choices() -> Markup {
     html! {
         div class="theme-choices" role="group" aria-label="Color theme" {
-            button type="button" data-theme-value="light" aria-pressed="false" { (sun_icon()) "Light" }
+            button type="button" data-theme-value="light" aria-pressed="true" { (sun_icon()) "Light" }
             button type="button" data-theme-value="dark" aria-pressed="false" { (moon_icon()) "Dark" }
-            button type="button" data-theme-value="system" aria-pressed="true" {
+            button type="button" data-theme-value="system" aria-pressed="false" {
                 svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" {
                     rect x="3" y="4" width="18" height="12" rx="2" {} path d="M8 20h8m-4-4v4" {}
                 }

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM review_repos WHERE owner_id=$1 AND repo=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b00081ec946b910262bab0bcd19e7777961646ab28fe41a3a82202e4f517a4f9"
+}

@@ -18,9 +18,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::time::Duration;
 use uuid::Uuid;
+#[path = "../cli/src/runner/engine.rs"]
 mod engine;
 mod github;
 pub mod oauth;
+#[path = "../cli/src/runner/reference.rs"]
 mod reference;
 pub mod webhook;
 use engine::Report;

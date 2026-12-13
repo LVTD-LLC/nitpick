@@ -63,6 +63,7 @@ pub fn router(state: SharedState) -> Router {
         .route("/terms", public_page(&state, terms))
         .route("/privacy", public_page(&state, privacy))
         .route("/healthz", get(healthz))
+        .route("/nitpick-cli.tar.gz", get(cli_source))
         .route("/assets/{*path}", get(assets::serve))
         .fallback(not_found);
     #[cfg(feature = "auth")]
@@ -796,4 +797,15 @@ async fn stripe_webhook(
     let signature = headers.get("stripe-signature").and_then(|v| v.to_str().ok()).unwrap_or_default();
     crate::billing::webhook(&state.pool, stripe, signature, &body).await?;
     Ok(StatusCode::OK)
+}
+
+async fn cli_source() -> impl IntoResponse {
+    const SOURCE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/nitpick-cli.tar.gz"));
+    (
+        [
+            (header::CONTENT_TYPE, "application/gzip"),
+            (header::CONTENT_DISPOSITION, "attachment; filename=nitpick-cli.tar.gz"),
+        ],
+        SOURCE,
+    )
 }

@@ -117,6 +117,11 @@ async fn sitemap_lists_enabled_public_pages(pool: PgPool) {
 async fn public_pages_share_as_large_cards(pool: PgPool) {
     let app = app(pool);
     let (_, _, home) = send(&app, get("/", None)).await;
+    assert!(home.contains("href=\"/nitpick-cli.tar.gz\""));
+    let download = app.clone().oneshot(get("/nitpick-cli.tar.gz", None)).await.unwrap();
+    assert_eq!(download.status(), StatusCode::OK);
+    assert_eq!(download.headers()[header::CONTENT_TYPE], "application/gzip");
+    assert!(download.into_body().collect().await.unwrap().to_bytes().starts_with(b"\x1f\x8b"));
     let description = format!("name=\"description\" content=\"{}\"", app::views::SITE_DESCRIPTION);
     assert!(home.contains(&description));
     assert!(home.contains("property=\"og:url\" content=\"http://test.local/\""));

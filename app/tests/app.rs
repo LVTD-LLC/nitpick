@@ -405,7 +405,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(19), "expected migrations 0001..0019");
+    assert_eq!(latest, Some(20), "expected migrations 0001..0020");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -2885,6 +2885,16 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(agents.contains("https://nitpick.sh/mcp") && !agents.contains("private-placeholder"));
     let prefs = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
     assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
+    assert!(prefs.contains("name=\"sticky\" checked") && prefs.contains("name=\"show_cost\" checked"));
+    let (status, _, _) =
+        send(&site, form("/reviews", "preferences=yes&model=test%2Fmodel&docs=on", Some(&cookie))).await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    let updated = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
+    assert!(
+        updated.contains("name=\"docs\" checked")
+            && !updated.contains("name=\"sticky\" checked")
+            && !updated.contains("name=\"show_cost\" checked")
+    );
     let (status, _, _) = send(&site, form("/reviews/github/enable", "repository=1&repository=2", Some(&cookie))).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "cannot enable without a live user grant");
 }

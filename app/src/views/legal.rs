@@ -118,7 +118,7 @@ pub fn privacy(turnstile: bool) -> Markup {
             ", why, and what you can do about it. We collect only what we need to run the service and never sell it."
         },
         html! {
-            h2{"Code reviews"} p{"We verify GitHub administrator access before activation and during reviews. We store GitHub IDs, logins, repository choices, encrypted OpenRouter keys, review settings, repository identifiers, PR numbers and commit IDs. We send patches, relevant repository excerpts (including code, documentation, tests and review rules) and your instructions to OpenRouter and your selected model provider. Their retention policies apply. GitHub reviews are visible to repository readers and stay on GitHub after disconnection. Never submit secrets."}
+            h2{"Code reviews"} p{"We verify GitHub administrator access before activation and during reviews. We store GitHub IDs, logins, repository choices, encrypted OpenRouter keys, review settings, repository identifiers, PR numbers and commit IDs. We send patches, relevant repository excerpts (including code, documentation, tests and review rules) and your instructions to OpenRouter and your selected model provider. Their retention policies apply. Optional reference lookup requests fixed public documentation paths from GitHub without sending your diff in the lookup. We store summary comment IDs, review counts and reported costs. Cost totals can be hidden in Preferences. GitHub reviews are visible to repository readers and stay on GitHub after disconnection. Never submit secrets."}
             h2 { "What we collect" }
             ul {
                 @if cfg!(feature = "auth") {

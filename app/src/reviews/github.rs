@@ -1,3 +1,4 @@
+mod summary;
 use super::*;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use reqwest::{Client, RequestBuilder};
@@ -100,7 +101,7 @@ async fn scan(
         ensure!(owner.trim() == user.to_string(), "legacy authorization changed");
         c
     };
-    let cfg = sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user)
+    let cfg = sqlx::query!("SELECT drafts,inline_notes,sticky,show_cost FROM review_settings WHERE user_id=$1", user)
         .fetch_one(&s.pool)
         .await?;
     let list = if let Some((number, sha)) = target {
@@ -153,25 +154,12 @@ async fn scan(
         }
         let context = engine::context(&c.http, &c.url, &c.token, &current, files).await;
         let report = review(s, user, &patch, &context).await?;
-        let current = c.json(&path).await?;
-        if current["head"]["sha"] != sha || current["state"] != "open" {
+        let score = report.score;
+        let run = summary::Run { repo: rid, pr, sha, user, cost: report.cost, sticky: cfg.sticky, show: cfg.show_cost };
+        let payload = engine::payload(report, sha, files, cfg.inline_notes);
+        if !summary::publish(&s.pool, &c, run, payload).await? {
             continue;
         }
-        if sqlx::query_scalar!("SELECT repo_id FROM review_repos WHERE repo_id=$1 AND owner_id=$2", rid, user)
-            .fetch_optional(&s.pool)
-            .await?
-            .is_none()
-        {
-            break;
-        }
-        let score = report.score;
-        c.http
-            .post(format!("{}/{path}/reviews", c.url))
-            .bearer_auth(&c.token)
-            .json(&engine::payload(report, sha, files, cfg.inline_notes))
-            .send()
-            .await?
-            .error_for_status()?;
         return Ok(format!("Reviewed #{pr} · {score}/5"));
     }
     Ok("Watching for new commits".into())

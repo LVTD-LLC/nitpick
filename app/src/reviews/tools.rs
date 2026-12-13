@@ -13,8 +13,8 @@ pub fn list() -> Vec<Value> {
         ),
         (
             "set_review_preferences",
-            "Update review preferences with permission. Changing model can incur charges. Never send credentials.",
-            json!({"model":{"type":"string"},"focus":{"type":"string"},"drafts":{"type":"boolean"},"inline":{"type":"boolean"}}),
+            "Update review preferences with permission. docs adds upstream references, sticky updates one PR summary, show_cost publishes totals. Paid tokens can incur charges. Never send credentials.",
+            json!({"model":{"type":"string"},"focus":{"type":"string"},"drafts":{"type":"boolean"},"inline":{"type":"boolean"},"docs":{"type":"boolean"},"sticky":{"type":"boolean"},"show_cost":{"type":"boolean"}}),
             vec![],
             false,
             false,
@@ -63,6 +63,9 @@ struct Preferences {
     focus: Option<String>,
     inline: Option<bool>,
     drafts: Option<bool>,
+    docs: Option<bool>,
+    sticky: Option<bool>,
+    show_cost: Option<bool>,
 }
 
 pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Value) -> Result<Option<Value>, ApiError> {
@@ -70,9 +73,12 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
     let bad = || ApiError::status(StatusCode::BAD_REQUEST, "Invalid arguments or missing review configuration");
     let result = match name {
         "get_review_settings" => {
-            let cfg = sqlx::query!("SELECT model,focus,inline_notes,drafts FROM review_settings WHERE user_id=$1", id)
-                .fetch_optional(&s.pool)
-                .await?;
+            let cfg = sqlx::query!(
+                "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs FROM review_settings WHERE user_id=$1",
+                id
+            )
+            .fetch_optional(&s.pool)
+            .await?;
             let repos = sqlx::query!("SELECT repo,status FROM review_repos WHERE owner_id=$1 ORDER BY repo", id)
                 .fetch_all(&s.pool)
                 .await?;
@@ -81,7 +87,7 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
                     .fetch_optional(&s.pool)
                     .await?
                     .flatten();
-            json!({"setup":"https://nitpick.sh/reviews","preferences":cfg.map(|c|json!({"model":c.model,"focus":c.focus,"inline":c.inline_notes,"drafts":c.drafts})),
+            json!({"setup":"https://nitpick.sh/reviews","preferences":cfg.map(|c|json!({"model":c.model,"focus":c.focus,"inline":c.inline_notes,"drafts":c.drafts,"docs":c.docs.unwrap_or(c.model.ends_with(":free")),"sticky":c.sticky,"show_cost":c.show_cost})),
                 "repositories":repos.iter().map(|r|json!({"repo":r.repo,"status":r.status})).collect::<Vec<_>>(),"choices":choices})
         }
         "set_review_preferences" => {
@@ -93,12 +99,12 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
             }
             let res = sqlx::query!(
                 "UPDATE review_settings SET model=COALESCE($2,model),focus=COALESCE($3,focus),
-                inline_notes=COALESCE($4,inline_notes),drafts=COALESCE($5,drafts) WHERE user_id=$1",
+                inline_notes=COALESCE($4,inline_notes),drafts=COALESCE($5,drafts),docs=COALESCE($6,docs),sticky=COALESCE($7,sticky),show_cost=COALESCE($8,show_cost) WHERE user_id=$1",
                 id,
                 p.model,
                 p.focus,
                 p.inline,
-                p.drafts
+                p.drafts,p.docs,p.sticky,p.show_cost
             )
             .execute(&s.pool)
             .await?;

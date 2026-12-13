@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_summaries(repo_id,pr,runs,cost_nanos,missing)\n SELECT repo_id,$2,1,$3,$4 FROM review_repos WHERE repo_id=$1 AND owner_id=$5\n ON CONFLICT(repo_id,pr) DO UPDATE SET runs=review_summaries.runs+1,\n cost_nanos=review_summaries.cost_nanos+EXCLUDED.cost_nanos,missing=review_summaries.missing+EXCLUDED.missing\n RETURNING comment_id,runs,cost_nanos,missing",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "comment_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_summaries",
+            "name": "comment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "runs",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_summaries",
+            "name": "runs"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cost_nanos",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_summaries",
+            "name": "cost_nanos"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "missing",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_summaries",
+            "name": "missing"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "36e9bb25862cf262458114583e360255096ce97547d8b2a537c349d3f5cd55bc"
+}

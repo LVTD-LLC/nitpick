@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT drafts,inline_notes,sticky,show_cost FROM review_settings WHERE user_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drafts",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "drafts"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "inline_notes",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "inline_notes"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sticky",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "sticky"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "show_cost",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "show_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "916b5cdd8ca0e365ee42f5004465d5f9a76ce6bc5e7f991252c34f64bb380462"
+}

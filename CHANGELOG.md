@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Living PR summaries and reference docs
+
+- Update one GitHub comment per PR with the latest score, count and optional reported costs. Keep inline feedback separate. Add upstream context and publishing preferences to the dashboard and MCP, and link to the self-hosted runner.
+
 ## 2026-12-13 — Repository selection and review quality
 
 - Select or clear filtered repositories in batches of up to 50. Preserve code brackets in GitHub reviews and ask both passes to distinguish reproducible failures from API preferences.

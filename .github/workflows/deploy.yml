@@ -35,6 +35,10 @@ on:
         required: true
       NITPICK_APP_PEM:
         required: true
+      NITPICK_GITHUB_CLIENT_SECRET:
+        required: false
+      NITPICK_WEBHOOK_SECRET:
+        required: false
       TURNSTILE_SITE_KEY:
         required: true
       TURNSTILE_SECRET_KEY:
@@ -111,6 +115,8 @@ jobs:
           EMAIL_VERIFICATION_KEY: ${{ secrets.EMAIL_VERIFICATION_KEY }}
           NITPICK_MASTER_KEY: ${{ secrets.NITPICK_MASTER_KEY }}
           NITPICK_APP_PEM: ${{ secrets.NITPICK_APP_PEM }}
+          NITPICK_GITHUB_CLIENT_SECRET: ${{ secrets.NITPICK_GITHUB_CLIENT_SECRET || 'disabled' }}
+          NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           MAILGUN_SENDING_KEY: ${{ secrets.MAILGUN_SENDING_KEY }}
@@ -128,6 +134,8 @@ jobs:
           EMAIL_VERIFICATION_KEY: ${{ secrets.EMAIL_VERIFICATION_KEY }}
           NITPICK_MASTER_KEY: ${{ secrets.NITPICK_MASTER_KEY }}
           NITPICK_APP_PEM: ${{ secrets.NITPICK_APP_PEM }}
+          NITPICK_GITHUB_CLIENT_SECRET: ${{ secrets.NITPICK_GITHUB_CLIENT_SECRET || 'disabled' }}
+          NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           MAILGUN_SENDING_KEY: ${{ secrets.MAILGUN_SENDING_KEY }}

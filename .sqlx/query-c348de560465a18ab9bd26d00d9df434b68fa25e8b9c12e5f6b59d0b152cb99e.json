@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_oauth VALUES($1,$2,$3,now()+interval '10 minutes')\n        ON CONFLICT(user_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,verifier=EXCLUDED.verifier,expires_at=EXCLUDED.expires_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c348de560465a18ab9bd26d00d9df434b68fa25e8b9c12e5f6b59d0b152cb99e"
+}

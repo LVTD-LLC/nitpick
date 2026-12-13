@@ -82,6 +82,7 @@ async fn scan(
     rid: i64,
     installation: i64,
     identity: Option<(i64, &str)>,
+    target: Option<(i64, &str)>,
 ) -> Result<String> {
     let c = if let Some((uid, login)) = identity {
         checked(repo, installation, rid, uid, login).await?
@@ -102,7 +103,15 @@ async fn scan(
     let cfg = sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user)
         .fetch_one(&s.pool)
         .await?;
-    let list = c.json("pulls?state=open&sort=updated&per_page=100").await?;
+    let list = if let Some((number, sha)) = target {
+        let p = c.json(&format!("pulls/{number}")).await?;
+        if p["state"] != "open" || p["head"]["sha"] != sha {
+            return Ok("Watching for new commits".into());
+        }
+        Value::Array(vec![p])
+    } else {
+        c.json("pulls?state=open&sort=updated&per_page=100").await?
+    };
     for p in list.as_array().context("pulls")? {
         if p["head"]["repo"]["id"] != rid || p["base"]["repo"]["id"] != rid || (!cfg.drafts && p["draft"] == true) {
             continue;
@@ -118,7 +127,11 @@ async fn scan(
         }
         let path = format!("pulls/{pr}");
         let current = c.json(&path).await?;
-        if current["head"]["sha"] != sha {
+        if current["state"] != "open"
+            || current["head"]["sha"] != sha
+            || current["head"]["repo"]["id"] != rid
+            || (!cfg.drafts && current["draft"] == true)
+        {
             continue;
         }
         let files = c.json(&format!("{path}/files?per_page=100")).await?;
@@ -178,6 +191,7 @@ pub(super) async fn poll(s: SharedState) {
                     r.repo_id,
                     r.installation,
                     r.github_id.zip(r.github_login.as_deref()),
+                    None,
                 )
                 .await
                 .unwrap_or_else(|_| {
@@ -202,4 +216,60 @@ pub(super) async fn poll(s: SharedState) {
         }
         tokio::time::sleep(Duration::from_secs(90)).await;
     }
+}
+
+// Take a short lease so a restart never loses queued work. The separate
+// reviewed_heads claim remains authoritative across pollers and deliveries.
+pub(super) async fn events(s: SharedState) {
+    loop {
+        match next(&s).await {
+            Ok(true) => continue,
+            Ok(false) => tokio::time::sleep(Duration::from_secs(2)).await,
+            Err(_) => tokio::time::sleep(Duration::from_secs(10)).await,
+        }
+    }
+}
+
+async fn next(s: &SharedState) -> Result<bool> {
+    let Some(r) = sqlx::query!(
+        "WITH candidate AS (
+        SELECT repo_id,pr,sha FROM review_events WHERE due_at<=now() ORDER BY due_at LIMIT 1 FOR UPDATE SKIP LOCKED
+    ) UPDATE review_events e SET due_at=now()+interval '5 minutes',attempts=e.attempts+1
+        FROM candidate c,review_repos r WHERE e.repo_id=c.repo_id AND e.pr=c.pr AND e.sha=c.sha AND r.repo_id=e.repo_id
+        RETURNING e.repo_id,e.pr,e.sha,e.attempts,r.repo,r.owner_id,r.installation,r.github_id,r.github_login"
+    )
+    .fetch_optional(&s.pool)
+    .await?
+    else {
+        return Ok(false);
+    };
+    let result = scan(
+        s,
+        r.owner_id,
+        &r.repo,
+        r.repo_id,
+        r.installation,
+        r.github_id.zip(r.github_login.as_deref()),
+        Some((r.pr, &r.sha)),
+    )
+    .await;
+    let status = match result {
+        Ok(status) => status,
+        Err(_) if r.attempts < 3 => return Ok(true),
+        Err(_) => "Review failed. Check GitHub access and model, then push another commit.".to_owned(),
+    };
+    if status != "Watching for new commits" {
+        sqlx::query!(
+            "UPDATE review_repos SET status=$1 WHERE repo_id=$2 AND owner_id=$3",
+            status,
+            r.repo_id,
+            r.owner_id
+        )
+        .execute(&s.pool)
+        .await?;
+    }
+    sqlx::query!("DELETE FROM review_events WHERE repo_id=$1 AND pr=$2 AND sha=$3", r.repo_id, r.pr, r.sha)
+        .execute(&s.pool)
+        .await?;
+    Ok(true)
 }

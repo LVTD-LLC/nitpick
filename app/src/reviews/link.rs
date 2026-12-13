@@ -1,9 +1,9 @@
 //! GitHub device authorization. Never persist a GitHub access or refresh token.
 use super::*;
 
-const CLIENT: &str = "Iv23liHQA5BzQpE7YR2z";
+pub(super) const CLIENT: &str = "Iv23liHQA5BzQpE7YR2z";
 const DEVICE: &str = "https://github.com/login/device/code";
-const TOKEN: &str = "https://github.com/login/oauth/access_token";
+pub(super) const TOKEN: &str = "https://github.com/login/oauth/access_token";
 
 pub(super) async fn begin(s: &SharedState, id: Uuid) -> Result<()> {
     let v = github::client()?
@@ -44,7 +44,7 @@ async fn get(http: &Client, token: &str, path: &str) -> Result<Value> {
 }
 
 use reqwest::Client;
-async fn discover(http: &Client, token: &str) -> Result<(i64, String, Value)> {
+pub(super) async fn discover(http: &Client, token: &str) -> Result<(i64, String, Value)> {
     let me = get(http, token, "user").await?;
     let id = me["id"].as_i64().context("GitHub ID")?;
     let login = me["login"].as_str().context("login")?.to_owned();

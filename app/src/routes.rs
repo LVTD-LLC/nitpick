@@ -99,6 +99,8 @@ pub fn router(state: SharedState) -> Router {
     let router = router
         .route(crate::api::OPENAPI_PATH, get(crate::api::openapi_json))
         .route("/reviews/openrouter", get(crate::reviews::provider::finish))
+        .route("/reviews/github/oauth", post(crate::reviews::oauth::start))
+        .route("/reviews/github/callback", get(crate::reviews::oauth::finish))
         .route("/reviews/github/start", post(crate::reviews::begin))
         .route("/reviews/github/check", post(crate::reviews::check))
         .route("/reviews/github/enable", post(crate::reviews::enable))
@@ -143,8 +145,12 @@ pub fn router(state: SharedState) -> Router {
     // Forms are small. The one multipart upload gets its own, larger limit.
     let router = router.layer(RequestBodyLimitLayer::new(64 * 1024));
     #[cfg(feature = "api")]
-    let router =
-        router.route("/api/v1/reviews", post(crate::reviews::local).layer(RequestBodyLimitLayer::new(256 * 1024)));
+    let router = router
+        .route(
+            "/webhooks/github",
+            post(crate::reviews::webhook::receive).layer(RequestBodyLimitLayer::new(2 * 1024 * 1024)),
+        )
+        .route("/api/v1/reviews", post(crate::reviews::local).layer(RequestBodyLimitLayer::new(256 * 1024)));
     #[cfg(feature = "storage")]
     let router = router
         .merge(

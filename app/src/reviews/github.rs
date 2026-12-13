@@ -76,6 +76,69 @@ fn admin_must_match_verified_id() {
     assert!(!admin(&json!({"permission":"write","user":{"id":17}}), 17));
 }
 
+// Resolve a manual request to the current head; never let a queued request follow later commits.
+pub(super) async fn request(
+    pool: &sqlx::PgPool,
+    owner: Uuid,
+    repo: &str,
+    pr: i64,
+    actor: Option<(i64, &str)>,
+) -> Result<bool> {
+    ensure!(pr > 0, "invalid number");
+    let r=sqlx::query!("SELECT repo_id, installation, drafts FROM review_repos JOIN review_settings ON user_id=owner_id WHERE owner_id=$1 AND repo=$2",owner,repo).fetch_one(pool).await?;
+    let c = Repo::connect(repo, r.installation, r.repo_id).await?;
+    if let Some((id, login)) = actor {
+        ensure!(engine::component(login), "invalid actor");
+        let permission = c.json(&format!("collaborators/{login}/permission")).await?;
+        ensure!(can_request(&permission, id), "write access required");
+    }
+    let current = c.json(&format!("pulls/{pr}")).await?;
+    ensure!(
+        current["state"] == "open"
+            && current["head"]["repo"]["id"] == r.repo_id
+            && current["base"]["repo"]["id"] == r.repo_id
+            && (r.drafts || current["draft"] == false),
+        "ineligible PR"
+    );
+    let sha = current["head"]["sha"].as_str().context("missing head")?;
+    Ok(queue_manual(pool, owner, r.repo_id, pr, sha).await?)
+}
+
+fn can_request(v: &Value, id: i64) -> bool {
+    v["user"]["id"] == id && matches!(v["permission"].as_str(), Some("admin" | "write" | "maintain"))
+}
+
+pub(super) async fn queue_manual(
+    pool: &sqlx::PgPool,
+    owner: Uuid,
+    rid: i64,
+    pr: i64,
+    sha: &str,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query!(
+        "INSERT INTO review_events(repo_id,pr,sha,manual)
+ SELECT repo_id,$2,$3,true FROM review_repos WHERE repo_id=$1 AND owner_id=$4
+ AND NOT EXISTS(SELECT 1 FROM reviewed_heads WHERE repo_id=$1 AND pr=$2 AND sha=$3)
+ ON CONFLICT(repo_id,pr,sha) DO UPDATE SET manual=true,due_at=now() WHERE NOT review_events.manual",
+        rid,
+        pr,
+        sha,
+        owner
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+#[test]
+fn command_permissions() {
+    for (role, allowed) in [("admin", true), ("write", true), ("read", false), ("triage", false), ("none", false)] {
+        let v = json!({"permission":role,"user":{"id":4}});
+        assert_eq!(can_request(&v, 4), allowed);
+        assert!(!can_request(&v, 5));
+    }
+}
+
 async fn scan(
     s: &SharedState,
     user: Uuid,
@@ -83,7 +146,7 @@ async fn scan(
     rid: i64,
     installation: i64,
     identity: Option<(i64, &str)>,
-    target: Option<(i64, &str)>,
+    target: Option<(i64, &str, bool)>,
 ) -> Result<String> {
     let c = if let Some((uid, login)) = identity {
         checked(repo, installation, rid, uid, login).await?
@@ -104,7 +167,7 @@ async fn scan(
     let cfg = sqlx::query!("SELECT drafts,inline_notes,sticky,show_cost FROM review_settings WHERE user_id=$1", user)
         .fetch_one(&s.pool)
         .await?;
-    let list = if let Some((number, sha)) = target {
+    let list = if let Some((number, sha, _)) = target {
         let p = c.json(&format!("pulls/{number}")).await?;
         if p["state"] != "open" || p["head"]["sha"] != sha {
             return Ok("Watching for new commits".into());
@@ -144,7 +207,8 @@ async fn scan(
             continue;
         };
         // Claim before spending money. Never automatically repeat an ambiguous POST.
-        if sqlx::query!("INSERT INTO reviewed_heads VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", rid, pr, sha)
+        if sqlx::query!("INSERT INTO reviewed_heads SELECT r.repo_id,$2,$3 FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id
+ WHERE r.repo_id=$1 AND r.owner_id=$4 AND ($5 OR COALESCE(r.automatic,s.automatic)) ON CONFLICT DO NOTHING", rid, pr, sha,user,target.is_some_and(|(_,_,manual)|manual))
             .execute(&s.pool)
             .await?
             .rows_affected()
@@ -167,7 +231,7 @@ async fn scan(
 pub(super) async fn poll(s: SharedState) {
     loop {
         if let Ok(rows) =
-            sqlx::query!("SELECT repo_id,owner_id,repo,installation,status,github_id,github_login FROM review_repos")
+            sqlx::query!("SELECT repo_id,owner_id,repo,installation,status,github_id,github_login FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id WHERE COALESCE(r.automatic,s.automatic)")
                 .fetch_all(&s.pool)
                 .await
         {
@@ -224,7 +288,7 @@ async fn next(s: &SharedState) -> Result<bool> {
         SELECT repo_id,pr,sha FROM review_events WHERE due_at<=now() ORDER BY due_at LIMIT 1 FOR UPDATE SKIP LOCKED
     ) UPDATE review_events e SET due_at=now()+interval '5 minutes',attempts=e.attempts+1
         FROM candidate c,review_repos r WHERE e.repo_id=c.repo_id AND e.pr=c.pr AND e.sha=c.sha AND r.repo_id=e.repo_id
-        RETURNING e.repo_id,e.pr,e.sha,e.attempts,r.repo,r.owner_id,r.installation,r.github_id,r.github_login"
+        RETURNING e.repo_id,e.pr,e.sha,e.manual,e.attempts,r.repo,r.owner_id,r.installation,r.github_id,r.github_login"
     )
     .fetch_optional(&s.pool)
     .await?
@@ -238,7 +302,7 @@ async fn next(s: &SharedState) -> Result<bool> {
         r.repo_id,
         r.installation,
         r.github_id.zip(r.github_login.as_deref()),
-        Some((r.pr, &r.sha)),
+        Some((r.pr, &r.sha, r.manual)),
     )
     .await;
     let status = match result {

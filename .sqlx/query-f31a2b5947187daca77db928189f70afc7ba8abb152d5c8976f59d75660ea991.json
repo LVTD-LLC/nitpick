@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO reviewed_heads SELECT r.repo_id,$2,$3 FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id\n WHERE r.repo_id=$1 AND r.owner_id=$4 AND ($5 OR COALESCE(r.automatic,s.automatic)) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f31a2b5947187daca77db928189f70afc7ba8abb152d5c8976f59d75660ea991"
+}

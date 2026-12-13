@@ -57,7 +57,7 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
         .fetch_optional(&s.pool)
         .await?
         .is_some();
-    let repos = sqlx::query!("SELECT repo,status FROM review_repos WHERE owner_id=$1 ORDER BY repo", id)
+    let repos = sqlx::query!("SELECT repo,status,r.automatic,COALESCE(r.automatic,s.automatic) AS \"effective!\" FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id WHERE owner_id=$1 ORDER BY repo", id)
         .fetch_all(&s.pool)
         .await?;
     Ok(html! {
@@ -81,7 +81,7 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
                 @for r in &repos {
                     div class="review-row" {
                         a href={ "https://github.com/" (r.repo) "/pulls" } { (r.repo) }
-                        span class="muted" { (r.status) }
+                        span class="muted" { (mode_label(r.effective)) " · " (status_text(r.effective,&r.status)) }
                     }
                 }
                 a class="btn" href="/reviews" { "Manage reviews" }
@@ -120,14 +120,48 @@ pub async fn page(
 
 const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current model and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
 
+fn mode_label(auto: bool) -> &'static str {
+    if auto { "Automatic" } else { "Manual" }
+}
+fn status_text(auto: bool, status: &str) -> &str {
+    if !auto && matches!(status, "Watching for new commits" | "Waiting for first scan") {
+        "Waiting for a request"
+    } else {
+        status
+    }
+}
+fn mode_input(value: Option<bool>, default: bool) -> maud::Markup {
+    html! {select name="mode" aria-label="Review trigger" {
+    option value="inherit" selected[value.is_none()] {"Default · " (mode_label(default))}
+    option value="automatic" selected[value==Some(true)] {"Automatic"}
+    option value="manual" selected[value==Some(false)] {"Manual"}
+    }}
+}
+fn parse_mode(mode: &str) -> Result<Option<bool>> {
+    match mode {
+        "inherit" => Ok(None),
+        "automatic" => Ok(Some(true)),
+        "manual" => Ok(Some(false)),
+        _ => anyhow::bail!("invalid mode"),
+    }
+}
+async fn set_mode(pool: &sqlx::PgPool, id: Uuid, repo: &str, mode: &str) -> Result<()> {
+    let mode = parse_mode(mode)?;
+    let res = sqlx::query!("UPDATE review_repos SET automatic=$3 WHERE owner_id=$1 AND repo=$2", id, repo, mode)
+        .execute(pool)
+        .await?;
+    ensure!(res.rows_affected() == 1, "not connected");
+    Ok(())
+}
+
 async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option<&str>) -> Result<Response, AppError> {
     let settings = sqlx::query!(
-        "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs FROM review_settings WHERE user_id=$1",
+        "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs,automatic FROM review_settings WHERE user_id=$1",
         user.id
     )
     .fetch_optional(&s.pool)
     .await?;
-    let repos = sqlx::query!("SELECT repo,status FROM review_repos WHERE owner_id=$1 ORDER BY repo", user.id)
+    let repos = sqlx::query!("SELECT repo,status,r.automatic,COALESCE(r.automatic,s.automatic) AS \"effective!\" FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id WHERE owner_id=$1 ORDER BY repo", user.id)
         .fetch_all(&s.pool)
         .await?;
     let link = sqlx::query!(
@@ -156,12 +190,19 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
             }
             @if let Some(msg)=error { p role="alert" class="alert" {(msg)} }
             @if tab=="retry" { p role="alert" class="alert" {"OpenRouter authorization was cancelled or expired. Try again or enter a key."} }
+            @if tab=="queued" {p role="status" {"Review queued for the current commit. Check the PR for results."}}
+            @if tab=="duplicate" {p role="status" {"This commit is already queued or has been processed. Push a new commit to request another review."}}
+            @if tab=="changed" {p role="status" {"Repository trigger saved."}}
             @if tab=="saved" { p role="status" {"Preferences saved."} }
             @if let Some(cfg)=settings {
                 @match active {
                     "settings" => {
                         h1 {"Review preferences"}
                         form method="post" action="/reviews" class="review-form review-card" {
+                            h2 {"Default review trigger"}
+                            label class="review-choice" {input type="radio" name="trigger" value="automatic" checked[cfg.automatic];"Automatic · Review open PRs and new commits"}
+                            label class="review-choice" {input type="radio" name="trigger" value="manual" checked[!cfg.automatic];"Manual · Only when requested"}
+                            p {"Applies to new repositories and those using Default. Override it under " a href="/reviews" {"Repositories"} ". Switching to automatic includes existing open PRs. Reviews already running will finish."}
                             label { "OpenRouter model" input name="model" value=(cfg.model) required maxlength="120"; }
                             p {"Models without a :free suffix may incur charges. Each review uses up to two calls."}
                             label { "Replace key (optional)" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
@@ -217,8 +258,9 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                 }
                                 }
                                 p id="selection" role="status" {"Select up to 50 repositories at a time."}
-                                p {"Nitpick will review existing and new same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews and cost totals are public on public PRs. Free models include optional upstream docs. Change these defaults in Preferences."}
-                                button class="btn btn-primary" {"Enable automatic reviews"}
+                                label {"Trigger for new repositories" (mode_input(None,cfg.automatic))}
+                                p {"Automatic includes existing open PRs and new commits. Manual waits for your request. Reviews cover same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews and cost totals are public on public PRs. Free models include optional upstream docs. Change these defaults in Preferences."}
+                                button class="btn btn-primary" {"Connect repositories"}
                             }
                             a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
                             form method="post" action=(if oauth::enabled(){"/reviews/github/oauth"}else{"/reviews/github/start"}) {button class="btn" {"Refresh repository list"}}
@@ -245,13 +287,28 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                     }
                     _ => {
                         p class="review-tag" {"Setup complete"}
-                        h1 {"Automatic reviews are on"}
+                        h1 {@if repos.iter().all(|r|r.effective){"Automatic reviews are on"}@else if repos.iter().all(|r|!r.effective){"Reviews on request"}@else{"Repository reviews"}}
+                        p {"Default: " strong {(mode_label(cfg.automatic))} " · " a href="/reviews?tab=settings" {"Change default"}}
+                        p {"Enter a PR number under Review trigger. With GitHub comment events enabled, writers can also post " code {"/nitpick review"} " on the PR. One review per commit."}
                         p {"Nitpick reviews open pull requests from branches in the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."}
                         section class="review-card" {
                             @for r in &repos {
                                 form class="review-row" method="post" action="/reviews" {
-                                    div { a href={"https://github.com/" (r.repo) "/pulls"} {(r.repo)} p class="muted" {(r.status)} }
+                                    div { a href={"https://github.com/" (r.repo) "/pulls"} {(r.repo)} p class="muted" {(mode_label(r.effective)) " · " (status_text(r.effective,&r.status))} }
                                     button class="btn" name="remove" value=(r.repo) {"Disconnect"}
+                                }
+                                details class="repo-trigger" open[!r.effective] {
+                                    summary {"Review trigger · " @if r.automatic.is_none() {"Default (" (mode_label(cfg.automatic)) ")"} @else {(mode_label(r.effective))}}
+                                    form method="post" action="/reviews" {
+                                        input type="hidden" name="repository" value=(r.repo);
+                                        (mode_input(r.automatic,cfg.automatic))
+                                        button class="btn" name="action" value="mode" {"Save trigger"}
+                                    }
+                                    form method="post" action="/reviews" {
+                                        input type="hidden" name="repository" value=(r.repo);
+                                        input type="number" min="1" required name="pr" aria-label="Pull request number" placeholder="PR number";
+                                        button class="btn" name="action" value="request" {"Review now"}
+                                    }
                                 }
                             }
                             a class="btn" href="/reviews?tab=github" {"Add repositories"}
@@ -327,7 +384,9 @@ pub async fn enable(
         .map(|(_, v)| v.parse())
         .collect::<Result<Vec<i64>, _>>()
         .map_err(|_| invalid("Invalid selection"))?;
-    if link::connect(&s, user.id, &ids).await.is_err() {
+    let mode = parse_mode(fields.iter().find(|(k, _)| k == "mode").map_or("inherit", |(_, v)| v))
+        .map_err(|_| invalid("Invalid trigger"))?;
+    if link::connect(&s, user.id, &ids, mode).await.is_err() {
         return render(&s,&user,"github",Some("Select 1–50 repositories you administer. Check for expired access or a connection to another account. No changes were made.")).await;
     }
     Ok(Redirect::to("/reviews").into_response())
@@ -345,6 +404,10 @@ pub struct Settings {
     show_cost: Option<String>,
     docs: Option<String>,
     action: Option<String>,
+    repository: String,
+    mode: String,
+    trigger: Option<String>,
+    pr: Option<i64>,
     remove: Option<String>,
     reset: Option<String>,
 }
@@ -357,6 +420,16 @@ pub async fn save(
     Form(f): Form<Settings>,
 ) -> Result<Response, AppError> {
     let id = user.id;
+    if f.action.as_deref() == Some("mode") {
+        set_mode(&s.pool, id, &f.repository, &f.mode).await.map_err(|_| invalid("Unknown repository or trigger"))?;
+        return Ok(Redirect::to("/reviews?tab=changed").into_response());
+    }
+    if f.action.as_deref() == Some("request") {
+        let Ok(queued) = github::request(&s.pool, id, &f.repository, f.pr.unwrap_or(0), None).await else {
+            return render(&s,&user,"ready",Some("Could not request a review. Check the PR number, repository access and draft settings. Only open same-repository PRs are supported.")).await;
+        };
+        return Ok(Redirect::to(if queued { "/reviews?tab=queued" } else { "/reviews?tab=duplicate" }).into_response());
+    }
     let mut next = "/reviews";
     if f.reset.is_some() {
         sqlx::query!("DELETE FROM review_settings WHERE user_id=$1", id).execute(&s.pool).await?;
@@ -387,11 +460,17 @@ pub async fn save(
             seal(&master()?, id, &f.key)?
         };
         let prefs = f.preferences.is_some();
+        let automatic = match f.trigger.as_deref() {
+            None => None,
+            Some("automatic") => Some(true),
+            Some("manual") => Some(false),
+            _ => return Err(invalid("Invalid trigger")),
+        };
         sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,
         sticky=CASE WHEN $10 THEN $7 ELSE review_settings.sticky END,
         show_cost=CASE WHEN $10 THEN $8 ELSE review_settings.show_cost END,
-        docs=COALESCE($9,review_settings.docs)",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some(),!prefs||f.sticky.is_some(),!prefs||f.show_cost.is_some(),prefs.then_some(f.docs.is_some()),prefs).execute(&s.pool).await?;
+        docs=COALESCE($9,review_settings.docs),automatic=COALESCE($11,review_settings.automatic)",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some(),!prefs||f.sticky.is_some(),!prefs||f.show_cost.is_some(),prefs.then_some(f.docs.is_some()),prefs,automatic).execute(&s.pool).await?;
     }
     Ok(Redirect::to(next).into_response())
 }

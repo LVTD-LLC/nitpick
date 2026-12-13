@@ -136,7 +136,7 @@ pub(super) async fn poll(s: &SharedState, id: Uuid) -> Result<()> {
     Ok(())
 }
 
-pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64]) -> Result<()> {
+pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64], automatic: Option<bool>) -> Result<()> {
     ensure!(!selected.is_empty() && selected.len() <= 50, "select 1 to 50 repositories");
     let row = sqlx::query!(
         "SELECT github_id AS \"github_id!\",login AS \"login!\",choices AS \"choices!\" FROM review_link
@@ -157,8 +157,8 @@ pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64]) -> Resu
     let mut tx = s.pool.begin().await?;
     for (rid, repo, install) in verified {
         let res = sqlx::query!(
-            "INSERT INTO review_repos(repo_id,owner_id,repo,installation,github_id,github_login)
-            VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(repo_id) DO UPDATE SET installation=EXCLUDED.installation,
+            "INSERT INTO review_repos(repo_id,owner_id,repo,installation,github_id,github_login,automatic)
+            VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(repo_id) DO UPDATE SET installation=EXCLUDED.installation,
             repo=EXCLUDED.repo,github_id=EXCLUDED.github_id,github_login=EXCLUDED.github_login
             WHERE review_repos.owner_id=EXCLUDED.owner_id",
             rid,
@@ -166,7 +166,8 @@ pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64]) -> Resu
             repo,
             install,
             row.github_id,
-            row.login
+            row.login,
+            automatic
         )
         .execute(&mut *tx)
         .await?;

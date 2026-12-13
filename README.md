@@ -720,3 +720,22 @@ raw.githubusercontent.com, with a six-hour memory cache and 1,800 bytes of conte
 No code is used as a search query. Upstreams can observe requested topics, not the diff.
 Missing sources are skipped. Coverage is selective, not dependency version resolution.
 The standalone PR runner is at https://github.com/LVTD-LLC/nitpick#self-hosted-pr-runner.
+
+### Review triggers
+
+The account default is automatic. Repositories inherit it until explicitly set to
+automatic or manual. Automatic includes existing eligible open PRs and new heads.
+The worker checks the effective setting again when claiming work, not just at
+webhook time. Switching modes does not cancel in-flight calls or remove comments.
+
+For manual reviews, open Repositories → Review trigger → Review now or use MCP
+`review_pull_request` with `repository` (owner/name) and `pr` (number).
+Use `set_review_preferences` with `automatic` for the default and
+`set_repository_trigger` with `repository` and `mode` (inherit, manual, automatic).
+Review requests pin the current head; drafts follow account settings, forks are
+excluded, and requests share the same per-commit claim as automatic reviews.
+
+Optional PR commands require GitHub App Issues: read, the Issue comment event
+and installation approval of that permission. Keep the Pull request event.
+A writer can post a new standalone `/nitpick review` comment in the PR conversation.
+Edits, quoted commands, bots and issue-only discussions do not trigger work.

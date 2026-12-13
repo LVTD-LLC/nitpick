@@ -405,7 +405,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(20), "expected migrations 0001..0020");
+    assert_eq!(latest, Some(21), "expected migrations 0001..0021");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -1762,6 +1762,7 @@ async fn mcp_serves_the_account_tool_with_api_keys(pool: PgPool) {
     let names: Vec<&str> =
         tools["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
     assert!(names.contains(&"review_diff") && names.contains(&"get_review_settings"));
+    assert!(names.contains(&"review_pull_request") && names.contains(&"set_repository_trigger"));
     let config = call(&app, rpc("tools/call", serde_json::json!({"name":"get_review_settings","arguments":{}}))).await;
     assert!(config["result"]["structuredContent"]["repositories"].is_array());
 
@@ -2887,8 +2888,20 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
     assert!(prefs.contains("name=\"sticky\" checked") && prefs.contains("name=\"show_cost\" checked"));
     let (status, _, _) =
-        send(&site, form("/reviews", "preferences=yes&model=test%2Fmodel&docs=on", Some(&cookie))).await;
+        send(&site, form("/reviews", "preferences=yes&model=test%2Fmodel&docs=on&trigger=manual", Some(&cookie))).await;
     assert_eq!(status, StatusCode::SEE_OTHER);
+    let manual = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(
+        manual.contains("Reviews on request")
+            && manual.contains("Review now")
+            && manual.contains("Waiting for a request")
+    );
+    for (mode, heading) in [("automatic", "Automatic reviews are on"), ("inherit", "Reviews on request")] {
+        let body = format!("action=mode&repository=demo%2Fexample&mode={mode}");
+        let (status, _, _) = send(&site, form("/reviews", &body, Some(&cookie))).await;
+        assert_eq!(status, StatusCode::SEE_OTHER);
+        assert!(send(&site, get("/reviews", Some(&cookie))).await.2.contains(heading));
+    }
     let updated = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
     assert!(
         updated.contains("name=\"docs\" checked")

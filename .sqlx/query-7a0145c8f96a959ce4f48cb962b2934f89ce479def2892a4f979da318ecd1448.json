@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_events(repo_id,pr,sha,manual)\n SELECT repo_id,$2,$3,true FROM review_repos WHERE repo_id=$1 AND owner_id=$4\n AND NOT EXISTS(SELECT 1 FROM reviewed_heads WHERE repo_id=$1 AND pr=$2 AND sha=$3)\n ON CONFLICT(repo_id,pr,sha) DO UPDATE SET manual=true,due_at=now() WHERE NOT review_events.manual",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a0145c8f96a959ce4f48cb962b2934f89ce479def2892a4f979da318ecd1448"
+}

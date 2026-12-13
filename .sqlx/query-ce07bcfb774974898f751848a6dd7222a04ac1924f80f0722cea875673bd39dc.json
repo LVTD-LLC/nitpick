@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM review_events WHERE repo_id=$1 AND pr=$2 AND sha=$3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ce07bcfb774974898f751848a6dd7222a04ac1924f80f0722cea875673bd39dc"
+}

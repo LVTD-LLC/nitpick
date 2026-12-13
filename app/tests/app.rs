@@ -405,7 +405,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(18), "expected migrations 0001..0018");
+    assert_eq!(latest, Some(19), "expected migrations 0001..0019");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -2887,4 +2887,18 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
     let (status, _, _) = send(&site, form("/reviews/github/enable", "repository=1&repository=2", Some(&cookie))).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "cannot enable without a live user grant");
+}
+
+#[cfg(feature = "api")]
+#[sqlx::test(migrations = "../migrations")]
+async fn github_callback_rejects_unsolicited_code_and_hook_fails_closed(pool: PgPool) {
+    let (_, cookie) = settings_user(&pool, "github@example.com").await;
+    let site = app(pool);
+    let (status, headers, _) =
+        send(&site, get("/reviews/github/callback?code=bogus&state=untrusted", Some(&cookie))).await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    assert_eq!(headers[header::LOCATION], "/reviews?tab=github&error=oauth");
+    let req = Request::post("/webhooks/github").header("x-github-event", "ping").body(Body::from("{}")).unwrap();
+    let (status, _, _) = send(&site, req).await;
+    assert!(matches!(status, StatusCode::UNAUTHORIZED | StatusCode::SERVICE_UNAVAILABLE));
 }

@@ -20,6 +20,8 @@ use std::time::Duration;
 use uuid::Uuid;
 mod engine;
 mod github;
+pub mod oauth;
+pub mod webhook;
 use engine::Report;
 
 fn master() -> Result<LessSafeKey> {
@@ -96,13 +98,23 @@ pub mod tools;
 #[serde(default)]
 pub struct Tab {
     tab: String,
+    error: Option<String>,
 }
 pub async fn page(
     State(s): State<SharedState>,
     CurrentUser(user): CurrentUser,
     axum::extract::Query(q): axum::extract::Query<Tab>,
 ) -> Result<Response, AppError> {
-    render(&s, &user, &q.tab, None).await
+    render(
+        &s,
+        &user,
+        &q.tab,
+        q.error
+            .as_deref()
+            .filter(|v| *v == "oauth")
+            .map(|_| "GitHub authorization was cancelled or expired. Reconnect below or use a device code."),
+    )
+    .await
 }
 
 const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current model and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
@@ -196,23 +208,32 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                 button class="btn btn-primary" {"Enable automatic reviews"}
                             }
                             a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
-                            form method="post" action="/reviews/github/start" {button class="btn" {"Refresh repository list"}}
+                            form method="post" action=(if oauth::enabled(){"/reviews/github/oauth"}else{"/reviews/github/start"}) {button class="btn" {"Refresh repository list"}}
                         } @else {
                             section class="review-card" {
                                 @if link.is_some() {p role="status" {"No eligible repositories found. Check that you have admin access and the installation is approved."}}
                                 h2 {"Install the GitHub App"}
                                 p {"Select your account or organization and the repositories to review. Return here after installation to confirm your identity. Your organization may require admin approval."}
-                                a id="install-github" class="btn btn-primary" href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Install Nitpick on GitHub ↗"}
+                                @if oauth::enabled() {
+                                    a class="btn btn-primary" href=(INSTALL) {"Install Nitpick on GitHub ↗"}
+                                } @else {
+                                    a id="install-github" class="btn btn-primary" href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Install Nitpick on GitHub ↗"}
+                                }
                                 h3 {"Already installed?"}
                                 p {"Confirm your GitHub identity to load your repositories. Nothing is reviewed until you enable it."}
-                                form id="start-link" method="post" action="/reviews/github/start" {button class="btn" {"Connect GitHub account"}}
+                                @if oauth::enabled() {
+                                    form method="post" action="/reviews/github/oauth" {button class="btn" {"Continue with GitHub"}}
+                                }
+                                form id="start-link" method="post" action="/reviews/github/start" {
+                                    button class="btn" { @if oauth::enabled() {"Use a device code instead"} @else {"Connect GitHub account"} }
+                                }
                             }
                         }
                     }
                     _ => {
                         p class="review-tag" {"Setup complete"}
                         h1 {"Automatic reviews are on"}
-                        p {"Nitpick checks these repositories about every 90 seconds for open pull requests from the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."}
+                        p {"Nitpick reviews open pull requests from branches in the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."}
                         section class="review-card" {
                             @for r in &repos {
                                 form class="review-row" method="post" action="/reviews" {
@@ -379,6 +400,7 @@ pub async fn local(
 }
 pub fn start(s: SharedState) {
     if std::env::var("NITPICK_APP_PEM").is_ok() {
+        tokio::spawn(github::events(s.clone()));
         tokio::spawn(github::poll(s));
     }
 }

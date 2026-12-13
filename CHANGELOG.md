@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — GitHub authorization and PR events
+
+- Add session-bound GitHub browser authorization and signed pull request webhooks with durable, deduplicated processing. Preserve Device Flow and polling fallback.
+
 ## 2026-12-13 — Guided connections and agent tools
 
 - Separate model choice, GitHub authorization and repository confirmation. Add OpenRouter PKCE, GitHub device approval, repository admin checks and remote MCP review tools. No owner file for new setups.

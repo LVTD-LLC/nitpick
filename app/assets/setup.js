@@ -1,14 +1,33 @@
 (() => {
   const filter = document.querySelector("#repo-filter");
   if (filter) {
-    const labels = [...document.querySelectorAll(".repo-options label")];
-    filter.oninput = () => labels.forEach(label => {
-      label.hidden = !label.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());
-    });
-    filter.form.onchange = () => {
-      const count = filter.form.querySelectorAll("input:checked").length;
-      document.querySelector("#selection").textContent = count + " of 50 selected";
-    };
+    const all = document.querySelector("#repo-all");
+    const rows = [...document.querySelectorAll(".repo-options label")].map(label =>
+      ({label, box: label.querySelector("input")}));
+    const limit = 50;
+    function refresh() {
+      const query = filter.value.trim().toLowerCase();
+      const visible = rows.filter(({label}) => {
+        label.hidden = !label.textContent.toLowerCase().includes(query);
+        return !label.hidden;
+      });
+      const count = rows.filter(({box}) => box.checked).length;
+      const remaining = visible.filter(({box}) => !box.checked).length;
+      const overflow = count + remaining > limit;
+      for (const {box} of rows) box.disabled = !box.checked && count >= limit;
+      all.disabled = !visible.length || overflow;
+      all.textContent = (!remaining && visible.length ? "Clear" : "Select all") +
+        (query ? " matching" : "") + " (" + visible.length + ")";
+      all.onclick = () => {
+        for (const {box} of visible) box.checked = remaining > 0;
+        refresh();
+      };
+      document.querySelector("#selection").textContent = count + " of 50 selected" +
+        (overflow ? ". Filter the list or select fewer repositories. You can add more in another batch." : "");
+    }
+    filter.oninput = filter.form.onchange = refresh;
+    refresh();
+    all.hidden = false;
   }
   const install = document.querySelector("#install-github");
   if (install) install.onclick = () => {

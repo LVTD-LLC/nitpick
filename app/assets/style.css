@@ -414,6 +414,8 @@ main.container { border-inline: 1px solid var(--border); }
 .wizard pre { margin:0; padding:16px; white-space:pre-wrap; font:14px/1.6 var(--mono); border-radius:10px; background:var(--bg-soft); user-select:all; }
 .wizard .review-id { font-size:24px; letter-spacing:.12em; text-align:center; }
 @media (max-width:480px) { .wizard nav a { font-size:13px; padding:6px; } }
+#repo-all[hidden] { display:none; }
+#repo-all:disabled { opacity:.55; cursor:not-allowed; }
 .repo-options { overflow-y:auto; max-height:40vh; }
 .repo-options label { padding:9px 4px; border-bottom:1px solid var(--border); cursor:pointer; }
 .repo-options label[hidden] { display:none; }

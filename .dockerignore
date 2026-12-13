@@ -10,3 +10,4 @@
 !app/
 !app/**
 !Dockerfile
+app/cli/target

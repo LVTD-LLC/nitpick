@@ -52,3 +52,5 @@ jobs:
       # SQLx tests apply migrations to their disposable databases themselves.
       - run: bash scripts/check-fast.sh
       - run: cargo test --locked --workspace
+      - run: cargo fmt --manifest-path app/cli/Cargo.toml --check
+      - run: cargo test --locked --manifest-path app/cli/Cargo.toml

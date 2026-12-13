@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — One review engine
+
+- Ship the MIT standalone PR and hosted diff CLI from this repository and serve its source from the homepage. Both paths use the same review engine; legacy background hooks are not included.
+
 ## 2026-12-13 — Review triggers
 
 - Choose automatic or manual reviews by default, override individual repositories, and request a PR review from the dashboard, MCP or a signed GitHub issue comment event.

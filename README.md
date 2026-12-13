@@ -1,7 +1,7 @@
 # Nitpick
 ## Hosted review service
 
-The engine in app/src/reviews/engine.rs is vendored from the MIT-licensed LVTD-LLC/nitpick src/runner/engine.rs. Keep them byte-identical. GitHub reviews use up to six base-commit excerpts and two model passes. The local-diff endpoint runs both passes on the submitted diff only.
+The hosted service and MIT CLI compile the same engine and reference lookup from app/cli/src/runner. The build uses tar to package only the allowlisted CLI files for public download. GitHub reviews use up to six base-commit excerpts and two model passes. The local-diff endpoint runs both passes on the submitted diff only.
 Configure NITPICK_MASTER_KEY (32 random bytes, hex), NITPICK_APP_PEM (nitpick-sh) and ShipRust email verification before rollout. Set DEPLOY_ENABLED=true in Actions only after staging the database, mail and runtime secrets. The previous static site listens on 80; the service defaults to 3000.
 
 Visit /reviews to choose a model. Both plans require an OpenRouter account; OAuth PKCE creates an encrypted key, or bring your own. Install the GitHub App, authorize in the browser or via github.com/login/device, then explicitly enable selected repositories. Device codes expire in 15 minutes; GitHub user tokens are discarded after discovery. Repository admin rights and numeric IDs are checked before activation and on each scan. Existing file-based connections keep their original revocation behavior until reconnected.
@@ -719,7 +719,7 @@ The local matcher selects at most two fixed files from public upstream projects 
 raw.githubusercontent.com, with a six-hour memory cache and 1,800 bytes of context each.
 No code is used as a search query. Upstreams can observe requested topics, not the diff.
 Missing sources are skipped. Coverage is selective, not dependency version resolution.
-The standalone PR runner is at https://github.com/LVTD-LLC/nitpick#self-hosted-pr-runner.
+See [the CLI](app/cli/README.md) for standalone PR and hosted diff review.
 
 ### Review triggers
 

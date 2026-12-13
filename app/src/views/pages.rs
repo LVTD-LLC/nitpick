@@ -24,12 +24,12 @@ pub fn home() -> Markup {
     section class="screen"{
     h2 class="screen-title"{"Your code, your runner"}
     p class="screen-sub"{"Use hosted reviews or self-host the open-source PR runner on your own server. Both can look up official documentation for supported APIs without a search key."}
-    a class="btn" href="https://github.com/LVTD-LLC/nitpick#self-hosted-pr-runner"{"Self-host the PR runner"}
+    a class="btn" href="/nitpick-cli.tar.gz"{"Download runner source (.tar.gz)"}
     }
     section class="screen"{
     h2 class="screen-title"{"Before the pull request"}
     p class="screen-sub"{"Run " code{"nitpick hosted --base origin/main"} " to review your branch. Your agent gets JSON with the same score and findings."}
-    a class="btn" href="https://github.com/LVTD-LLC/nitpick"{"Get the CLI"}
+    a class="btn" href="/nitpick-cli.tar.gz"{"Download CLI source (.tar.gz)"}
     }
     }
 }

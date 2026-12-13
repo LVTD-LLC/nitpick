@@ -739,3 +739,15 @@ Optional PR commands require GitHub App Issues: read, the Issue comment event
 and installation approval of that permission. Keep the Pull request event.
 A writer can post a new standalone `/nitpick review` comment in the PR conversation.
 Edits, quoted commands, bots and issue-only discussions do not trigger work.
+
+### Reviewer and verifier
+
+New free connections use NVIDIA Nemotron 3.5 Super VL for the first pass and
+Meta Muse Ember 1.1 for verification. Both see the same patch, context and focus;
+the second pass also sees the untrusted draft. Only the verified report is posted.
+Existing accounts and the paid onboarding option keep one model unless changed.
+In Preferences or MCP set_review_preferences, set model and verifier_model to
+OpenRouter IDs. An empty verifier_model follows model, omission preserves the
+existing choice. Both calls use the same account key, each free route enforces
+zero prompt/completion pricing independently, and both reported costs are added.
+Rate limits or model failures never trigger a paid replacement.

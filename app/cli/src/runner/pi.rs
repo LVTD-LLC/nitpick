@@ -57,7 +57,11 @@ pub async fn review(model: &str, focus: &str, diff: &str, context: &str) -> Resu
     let draft = timeout(Duration::from_secs(120), pass(model, input.clone())).await??;
     input["task"] = json!("Check each draft claim against the patch and base. Drop false positives and rescore.");
     input["draft"] = serde_json::to_value(draft)?;
-    timeout(Duration::from_secs(120), pass(model, input)).await?
+    timeout(
+        Duration::from_secs(120),
+        pass(&std::env::var("NITPICK_PI_VERIFIER_MODEL").unwrap_or_else(|_| model.to_owned()), input),
+    )
+    .await?
 }
 #[test]
 fn pi_has_no_tools_or_repository_credentials() {

@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs,automatic,verifier_model FROM review_settings WHERE user_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "focus",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "focus"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "inline_notes",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "inline_notes"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "drafts",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "drafts"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sticky",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "sticky"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "show_cost",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "show_cost"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "docs",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "docs"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "automatic",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "automatic"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "verifier_model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "verifier_model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "30746726033548e3de08b935461bba7d81c6bb669fc2dcb0b444fbbf9759371d"
+}

@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT secret,model,focus,docs,verifier_model FROM review_settings WHERE user_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "secret",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "secret"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "focus",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "focus"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "docs",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "docs"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "verifier_model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "verifier_model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "8a787833d36bc4c6e2c1ad44d0845cd66ba5920c385bbd6c42b6fc353ef896ee"
+}

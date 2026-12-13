@@ -55,10 +55,10 @@ pub async fn finish(
         .await;
     let Ok(key) = result else { return Ok(Redirect::to("/reviews?tab=retry").into_response()) };
     sqlx::query!(
-        "INSERT INTO review_settings VALUES ($1,$2,$3,'',true,false) ON CONFLICT DO NOTHING",
+        "INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",
         id,
         key,
-        pending.model
+        pending.model,engine::initial_verifier(&pending.model)
     )
     .execute(&s.pool)
     .await?;

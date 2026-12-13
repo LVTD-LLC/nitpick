@@ -12,7 +12,7 @@ pub async fn run(repo: String, number: u64, post: bool, pi: Option<String>) -> R
     );
     let url = format!("https://api.github.com/repos/{repo}");
     let token = env::var("NITPICK_GITHUB_TOKEN")?;
-    let model = env::var("NITPICK_MODEL").unwrap_or_else(|_| "nvidia/nemotron-3.5-super-vl:free".into());
+    let model = env::var("NITPICK_MODEL").unwrap_or_else(|_| engine::REVIEWER.into());
     let focus = env::var("NITPICK_FOCUS").unwrap_or_default();
     let http = engine::client()?;
     let path = format!("{url}/pulls/{number}");
@@ -44,7 +44,9 @@ pub async fn run(repo: String, number: u64, post: bool, pi: Option<String>) -> R
     let mut result = if let Some(selected) = pi {
         pi::review(&selected, &focus, &diff, &context).await?
     } else {
-        engine::review(&env::var("NITPICK_OPENROUTER_API_KEY")?, &model, &focus, &diff, &context).await?
+        let verification =
+            env::var("NITPICK_VERIFIER_MODEL").unwrap_or_else(|_| engine::initial_verifier(&model).to_owned());
+        engine::review(&env::var("NITPICK_OPENROUTER_API_KEY")?, &model, &verification, &focus, &diff, &context).await?
     };
     result.sources = sources;
     let status = i32::from(result.score < 4);

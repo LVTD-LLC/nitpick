@@ -51,11 +51,15 @@ async fn pass(model: &str, input: Value) -> Result<Report> {
     ensure!(child.wait().await?.success(), "Pi failed; verify your local provider and CLI version");
     parse(&out)
 }
-pub async fn review(model: &str, focus: &str, diff: &str, context: &str) -> Result<Report> {
+pub async fn review(model: &str, focus: &str, diff: &str, mut context: super::engine::Evidence) -> Result<Report> {
     let mut input =
-        json!({"task":"Review the patch for concrete regressions","focus":focus,"diff":diff,"base":context});
+        json!({"task":"Review the patch for concrete regressions","focus":focus,"diff":diff,"base":context.text});
     let draft = timeout(Duration::from_secs(120), pass(model, input.clone())).await??;
-    input["task"] = json!("Check each draft claim against the patch and base. Drop false positives and rescore.");
+    context.investigate(&draft);
+    input["base"] = json!(context.text);
+    input["task"] = json!(
+        "Check each draft claim against the patch, callers and tests. Names alone do not prove a call. Drop false positives and rescore."
+    );
     input["draft"] = serde_json::to_value(draft)?;
     timeout(
         Duration::from_secs(120),

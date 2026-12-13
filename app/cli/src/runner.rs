@@ -37,16 +37,16 @@ pub async fn run(repo: String, number: u64, post: bool, pi: Option<String>) -> R
     let diff = engine::patch(&files)?;
     let mut context = engine::context(&http, &url, &token, &pr, &files).await;
     let sources = if env::var("NITPICK_DOCS").as_deref() == Ok("1") {
-        reference::enrich(&diff, &mut context).await
+        reference::enrich(&diff, &mut context.text).await
     } else {
         Vec::new()
     };
     let mut result = if let Some(selected) = pi {
-        pi::review(&selected, &focus, &diff, &context).await?
+        pi::review(&selected, &focus, &diff, context).await?
     } else {
         let verification =
             env::var("NITPICK_VERIFIER_MODEL").unwrap_or_else(|_| engine::initial_verifier(&model).to_owned());
-        engine::review(&env::var("NITPICK_OPENROUTER_API_KEY")?, &model, &verification, &focus, &diff, &context).await?
+        engine::review(&env::var("NITPICK_OPENROUTER_API_KEY")?, &model, &verification, &focus, &diff, context).await?
     };
     result.sources = sources;
     let status = i32::from(result.score < 4);

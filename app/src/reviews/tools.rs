@@ -172,7 +172,7 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
             if diff.trim().is_empty() || diff.len() > 100_000 {
                 return Err(bad());
             }
-            let report = review(s, id, diff, "")
+            let report = review(s, id, diff, Default::default())
                 .await
                 .map_err(|_| ApiError::status(StatusCode::BAD_GATEWAY, "Review failed; check model and key"))?;
             json!(report)

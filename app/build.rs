@@ -46,6 +46,7 @@ fn cli_source() {
         "src/runner.rs",
         "src/runner/pi.rs",
         "src/runner/engine.rs",
+        "src/runner/evidence.rs",
         "src/runner/reference.rs",
     ];
     for file in files {

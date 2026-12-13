@@ -495,16 +495,18 @@ pub async fn save(
 pub struct Input {
     diff: String,
 }
-async fn review(s: &SharedState, id: Uuid, diff: &str, context: &str) -> Result<Report> {
+async fn review(s: &SharedState, id: Uuid, diff: &str, mut context: engine::Evidence) -> Result<Report> {
     ensure!(!diff.trim().is_empty() && diff.len() <= 100_000, "invalid diff");
     let mut c = sqlx::query!("SELECT secret,model,focus,docs,verifier_model FROM review_settings WHERE user_id=$1", id)
         .fetch_one(&s.pool)
         .await?;
     let key = open(&master()?, id, &mut c.secret)?;
-    let mut context = context.to_owned();
-    let sources =
-        if c.docs.unwrap_or(c.model.ends_with(":free")) { reference::enrich(diff, &mut context).await } else { vec![] };
-    let mut report = engine::review(&key, &c.model, &c.verifier_model, &c.focus, diff, &context).await?;
+    let sources = if c.docs.unwrap_or(c.model.ends_with(":free")) {
+        reference::enrich(diff, &mut context.text).await
+    } else {
+        vec![]
+    };
+    let mut report = engine::review(&key, &c.model, &c.verifier_model, &c.focus, diff, context).await?;
     report.sources = sources;
     Ok(report)
 }
@@ -516,7 +518,7 @@ pub async fn local(
     if input.diff.trim().is_empty() || input.diff.len() > 100_000 {
         return Err(ApiError::status(StatusCode::BAD_REQUEST, "Send a nonempty diff under 100 KB"));
     }
-    review(&s, user.id, &input.diff, "")
+    review(&s, user.id, &input.diff, Default::default())
         .await
         .map(Json)
         .map_err(|_| ApiError::status(StatusCode::BAD_GATEWAY, "Review failed; check your OpenRouter settings"))

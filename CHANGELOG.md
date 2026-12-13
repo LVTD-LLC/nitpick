@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Guided connections and agent tools
+
+- Separate model choice, GitHub authorization and repository confirmation. Add OpenRouter PKCE, GitHub device approval, repository admin checks and remote MCP review tools. No owner file for new setups.
+
 ## 2026-12-12 — Guided review setup
 
 - Show the next action after signup, link directly to GitHub installation and OpenRouter, provide a downloadable ownership file and surface repository scan status on the dashboard.

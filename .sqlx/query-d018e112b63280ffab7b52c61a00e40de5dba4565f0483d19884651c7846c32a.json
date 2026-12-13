@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_settings SET model=COALESCE($2,model),focus=COALESCE($3,focus),\n                inline_notes=COALESCE($4,inline_notes),drafts=COALESCE($5,drafts) WHERE user_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d018e112b63280ffab7b52c61a00e40de5dba4565f0483d19884651c7846c32a"
+}

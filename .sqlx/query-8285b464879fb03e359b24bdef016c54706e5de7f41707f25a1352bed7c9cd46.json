@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET poll_after=now()+interval '7 seconds'\n        WHERE user_id=$1 AND expires_at>now() AND challenge IS NOT NULL AND poll_after<=now()\n        RETURNING challenge AS \"challenge!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "challenge!",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "challenge"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "8285b464879fb03e359b24bdef016c54706e5de7f41707f25a1352bed7c9cd46"
+}

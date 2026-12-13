@@ -75,19 +75,20 @@ impl Tools for ProductTools<'_> {
 /// its arguments. Describe each tool for a model, not a programmer: say
 /// what it returns and when to use it.
 pub fn tools() -> Vec<Value> {
-    vec![json!({
+    let mut list = vec![json!({
         "name": "get_account",
         "title": "Account",
         "description": "The account behind this API key: id, email, name, admin flag and join date. Call it first to confirm which account the tools act as.",
         "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
         "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
-    })]
+    })];
+    list.extend(crate::reviews::tools::list());
+    list
 }
 
 /// Run one tool. `Ok(None)` means the name is unknown; the protocol layer
 /// turns that into an "unknown tool" error that lists the known names.
 async fn call(state: &SharedState, user: &User, name: &str, arguments: Value) -> Result<Option<Value>, ApiError> {
-    let _ = arguments; // get_account takes none; your tools read theirs here.
     Ok(Some(match name {
         "get_account" => {
             let account = api::account_json(state, user).await?;
@@ -97,7 +98,11 @@ async fn call(state: &SharedState, user: &User, name: &str, arguments: Value) ->
             };
             tool_result(format!("This key belongs to {who}."), account)
         }
-        _ => return Ok(None),
+        _ => {
+            return Ok(crate::reviews::tools::call(state, user, name, arguments)
+                .await?
+                .map(|v| tool_result(v.to_string(), v)));
+        }
     }))
 }
 

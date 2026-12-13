@@ -375,7 +375,7 @@ main.container { border-inline: 1px solid var(--border); }
 .review-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 16px; }
 .review-form { display: flex; flex-direction: column; gap: 16px; }
 .review-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
-.review-form input:not([type=checkbox]), .review-form textarea, .review-id {
+.review-form input:not([type=checkbox], [type=radio], [type=hidden]), .review-form textarea, .review-id {
   background: var(--bg); color: var(--fg); padding: 11px 12px; border: 1px solid var(--border-strong);
   border-radius: 9px; font: 400 16px/1.4 var(--font); width: 100%; min-width: 0;
 }
@@ -395,3 +395,25 @@ main.container { border-inline: 1px solid var(--border); }
   .review-card { scroll-margin-top: 128px; }
   .review-form button, .review-card > .btn { width: 100%; justify-content: center; }
 }
+
+/* Setup uses one decision per page. */
+.wizard { max-width: 680px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow-wrap: anywhere; }
+.wizard nav { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.wizard nav a { padding:7px 12px; font-size:14px; border-radius:999px; }
+.wizard nav [aria-current] { color:var(--accent); background:var(--accent-soft); }
+.wizard .review-tag { font:600 13px var(--mono); color:var(--accent); text-transform:uppercase; }
+.wizard h1 { font-size:clamp(28px,4vw,40px); letter-spacing:-.03em; }
+.wizard h1 + p { color:var(--fg-muted); }
+.wizard .plan { border:1px solid var(--border); border-radius:12px; padding:16px; gap:14px; cursor:pointer; }
+.wizard .plan:has(:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.wizard .plan small { display:block; font-size:14px; font-weight:400; margin-top:4px; color:var(--fg-muted); }
+.wizard .review-choice input { flex:none; }
+.wizard .review-form > .btn, .wizard > .btn { justify-content:center; width:100%; min-height:44px; height:auto; white-space:normal; }
+.wizard summary { cursor:pointer; font-size:14px; font-weight:600; }
+.wizard details[open] > :not(summary) { margin-top:14px; }
+.wizard pre { margin:0; padding:16px; white-space:pre-wrap; font:14px/1.6 var(--mono); border-radius:10px; background:var(--bg-soft); user-select:all; }
+.wizard .review-id { font-size:24px; letter-spacing:.12em; text-align:center; }
+@media (max-width:480px) { .wizard nav a { font-size:13px; padding:6px; } }
+.repo-options { overflow-y:auto; max-height:40vh; }
+.repo-options label { padding:9px 4px; border-bottom:1px solid var(--border); cursor:pointer; }
+.repo-options label[hidden] { display:none; }

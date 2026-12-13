@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM review_link WHERE user_id=$1 AND challenge=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29b67df18d42f4f40c0b22a90b10114ceae6b8ac4031e3cc5b283b9b5bf71edb"
+}

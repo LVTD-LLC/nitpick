@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT repo_id,owner_id,repo,installation,status,github_id,github_login FROM review_repos",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "repo_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "repo_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "repo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "repo"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "installation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "installation"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "github_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "github_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "github_login",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "github_login"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "2519567bdaf2f75f18fbbf39324870c48cd6e9f6e38eb152b421dfab9a414615"
+}

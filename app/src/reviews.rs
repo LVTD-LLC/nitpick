@@ -64,14 +64,14 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
                 h2 { "Set up your first review" }
                 p { "Nitpick posts a score out of five and suggested fixes on your GitHub pull requests." }
                 ol class="setup-list" {
-                    li { @if saved { "OpenRouter key saved" } @else { "Save an OpenRouter key and choose a model." } }
+                    li { @if saved { "OpenRouter key saved" } @else { "Choose a free or paid model and connect OpenRouter." } }
                     li { "Install Nitpick on GitHub and confirm repository access." }
                     li { "Open a pull request from a branch in that repository." }
                 }
                 @if saved {
-                    a class="btn btn-primary btn-lg" href="/reviews#github" { "Continue with GitHub" }
+                    a class="btn btn-primary btn-lg" href="/reviews" { "Continue with GitHub" }
                 } @else {
-                    a class="btn btn-primary btn-lg" href="/reviews#provider" { "Set up reviews" }
+                    a class="btn btn-primary btn-lg" href="/reviews" { "Set up reviews" }
                 }
             } @else {
                 h2 { "Your repositories" }
@@ -87,22 +87,27 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
     })
 }
 
-pub async fn owner_file(CurrentUser(user): CurrentUser) -> impl IntoResponse {
-    use axum::http::header;
-    (
-        [
-            (header::CONTENT_DISPOSITION, "attachment; filename=\".nitpick-owner\""),
-            (header::CACHE_CONTROL, "private, no-store"),
-        ],
-        format!("{}\n", user.id),
-    )
+mod link;
+pub mod provider;
+#[cfg(feature = "mcp")]
+pub mod tools;
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+pub struct Tab {
+    tab: String,
+}
+pub async fn page(
+    State(s): State<SharedState>,
+    CurrentUser(user): CurrentUser,
+    axum::extract::Query(q): axum::extract::Query<Tab>,
+) -> Result<Response, AppError> {
+    render(&s, &user, &q.tab, None).await
 }
 
-pub async fn page(State(s): State<SharedState>, CurrentUser(user): CurrentUser) -> Result<Response, AppError> {
-    render(&s, &user, None).await
-}
+const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current model and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
 
-async fn render(s: &SharedState, user: &app_auth::User, error: Option<&str>) -> Result<Response, AppError> {
+async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option<&str>) -> Result<Response, AppError> {
     let settings =
         sqlx::query!("SELECT model,focus,inline_notes,drafts FROM review_settings WHERE user_id=$1", user.id)
             .fetch_optional(&s.pool)
@@ -110,105 +115,188 @@ async fn render(s: &SharedState, user: &app_auth::User, error: Option<&str>) -> 
     let repos = sqlx::query!("SELECT repo,status FROM review_repos WHERE owner_id=$1 ORDER BY repo", user.id)
         .fetch_all(&s.pool)
         .await?;
-    let cfg = settings.as_ref();
+    let link = sqlx::query!(
+        "SELECT display_code,login,choices FROM review_link WHERE user_id=$1 AND expires_at>now()",
+        user.id
+    )
+    .fetch_optional(&s.pool)
+    .await?;
+    let active = if settings.is_none() {
+        "model"
+    } else if matches!(tab, "settings" | "github" | "agents") {
+        tab
+    } else if repos.is_empty() {
+        "github"
+    } else {
+        "ready"
+    };
     let body = html! {
-        section class="page review-page" {
-            h1 { "Reviews" }
-            @if let Some(message) = error { p role="alert" class="alert" { (message) } }
-            @if !repos.is_empty() {
-                section class="review-card" id="connected" {
-                    h2 { "Connected repositories" }
-                    p { "Open a pull request from a branch in the same repository. Nitpick checks for changes about every 90 seconds. Refresh to see the latest status." }
-                    @for r in &repos {
-                        form method="post" class="review-row" {
-                            div {
-                                a href={ "https://github.com/" (r.repo) "/pulls" } { (r.repo) }
-                                p class="muted" { (r.status) }
-                            }
-                            button class="btn" name="remove" value=(r.repo) { "Disconnect" }
+        section class="page wizard" {
+            @if settings.is_some() {
+                nav aria-label="Review setup" {
+                    a href="/reviews" aria-current=[matches!(active,"ready"|"github").then_some("page")] { "Repositories" }
+                    a href="/reviews?tab=settings" aria-current=[(active=="settings").then_some("page")] { "Preferences" }
+                    a href="/reviews?tab=agents" aria-current=[(active=="agents").then_some("page")] { "Agent setup" }
+                }
+            }
+            @if let Some(msg)=error { p role="alert" class="alert" {(msg)} }
+            @if tab=="retry" { p role="alert" class="alert" {"OpenRouter authorization was cancelled or expired. Try again or enter a key."} }
+            @if tab=="saved" { p role="status" {"Preferences saved."} }
+            @if let Some(cfg)=settings {
+                @match active {
+                    "settings" => {
+                        h1 {"Review preferences"}
+                        form method="post" action="/reviews" class="review-form review-card" {
+                            label { "OpenRouter model" input name="model" value=(cfg.model) required maxlength="120"; }
+                            p {"Models without a :free suffix may incur charges. Each review uses up to two calls."}
+                            label { "Replace key (optional)" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
+                            label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
+                            label class="review-choice" {input type="checkbox" name="inline" checked[cfg.inline_notes];"Inline suggestions"}
+                            label class="review-choice" {input type="checkbox" name="drafts" checked[cfg.drafts];"Review drafts"}
+                            button class="btn btn-primary" {"Save preferences"}
                         }
+                        details {summary {"Remove connection"} form method="post" action="/reviews" {button class="btn" name="reset" value="yes" {"Remove key and disconnect all repositories"}}}
+                    }
+                    "agents" => {
+                        h1 {"Set up your coding agent"}
+                        section class="review-card"{
+                            p {"Paste this prompt into an agent that supports remote MCP. Approve access only for agents you trust."}
+                            pre id="agent-prompt" {(PROMPT)}
+                            button class="btn btn-primary" type="button" id="copy-prompt" {"Copy prompt"}
+                            p {"Prefer the API? Create a " a href="/settings" {"personal token"} " and use it as a bearer token for " code {"POST /api/v1/reviews"} " with a JSON diff. Never share your OpenRouter key."}
+                        }
+                    }
+                    "github" => {
+                        p class="review-tag" {"02 / 02 · " (cfg.model) " saved"}
+                        h1 {"Connect GitHub"}
+                        @if let Some(code)=link.as_ref().and_then(|l|l.display_code.as_ref()) {
+                            section class="review-card" {
+                                h2 {"Authorize Nitpick"}
+                                p {"Enter this one-time code on GitHub. Only enter codes you requested here."}
+                                code class="review-id" {(code)}
+                                a class="btn btn-primary" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" {"Open GitHub to authorize ↗"}
+                                form id="check-github" method="post" action="/reviews/github/check" {
+                                    button class="btn" {"Check authorization"}
+                                }
+                                p role="status" class="muted" {"Waiting for GitHub approval. This page will advance automatically."}
+                                form method="post" action="/reviews/github/start" {button class="btn" {"Request another code"}}
+                            }
+                        } @else if let Some(choices)=link.as_ref().and_then(|l|l.choices.as_ref()).and_then(Value::as_array).filter(|a|!a.is_empty()) {
+                            form method="post" action="/reviews/github/enable" class="review-card review-form" {
+                                h2 {"Choose repositories"}
+                                p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} ". Select repositories you administer."}
+                                label { "Filter repositories" input id="repo-filter" type="search" placeholder="Search owner or repository"; }
+                                div class="repo-options" {
+                                @for v in choices {
+                                    label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]); (v["repo"].as_str().unwrap_or_default()) }
+                                }
+                                }
+                                p id="selection" role="status" {"Select up to 50 repositories."}
+                                p {"Nitpick will review existing and new same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews are posted publicly on public PRs."}
+                                button class="btn btn-primary" {"Enable automatic reviews"}
+                            }
+                            a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
+                            form method="post" action="/reviews/github/start" {button class="btn" {"Refresh repository list"}}
+                        } @else {
+                            section class="review-card" {
+                                @if link.is_some() {p role="status" {"No eligible repositories found. Check that you have admin access and the installation is approved."}}
+                                h2 {"Install the GitHub App"}
+                                p {"Select your account or organization and the repositories to review. Return here after installation to confirm your identity. Your organization may require admin approval."}
+                                a id="install-github" class="btn btn-primary" href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Install Nitpick on GitHub ↗"}
+                                h3 {"Already installed?"}
+                                p {"Confirm your GitHub identity to load your repositories. Nothing is reviewed until you enable it."}
+                                form id="start-link" method="post" action="/reviews/github/start" {button class="btn" {"Connect GitHub account"}}
+                            }
+                        }
+                    }
+                    _ => {
+                        p class="review-tag" {"Setup complete"}
+                        h1 {"Automatic reviews are on"}
+                        p {"Nitpick checks these repositories about every 90 seconds for open pull requests from the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."}
+                        section class="review-card" {
+                            @for r in &repos {
+                                form class="review-row" method="post" action="/reviews" {
+                                    div { a href={"https://github.com/" (r.repo) "/pulls"} {(r.repo)} p class="muted" {(r.status)} }
+                                    button class="btn" name="remove" value=(r.repo) {"Disconnect"}
+                                }
+                            }
+                            a class="btn" href="/reviews?tab=github" {"Add repositories"}
+                        }
+                        a class="btn btn-primary" href="/reviews?tab=agents" {"Set up your agent (optional)"}
                     }
                 }
             } @else {
-                p class="lede" {
-                    @if cfg.is_some() { "Key saved. Next, connect your first GitHub repository." }
-                    @else { "Start with a model, then connect a repository to review pull requests automatically." }
-                }
-            }
-            div class="review-grid" {
-                section class="review-card" id="provider" {
-                    p class="review-tag" { @if cfg.is_some() { "01 · Key saved" } @else { "01 · Start here" } }
-                    h2 { "Choose your model" }
-                    p {
-                        a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" { "Create an OpenRouter key" }
-                        " with a spending limit. Each review makes up to two calls using your key."
-                    }
-                    form class="review-form" method="post" {
-                        label { "OpenRouter key"
-                            input name="key" type="password" required[cfg.is_none()] autocomplete="off"
-                                placeholder=(if cfg.is_some() { "Saved · leave blank to keep" } else { "sk-or-…" });
-                        }
-                        label { "Model"
-                            input list="models" name="model" required maxlength="120" spellcheck="false"
-                                value=(cfg.map_or("nvidia/nemotron-3.5-super-vl:free", |c| &c.model));
-                        }
-                        datalist id="models" {
-                            option value="google/gemma-4-31b-it:free" { "Gemma · free" }
-                            option value="nvidia/nemotron-3.5-super-vl:free" { "Nemotron · free" }
-                            option value="deepseek/deepseek-v4.1-flash" { "DeepSeek Flash · paid" }
-                        }
-                        p class="muted" { "Free models have rate limits. Nitpick never switches to a paid model automatically." }
-                        details open[cfg.is_some()] {
-                            summary { "Review preferences" }
-                            label { "Review focus (optional)"
-                                textarea name="focus" maxlength="800" placeholder="Prioritize data loss over style." { (cfg.map_or("", |c| &c.focus)) }
-                            }
-                            label class="review-choice" { input type="checkbox" name="inline" checked[cfg.is_none_or(|c| c.inline_notes)]; "Inline suggestions" }
-                            label class="review-choice" { input type="checkbox" name="drafts" checked[cfg.is_some_and(|c| c.drafts)]; "Review drafts" }
-                        }
-                        button class="btn btn-primary btn-lg" { @if cfg.is_none() { "Save and continue" } @else { "Save settings" } }
-                    }
-                }
-                section class="review-card" id="github" {
-                    p class="review-tag" { "02 · GitHub" }
-                    h2 { @if repos.is_empty() { "Connect a repository" } @else { "Add another repository" } }
-                    p { "Choose your account or organization and select the repositories Nitpick can access. Return here after installation." }
-                    a class=(if cfg.is_some() { "btn btn-primary btn-lg" } else { "btn btn-lg" })
-                        href=(INSTALL) target="_blank" rel="noopener noreferrer" { "Install Nitpick on GitHub ↗" }
-                    p class="muted" { "Already installed? Skip to ownership verification. Your organization may require admin approval." }
-                    @if cfg.is_none() {
-                        p { a href="#provider" { "Save your key first" } " to unlock repository verification." }
-                    } @else {
-                        h3 { "Verify ownership" }
-                        p {
-                            a href="/reviews/owner-file" download=".nitpick-owner" { "Download .nitpick-owner" }
-                            " and commit it to the root of your repository on the default branch. Or create the file yourself with just this account ID:"
-                        }
-                        code class="review-id" { (user.id) }
-                        p class="muted" { "This links the repository to your Nitpick account. Keep the file in place. Never put your OpenRouter key in it." }
-                        form class="review-form" method="post" {
-                            label { "GitHub repository" input name="repo" required maxlength="159" placeholder="owner/repository"; }
-                            p { "Connecting starts reviews of existing and future same-repository PRs. Nitpick sends the patch and up to six excerpts of code, docs or rules to your model via OpenRouter." }
-                            button class="btn btn-primary btn-lg" { "Connect repository" }
-                        }
+                p class="review-tag" {"01 / 02 · Review model"}
+                h1 {"Choose your review model"}
+                p {"Start free or choose a paid model. Nitpick never upgrades you automatically."}
+                form class="review-card review-form" method="post" action="/reviews" {
+                    label class="review-choice plan" {input type="radio" name="model" checked value="nvidia/nemotron-3.5-super-vl:free"; span {strong {"Free · Nemotron"} small {"No credit purchase. Daily limits apply."}}}
+                    label class="review-choice plan" {input type="radio" name="model" value="deepseek/deepseek-v4.1-flash"; span {strong {"Paid · DeepSeek Flash"} small {"Billed by OpenRouter. Set a spending limit."}}}
+                    p {"Both options need an OpenRouter account. Authorize Nitpick to create and store an encrypted key. No copying needed."}
+                    input type="hidden" name="inline" value="on";
+                    button class="btn btn-primary" name="action" value="authorize" {"Connect OpenRouter ↗"}
+                    details {
+                        summary {"Use an existing API key instead"}
+                        label {"OpenRouter key" input name="key" type="password" autocomplete="off" placeholder="sk-or-…";}
+                        button class="btn" {"Save and continue"}
                     }
                 }
             }
-            @if cfg.is_some() {
-                p { "For local changes, create a " a href="/settings" { "personal API key" } " and run " code { "nitpick hosted" } "." }
-                details {
-                    summary { "Remove OpenRouter key" }
-                    form method="post" {
-                        button class="btn" name="reset" value="yes" { "Remove key and disconnect all repositories" }
-                    }
-                }
-            }
+            script defer src=(s.asset_url("setup.js")) {}
         }
     };
     Ok(crate::routes::html(
         if error.is_some() { StatusCode::UNPROCESSABLE_ENTITY } else { StatusCode::OK },
         views::layout(s, Page { title: "Reviews", path: "/reviews", user: Some(user), body }),
     ))
+}
+
+pub async fn begin(State(s): State<SharedState>, CurrentUser(user): CurrentUser) -> Result<Response, AppError> {
+    if sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user.id)
+        .fetch_optional(&s.pool)
+        .await?
+        .is_none()
+    {
+        return Ok(Redirect::to("/reviews").into_response());
+    }
+    if link::begin(&s, user.id).await.is_err() {
+        return render(
+            &s,
+            &user,
+            "github",
+            Some("GitHub authorization is unavailable. The app owner must enable Device Flow if it is disabled."),
+        )
+        .await;
+    }
+    Ok(Redirect::to("/reviews?tab=github").into_response())
+}
+pub async fn check(State(s): State<SharedState>, CurrentUser(user): CurrentUser) -> Result<Response, AppError> {
+    if link::poll(&s, user.id).await.is_err() {
+        return render(
+            &s,
+            &user,
+            "github",
+            Some("Could not complete authorization. Check GitHub access and try again."),
+        )
+        .await;
+    }
+    Ok(Redirect::to("/reviews?tab=github").into_response())
+}
+pub async fn enable(
+    State(s): State<SharedState>,
+    CurrentUser(user): CurrentUser,
+    Form(fields): Form<Vec<(String, String)>>,
+) -> Result<Response, AppError> {
+    let ids = fields
+        .iter()
+        .filter(|(k, _)| k == "repository")
+        .map(|(_, v)| v.parse())
+        .collect::<Result<Vec<i64>, _>>()
+        .map_err(|_| invalid("Invalid selection"))?;
+    if link::connect(&s, user.id, &ids).await.is_err() {
+        return render(&s,&user,"github",Some("Select 1–50 repositories you administer. Check for expired access or a connection to another account. No changes were made.")).await;
+    }
+    Ok(Redirect::to("/reviews").into_response())
 }
 #[derive(Deserialize, Default)]
 #[serde(default)]
@@ -218,7 +306,7 @@ pub struct Settings {
     focus: String,
     inline: Option<String>,
     drafts: Option<String>,
-    repo: Option<String>,
+    action: Option<String>,
     remove: Option<String>,
     reset: Option<String>,
 }
@@ -236,32 +324,18 @@ pub async fn save(
         sqlx::query!("DELETE FROM review_settings WHERE user_id=$1", id).execute(&s.pool).await?;
     } else if let Some(repo) = f.remove {
         sqlx::query!("DELETE FROM review_repos WHERE owner_id=$1 AND repo=$2", id, repo).execute(&s.pool).await?;
-    } else if let Some(repo) = f.repo {
-        let repo = repo.trim().to_ascii_lowercase();
-        let Ok((installation, rid)) = github::verify(&repo, id).await else {
-            let message = "Could not verify access. Check the owner/repository name, GitHub installation, and .nitpick-owner file on the default branch.";
-            return render(&s, &user, Some(message)).await;
-        };
-        let n = sqlx::query!(
-            "INSERT INTO review_repos (repo_id,owner_id,repo,installation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-            rid,
-            id,
-            repo,
-            installation
-        )
-        .execute(&s.pool)
-        .await?;
-        if n.rows_affected() == 0 {
-            return render(&s, &user, Some("This repository is already connected.")).await;
-        }
     } else {
         if !f.model.contains('/')
             || f.model.len() > 120
             || f.focus.len() > 800
             || f.model.chars().any(char::is_whitespace)
         {
-            return render(&s, &user, Some("Use provider/model and a focus of up to 800 bytes.")).await;
+            return render(&s, &user, "settings", Some("Use provider/model and a focus of up to 800 bytes.")).await;
         }
+        if f.action.as_deref() == Some("authorize") {
+            return provider::start(&s, id, &f.model).await;
+        }
+        next = "/reviews?tab=saved";
         let key = if f.key.is_empty() {
             sqlx::query_scalar!("SELECT secret FROM review_settings WHERE user_id=$1", id)
                 .fetch_optional(&s.pool)
@@ -269,9 +343,9 @@ pub async fn save(
                 .ok_or_else(|| invalid("Enter an OpenRouter key"))?
         } else {
             if !f.key.starts_with("sk-or-") || f.key.len() > 512 {
-                return render(&s, &user, Some("Enter an OpenRouter key beginning with sk-or-.")).await;
+                return render(&s, &user, "settings", Some("Enter an OpenRouter key beginning with sk-or-.")).await;
             }
-            next = "/reviews#github";
+            next = "/reviews";
             seal(&master()?, id, &f.key)?
         };
         sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some()).execute(&s.pool).await?;

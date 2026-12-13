@@ -12,7 +12,7 @@ default-run = "nitpick"
 workspace = true
 
 [features]
-default = ["auth", "github", "api", "posthog-web"]
+default = ["auth", "github", "api", "mcp", "posthog-web"]
 # Accounts: email-code sign-up, sign-in, passkeys, two-factor, settings, the dashboard
 # and the admin panel. Off means a public site with no accounts; the features below
 # that act on behalf of a user turn it on.
@@ -79,6 +79,7 @@ toml = { workspace = true, optional = true }
 rust-embed.workspace = true
 serde.workspace = true
 sha2.workspace = true
+base64 = "0.22.1"
 sqlx.workspace = true
 time.workspace = true
 tokio.workspace = true

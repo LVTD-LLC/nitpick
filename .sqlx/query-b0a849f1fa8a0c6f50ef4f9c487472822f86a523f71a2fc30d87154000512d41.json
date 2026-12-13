@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET poll_after=now()+interval '30 seconds' WHERE user_id=$1 AND challenge=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b0a849f1fa8a0c6f50ef4f9c487472822f86a523f71a2fc30d87154000512d41"
+}

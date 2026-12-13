@@ -405,7 +405,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(17), "expected migrations 0001..0017");
+    assert_eq!(latest, Some(18), "expected migrations 0001..0018");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -1761,7 +1761,9 @@ async fn mcp_serves_the_account_tool_with_api_keys(pool: PgPool) {
     let tools = call(&app, rpc("tools/list", serde_json::json!({}))).await;
     let names: Vec<&str> =
         tools["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
-    assert_eq!(names, ["get_account"]);
+    assert!(names.contains(&"review_diff") && names.contains(&"get_review_settings"));
+    let config = call(&app, rpc("tools/call", serde_json::json!({"name":"get_review_settings","arguments":{}}))).await;
+    assert!(config["result"]["structuredContent"]["repositories"].is_array());
 
     let (status, _, me) = send(&app, bearer("/api/v1/me", Some(&key))).await;
     assert_eq!(status, StatusCode::OK);
@@ -2833,14 +2835,12 @@ async fn review_settings_require_account_and_api_does_not_accept_cookies(pool: P
     assert_ne!(send(&app, get("/reviews", None)).await.0, StatusCode::OK);
     let (status, _, page) = send(&app, get("/reviews", Some(&cookie))).await;
     assert_eq!(status, StatusCode::OK);
-    assert!(page.contains("OpenRouter key"));
-    assert!(page.contains("https://github.com/apps/nitpick-sh/installations/new"));
-    assert!(page.contains("https://openrouter.ai/settings/keys"));
-    assert!(page.contains("Save your key first"));
-    assert!(!page.contains("name=\"repo\""));
+    assert!(page.contains("Connect OpenRouter") && page.contains("Free"));
+    assert!(!page.contains("nitpick-owner"));
+    assert!(!page.contains("Install Nitpick on GitHub"));
     let dashboard = send(&app, get("/dashboard", Some(&cookie))).await.2;
     assert!(dashboard.contains("Set up your first review"));
-    assert!(dashboard.contains("href=\"/reviews#provider\""));
+    assert!(dashboard.contains("href=\"/reviews\""));
     let req = Request::post("/api/v1/reviews")
         .header("content-type", "application/json")
         .header("cookie", cookie)
@@ -2862,14 +2862,9 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     let dashboard = send(&site, get("/dashboard", Some(&cookie))).await.2;
     assert!(dashboard.contains("Continue with GitHub"));
     let page = send(&site, get("/reviews", Some(&cookie))).await.2;
-    assert!(page.contains(".nitpick-owner") && page.contains(&user.id.to_string()));
-    assert!(!page.contains("private-placeholder"));
-    let path = "/reviews/owner-file";
-    assert_ne!(send(&site, get(path, None)).await.0, StatusCode::OK);
-    let (status, headers, body) = send(&site, get(path, Some(&cookie))).await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(headers[header::CONTENT_DISPOSITION], "attachment; filename=\".nitpick-owner\"");
-    assert_eq!(body.trim(), user.id.to_string());
+    assert!(page.contains("Install Nitpick on GitHub"));
+    assert!(!page.contains("private-placeholder") && !page.contains(".nitpick-owner"));
+    assert_eq!(send(&site, get("/reviews/owner-file", Some(&cookie))).await.0, StatusCode::NOT_FOUND);
     sqlx::query!(
         "INSERT INTO review_repos (repo_id,owner_id,repo,installation) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
         1_i64,
@@ -2884,4 +2879,12 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(dashboard.contains("https://github.com/demo/example/pulls"));
     assert!(dashboard.contains("Waiting for first scan"));
     assert!(!dashboard.contains("Set up your first review"));
+    let ready = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(ready.contains("Automatic reviews are on") && ready.contains("demo/example"));
+    let agents = send(&site, get("/reviews?tab=agents", Some(&cookie))).await.2;
+    assert!(agents.contains("https://nitpick.sh/mcp") && !agents.contains("private-placeholder"));
+    let prefs = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
+    assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
+    let (status, _, _) = send(&site, form("/reviews/github/enable", "repository=1&repository=2", Some(&cookie))).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "cannot enable without a live user grant");
 }

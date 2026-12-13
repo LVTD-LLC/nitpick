@@ -2,7 +2,7 @@ use super::*;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use reqwest::{Client, RequestBuilder};
 
-fn client() -> Result<Client> {
+pub(super) fn client() -> Result<Client> {
     Ok(Client::builder()
         .user_agent("nitpick-sh")
         .timeout(Duration::from_secs(10))
@@ -26,9 +26,10 @@ struct Repo {
     http: Client,
 }
 impl Repo {
-    async fn connect(repo: &str, installation: i64, user: Uuid) -> Result<Self> {
+    async fn connect(repo: &str, installation: i64, rid: i64) -> Result<Self> {
+        ensure!(repo.split('/').count() == 2 && repo.split('/').all(engine::component), "invalid name");
         let reply = app(&format!("app/installations/{installation}/access_tokens"), true)?
-            .json(&json!({"repositories":[repo.split('/').next_back().unwrap()]}))
+            .json(&json!({"repository_ids":[rid]}))
             .send()
             .await?
             .error_for_status()?
@@ -39,15 +40,9 @@ impl Repo {
             http: engine::client()?,
             token: reply["token"].as_str().context("token")?.into(),
         };
-        let owner = conn
-            .get("contents/.nitpick-owner")
-            .header("Accept", "application/vnd.github.raw+json")
-            .send()
-            .await?
-            .error_for_status()?
-            .text()
-            .await?;
-        ensure!(owner.trim() == user.to_string(), "ownership changed");
+        let meta =
+            conn.http.get(&conn.url).bearer_auth(&conn.token).send().await?.error_for_status()?.json::<Value>().await?;
+        ensure!(meta["id"] == rid, "repository changed");
         Ok(conn)
     }
     fn get(&self, path: &str) -> RequestBuilder {
@@ -57,24 +52,53 @@ impl Repo {
         Ok(self.get(path).send().await?.error_for_status()?.json().await?)
     }
 }
-pub(super) async fn verify(repo: &str, user: Uuid) -> Result<(i64, i64)> {
-    ensure!(
-        repo.len() < 160
-            && repo.split('/').count() == 2
-            && repo.split('/').all(|part| !matches!(part, "" | "." | "..")
-                && part.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))),
-        "invalid repo"
-    );
-    let info =
-        app(&format!("repos/{repo}/installation"), false)?.send().await?.error_for_status()?.json::<Value>().await?;
-    let installation = info["id"].as_i64().context("installation")?;
-    let c = Repo::connect(repo, installation, user).await?;
-    let meta = c.http.get(&c.url).bearer_auth(&c.token).send().await?.error_for_status()?.json::<Value>().await?;
-    Ok((installation, meta["id"].as_i64().context("repo")?))
+fn admin(permission: &Value, uid: i64) -> bool {
+    permission["user"]["id"] == uid && permission["permission"] == "admin"
 }
 
-async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i64) -> Result<String> {
-    let c = Repo::connect(repo, installation, user).await?;
+async fn checked(repo: &str, installation: i64, rid: i64, uid: i64, login: &str) -> Result<Repo> {
+    ensure!(engine::component(login), "invalid login");
+    let c = Repo::connect(repo, installation, rid).await?;
+    ensure!(admin(&c.json(&format!("collaborators/{login}/permission")).await?, uid), "admin access required");
+    Ok(c)
+}
+pub(super) async fn authorized(repo: &str, installation: i64, rid: i64, uid: i64, login: &str) -> Result<()> {
+    checked(repo, installation, rid, uid, login).await?;
+    Ok(())
+}
+
+#[test]
+fn admin_must_match_verified_id() {
+    let v = json!({"permission":"admin","user":{"id":17}});
+    assert!(admin(&v, 17));
+    assert!(!admin(&v, 18));
+    assert!(!admin(&json!({"permission":"write","user":{"id":17}}), 17));
+}
+
+async fn scan(
+    s: &SharedState,
+    user: Uuid,
+    repo: &str,
+    rid: i64,
+    installation: i64,
+    identity: Option<(i64, &str)>,
+) -> Result<String> {
+    let c = if let Some((uid, login)) = identity {
+        checked(repo, installation, rid, uid, login).await?
+    } else {
+        // Preserve the original, revocable proof for pre-migration installations only.
+        let c = Repo::connect(repo, installation, rid).await?;
+        let owner = c
+            .get("contents/.nitpick-owner")
+            .header("Accept", "application/vnd.github.raw+json")
+            .send()
+            .await?
+            .error_for_status()?
+            .text()
+            .await?;
+        ensure!(owner.trim() == user.to_string(), "legacy authorization changed");
+        c
+    };
     let cfg = sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user)
         .fetch_one(&s.pool)
         .await?;
@@ -142,11 +166,22 @@ async fn scan(s: &SharedState, user: Uuid, repo: &str, rid: i64, installation: i
 pub(super) async fn poll(s: SharedState) {
     loop {
         if let Ok(rows) =
-            sqlx::query!("SELECT repo_id,owner_id,repo,installation,status FROM review_repos").fetch_all(&s.pool).await
+            sqlx::query!("SELECT repo_id,owner_id,repo,installation,status,github_id,github_login FROM review_repos")
+                .fetch_all(&s.pool)
+                .await
         {
             for r in rows {
-                let status = scan(&s, r.owner_id, &r.repo, r.repo_id, r.installation).await.unwrap_or_else(|_| {
-                    "Scan failed. Check installation, owner file and model. Push a new commit to retry.".into()
+                let status = scan(
+                    &s,
+                    r.owner_id,
+                    &r.repo,
+                    r.repo_id,
+                    r.installation,
+                    r.github_id.zip(r.github_login.as_deref()),
+                )
+                .await
+                .unwrap_or_else(|_| {
+                    "Scan failed. Check GitHub admin access, installation and model. Push a new commit to retry.".into()
                 });
                 // Preserve the last successful score across quiet scans.
                 if status == "Watching for new commits" && r.status.starts_with("Reviewed #") {

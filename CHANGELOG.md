@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — GitHub repository setup
+
+- Verify selected repositories in parallel with a limit of eight at once. Slow checks now stop before saving and show how to retry instead of leaving setup waiting on GitHub.
+
 ## 2026-12-13 — Nitpick v0.4.0 (runner)
 
 - Documented hosted and standalone reviews, added a review preview, agent guidance and a pinned self-hosting walkthrough for the MIT CLI. No server behavior changes.

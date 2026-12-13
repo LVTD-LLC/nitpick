@@ -401,8 +401,15 @@ pub async fn enable(
         .map_err(|_| invalid("Invalid selection"))?;
     let mode = parse_mode(fields.iter().find(|(k, _)| k == "mode").map_or("inherit", |(_, v)| v))
         .map_err(|_| invalid("Invalid trigger"))?;
-    if link::connect(&s, user.id, &ids, mode).await.is_err() {
-        return render(&s,&user,"github",Some("Select 1–50 repositories you administer. Check for expired access or a connection to another account. No changes were made.")).await;
+    if let Err(err) = link::connect(&s, user.id, &ids, mode).await {
+        let message = if err.is::<tokio::time::error::Elapsed>()
+            || err.downcast_ref::<reqwest::Error>().is_some_and(reqwest::Error::is_timeout)
+        {
+            "GitHub took too long to verify access. No changes were made. Try again with fewer repositories."
+        } else {
+            "Select 1–50 repositories you administer. Check for expired access or a connection to another account. No changes were made."
+        };
+        return render(&s, &user, "github", Some(message)).await;
     }
     Ok(Redirect::to("/reviews").into_response())
 }

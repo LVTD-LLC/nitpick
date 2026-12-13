@@ -10,7 +10,7 @@ pub(super) fn client() -> Result<Client> {
         .redirect(reqwest::redirect::Policy::none())
         .build()?)
 }
-fn app(path: &str, post: bool) -> Result<RequestBuilder> {
+fn app_post(http: &Client, path: &str) -> Result<RequestBuilder> {
     let now = time::OffsetDateTime::now_utc().unix_timestamp();
     let pem = std::env::var("NITPICK_APP_PEM")?.replace("\\n", "\n");
     let token = encode(
@@ -19,7 +19,7 @@ fn app(path: &str, post: bool) -> Result<RequestBuilder> {
         &EncodingKey::from_rsa_pem(pem.as_bytes())?,
     )?;
     let url = format!("https://api.github.com/{path}");
-    Ok(if post { client()?.post(url) } else { client()?.get(url) }.bearer_auth(token))
+    Ok(http.post(url).timeout(Duration::from_secs(10)).bearer_auth(token))
 }
 struct Repo {
     url: String,
@@ -27,9 +27,9 @@ struct Repo {
     http: Client,
 }
 impl Repo {
-    async fn connect(repo: &str, installation: i64, rid: i64) -> Result<Self> {
+    async fn connect(http: Client, repo: &str, installation: i64, rid: i64) -> Result<Self> {
         ensure!(repo.split('/').count() == 2 && repo.split('/').all(engine::component), "invalid name");
-        let reply = app(&format!("app/installations/{installation}/access_tokens"), true)?
+        let reply = app_post(&http, &format!("app/installations/{installation}/access_tokens"))?
             .json(&json!({"repository_ids":[rid]}))
             .send()
             .await?
@@ -38,7 +38,7 @@ impl Repo {
             .await?;
         let conn = Self {
             url: format!("https://api.github.com/repos/{repo}"),
-            http: engine::client()?,
+            http,
             token: reply["token"].as_str().context("token")?.into(),
         };
         let meta =
@@ -57,14 +57,21 @@ fn admin(permission: &Value, uid: i64) -> bool {
     permission["user"]["id"] == uid && permission["permission"] == "admin"
 }
 
-async fn checked(repo: &str, installation: i64, rid: i64, uid: i64, login: &str) -> Result<Repo> {
+async fn checked(http: Client, repo: &str, installation: i64, rid: i64, uid: i64, login: &str) -> Result<Repo> {
     ensure!(engine::component(login), "invalid login");
-    let c = Repo::connect(repo, installation, rid).await?;
+    let c = Repo::connect(http, repo, installation, rid).await?;
     ensure!(admin(&c.json(&format!("collaborators/{login}/permission")).await?, uid), "admin access required");
     Ok(c)
 }
-pub(super) async fn authorized(repo: &str, installation: i64, rid: i64, uid: i64, login: &str) -> Result<()> {
-    checked(repo, installation, rid, uid, login).await?;
+pub(super) async fn authorized(
+    http: Client,
+    repo: &str,
+    installation: i64,
+    rid: i64,
+    uid: i64,
+    login: &str,
+) -> Result<()> {
+    checked(http, repo, installation, rid, uid, login).await?;
     Ok(())
 }
 
@@ -86,7 +93,7 @@ pub(super) async fn request(
 ) -> Result<bool> {
     ensure!(pr > 0, "invalid number");
     let r=sqlx::query!("SELECT repo_id, installation, drafts FROM review_repos JOIN review_settings ON user_id=owner_id WHERE owner_id=$1 AND repo=$2",owner,repo).fetch_one(pool).await?;
-    let c = Repo::connect(repo, r.installation, r.repo_id).await?;
+    let c = Repo::connect(engine::client()?, repo, r.installation, r.repo_id).await?;
     if let Some((id, login)) = actor {
         ensure!(engine::component(login), "invalid actor");
         let permission = c.json(&format!("collaborators/{login}/permission")).await?;
@@ -149,10 +156,10 @@ async fn scan(
     target: Option<(i64, &str, bool)>,
 ) -> Result<String> {
     let c = if let Some((uid, login)) = identity {
-        checked(repo, installation, rid, uid, login).await?
+        checked(engine::client()?, repo, installation, rid, uid, login).await?
     } else {
         // Preserve the original, revocable proof for pre-migration installations only.
-        let c = Repo::connect(repo, installation, rid).await?;
+        let c = Repo::connect(engine::client()?, repo, installation, rid).await?;
         let owner = c
             .get("contents/.nitpick-owner")
             .header("Accept", "application/vnd.github.raw+json")

@@ -1722,6 +1722,7 @@ dependencies = [
  "base64 0.22.1",
  "core",
  "dotenvy",
+ "futures-util",
  "getrandom 0.4.4",
  "hex",
  "hmac",

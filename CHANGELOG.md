@@ -4,6 +4,10 @@
 
 - Choose models independently through Preferences, MCP and the source CLI. New free connections use Nemotron 3.5 Super VL and Muse Ember 1.1. Existing accounts keep their existing provider for both passes.
 
+## 2026-12-13 — Stable deployment image
+
+- Build the GHCR package configured in Kamal even if the GitHub repository changes name.
+
 ## 2026-12-13 — One review engine
 
 - Ship the MIT standalone PR and hosted diff CLI from this repository and serve its source from the homepage. Both paths use the same review engine; legacy background hooks are not included.

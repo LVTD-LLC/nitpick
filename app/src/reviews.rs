@@ -198,12 +198,13 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                 h2 {"Choose repositories"}
                                 p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} ". Select repositories you administer."}
                                 label { "Filter repositories" input id="repo-filter" type="search" placeholder="Search owner or repository"; }
+                                button id="repo-all" type="button" class="btn" hidden { "Select all" }
                                 div class="repo-options" {
                                 @for v in choices {
                                     label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]); (v["repo"].as_str().unwrap_or_default()) }
                                 }
                                 }
-                                p id="selection" role="status" {"Select up to 50 repositories."}
+                                p id="selection" role="status" {"Select up to 50 repositories at a time."}
                                 p {"Nitpick will review existing and new same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews are posted publicly on public PRs."}
                                 button class="btn btn-primary" {"Enable automatic reviews"}
                             }

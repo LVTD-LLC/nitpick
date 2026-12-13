@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Repository selection and review quality
+
+- Select or clear filtered repositories in batches of up to 50. Preserve code brackets in GitHub reviews and ask both passes to distinguish reproducible failures from API preferences.
+
 ## 2026-12-13 — GitHub authorization and PR events
 
 - Add session-bound GitHub browser authorization and signed pull request webhooks with durable, deduplicated processing. Preserve Device Flow and polling fallback.

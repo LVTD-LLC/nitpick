@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Actionable inline findings
+
+- Suppress explicit no-defect verdicts rather than posting verification notes as bugs.
+
 ## 2026-12-13 — Living PR summaries and reference docs
 
 - Update one GitHub comment per PR with the latest score, count and optional reported costs. Keep inline feedback separate. Add upstream context and publishing preferences to the dashboard and MCP, and link to the self-hosted runner.

@@ -1,0 +1,9 @@
+# What a review should do
+
+A maintainer deciding whether to merge needs a concrete failure, not a second style checker. Show a valid input, what goes wrong and where to fix it. Drop speculative findings. The 1–5 score is advisory, never permission to merge.
+
+- Hosted: connect OpenRouter, install and authorize GitHub, then explicitly connect repositories. Installation alone grants no Nitpick account ownership. Automatic includes eligible existing PRs; manual waits for a request. A repository override wins over the account default.
+- Standalone: one open same-repo PR per invocation. JSON first; only an explicit `--post` publishes. No Nitpick account or hosted-service dependency for this path.
+- Before a PR: MCP `review_diff` and the hosted CLI send a diff, not a full PR context. Ask before transmitting it.
+
+A useful first session ends with one understandable review on a repository the user chose. A push should update the sticky summary without duplicate reviews. Don't add a silent paid fallback, execute patch code or auto-merge.

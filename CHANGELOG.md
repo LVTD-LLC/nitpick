@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Nitpick v0.4.0 (runner)
+
+- Documented hosted and standalone reviews, added a review preview, agent guidance and a pinned self-hosting walkthrough for the MIT CLI. No server behavior changes.
+
 ## 2026-12-13 — Separate review and verification models
 
 - Choose models independently through Preferences, MCP and the source CLI. New free connections use Nemotron 3.5 Super VL and Muse Ember 1.1. Existing accounts keep their existing provider for both passes.

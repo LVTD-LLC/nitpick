@@ -6,6 +6,7 @@
 
 ## 2026-12-13 — Separate review and verification models
 
+- GitHub reviews now look near changed lines and check nearby callers and tests within the existing six-excerpt and two-model-call limits.
 - Choose models independently through Preferences, MCP and the source CLI. New free connections use Nemotron 3.5 Super VL and Muse Ember 1.1. Existing accounts keep their existing provider for both passes.
 
 ## 2026-12-13 — Stable deployment image

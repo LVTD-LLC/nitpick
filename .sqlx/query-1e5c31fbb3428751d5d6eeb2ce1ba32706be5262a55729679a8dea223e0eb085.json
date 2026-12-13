@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT github_id AS \"github_id!\",login AS \"login!\",choices AS \"choices!\" FROM review_link\n        WHERE user_id=$1 AND github_id IS NOT NULL AND choices IS NOT NULL AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "github_id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "github_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "login!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "login"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "choices!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "choices"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "1e5c31fbb3428751d5d6eeb2ce1ba32706be5262a55729679a8dea223e0eb085"
+}

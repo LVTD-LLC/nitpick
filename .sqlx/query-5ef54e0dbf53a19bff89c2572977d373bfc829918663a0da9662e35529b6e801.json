@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO provider_link VALUES($1,$2,$3,now()+interval '10 minutes')\n        ON CONFLICT(user_id) DO UPDATE SET verifier=EXCLUDED.verifier,model=EXCLUDED.model,expires_at=EXCLUDED.expires_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ef54e0dbf53a19bff89c2572977d373bfc829918663a0da9662e35529b6e801"
+}

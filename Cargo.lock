@@ -1719,6 +1719,7 @@ dependencies = [
  "auth",
  "aws-lc-rs",
  "axum",
+ "base64 0.22.1",
  "core",
  "dotenvy",
  "getrandom 0.4.4",

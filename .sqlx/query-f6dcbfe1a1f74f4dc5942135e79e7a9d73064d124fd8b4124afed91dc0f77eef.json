@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM provider_link WHERE user_id=$1 AND expires_at>now() RETURNING verifier,model",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "verifier",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "provider_link",
+            "name": "verifier"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "provider_link",
+            "name": "model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "f6dcbfe1a1f74f4dc5942135e79e7a9d73064d124fd8b4124afed91dc0f77eef"
+}

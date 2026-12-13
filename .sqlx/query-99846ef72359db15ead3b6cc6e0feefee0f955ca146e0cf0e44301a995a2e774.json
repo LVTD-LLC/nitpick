@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET challenge=NULL,display_code=NULL,github_id=$3,login=$4,choices=$5,\n        expires_at=now()+interval '20 minutes' WHERE user_id=$1 AND challenge=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Int8",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99846ef72359db15ead3b6cc6e0feefee0f955ca146e0cf0e44301a995a2e774"
+}

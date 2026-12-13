@@ -145,17 +145,31 @@ pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64], automat
     )
     .fetch_one(&s.pool)
     .await?;
-    let mut verified = Vec::new();
+    let mut batch = Vec::new();
     for rid in selected {
         let v =
             row.choices.as_array().context("choices")?.iter().find(|r| r["id"] == *rid).context("not authorized")?;
         let name = v["repo"].as_str().context("repo")?;
         let install = v["installation"].as_i64().context("installation")?;
-        github::authorized(name, install, *rid, row.github_id, &row.login).await?;
-        verified.push((*rid, name, install));
+        batch.push((*rid, name, install));
     }
+    // Share connections, never credentials. Keep a separate scoped token and admin proof per repo.
+    let http = github::client()?;
+    let checks = batch
+        .iter()
+        .map(|&(rid, name, install)| github::authorized(http.clone(), name, install, rid, row.github_id, &row.login))
+        .collect::<Vec<_>>();
+    let started = std::time::Instant::now();
+    let result = verify_batch(checks.into_iter(), Duration::from_secs(20)).await;
+    tracing::info!(
+        count = batch.len(),
+        elapsed_ms = started.elapsed().as_millis() as u64,
+        success = result.is_ok(),
+        "GitHub repository verification"
+    );
+    result?;
     let mut tx = s.pool.begin().await?;
-    for (rid, repo, install) in verified {
+    for (rid, repo, install) in batch {
         let res = sqlx::query!(
             "INSERT INTO review_repos(repo_id,owner_id,repo,installation,github_id,github_login,automatic)
             VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(repo_id) DO UPDATE SET installation=EXCLUDED.installation,
@@ -175,4 +189,45 @@ pub(super) async fn connect(s: &SharedState, id: Uuid, selected: &[i64], automat
     }
     tx.commit().await?;
     Ok(())
+}
+
+async fn verify_batch(checks: impl Iterator<Item = impl Future<Output = Result<()>>>, budget: Duration) -> Result<()> {
+    use futures_util::{StreamExt, TryStreamExt, stream};
+    // Drop outstanding checks on timeout or denial, before opening the write transaction.
+    let all = stream::iter(checks).buffer_unordered(8).try_collect::<()>();
+    tokio::time::timeout(budget, all).await?
+}
+
+#[tokio::test]
+async fn full_selection_overlaps_but_bounds_github_checks() {
+    use std::cell::Cell;
+    let active = Cell::new(0);
+    let peak = Cell::new(0);
+    let done = Cell::new(0);
+    verify_batch(
+        (0..50).map(|_| async {
+            active.set(active.get() + 1);
+            peak.set(peak.get().max(active.get()));
+            tokio::task::yield_now().await;
+            active.set(active.get() - 1);
+            done.set(done.get() + 1);
+            Ok(())
+        }),
+        Duration::from_secs(2),
+    )
+    .await
+    .unwrap();
+    assert_eq!(done.get(), 50);
+    assert!((2..=8).contains(&peak.get()), "peak concurrency: {}", peak.get());
+}
+
+#[tokio::test]
+async fn failed_or_stalled_check_blocks_batch() {
+    let denied = (0..50).map(|i| async move {
+        ensure!(i != 49, "denied");
+        Ok(())
+    });
+    assert!(verify_batch(denied, Duration::from_secs(1)).await.is_err());
+    let stalled = std::iter::once(std::future::pending());
+    assert!(verify_batch(stalled, Duration::from_millis(5)).await.unwrap_err().is::<tokio::time::error::Elapsed>());
 }

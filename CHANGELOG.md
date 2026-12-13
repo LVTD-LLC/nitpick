@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Verification verdicts
+
+- Request a per-finding confirmation flag and reject explicit opening dismissals observed on a corrected function.
+
 ## 2026-12-13 — Actionable inline findings
 
 - Suppress explicit no-defect verdicts rather than posting verification notes as bugs.

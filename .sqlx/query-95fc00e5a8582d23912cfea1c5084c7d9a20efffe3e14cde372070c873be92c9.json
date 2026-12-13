@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT display_code,login,choices,selected_ids,selected_mode,verified_count,\n        EXISTS(SELECT 1 FROM jobs WHERE id=verification_job AND state IN ('queued','running')) AS \"pending!\" FROM review_link WHERE user_id=$1 AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "display_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "display_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "login",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "login"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "choices",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "choices"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "selected_ids",
+        "type_info": "Int8Array",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "selected_mode",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "verified_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "verified_count"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "pending!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "95fc00e5a8582d23912cfea1c5084c7d9a20efffe3e14cde372070c873be92c9"
+}

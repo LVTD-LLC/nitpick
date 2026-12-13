@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT verification_job FROM review_link WHERE user_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "verification_job",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "verification_job"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "e905ebf4fa838dd738e46ff6944d60cbe8cec2c7d6e32d4587562f97f58cc61d"
+}

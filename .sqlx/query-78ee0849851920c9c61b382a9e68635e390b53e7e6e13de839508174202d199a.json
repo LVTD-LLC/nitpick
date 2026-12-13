@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_link(user_id,github_id,login,choices,expires_at) VALUES($1,17,'tester',$2,now()+interval '20 minutes')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78ee0849851920c9c61b382a9e68635e390b53e7e6e13de839508174202d199a"
+}

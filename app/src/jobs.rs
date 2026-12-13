@@ -83,6 +83,8 @@ impl Job for PurgeVectors {
 /// here, which keeps old and new versions safe to run side by side.
 pub fn registry() -> Registry<SharedState> {
     let registry = Registry::new();
+    #[cfg(feature = "api")]
+    let registry = registry.register::<crate::reviews::VerifyRepositories>();
     #[cfg(feature = "auth")]
     let registry = registry.register::<SendWelcomeEmail>();
     #[cfg(feature = "qdrant")]

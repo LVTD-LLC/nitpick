@@ -1,4 +1,20 @@
 (() => {
+  const progress = document.querySelector('#verification-progress');
+  if (progress) {
+    const update = async () => {
+      try {
+        const response = await fetch('/reviews/github/progress', {cache: 'no-store'});
+        if (response.redirected) return location.reload();
+        if (response.ok) {
+          const batch = await response.json();
+          if (!batch) return location.replace('/reviews');
+          progress.textContent = 'Verifying ' + batch.verified + ' of ' + batch.total + ' repositories';
+        }
+      } catch { /* The worker continues independently of this page. */ }
+      setTimeout(update, 2000);
+    };
+    setTimeout(update, 1500);
+  }
   const filter = document.querySelector("#repo-filter");
   if (filter) {
     const all = document.querySelector("#repo-all");

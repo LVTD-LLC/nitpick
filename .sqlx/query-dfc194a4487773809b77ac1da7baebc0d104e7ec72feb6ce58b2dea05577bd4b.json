@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET verification_job=NULL,selected_ids=NULL,selected_mode=NULL,verified_count=0\n            WHERE user_id=$1 AND verification_job=$2 AND expires_at>now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dfc194a4487773809b77ac1da7baebc0d104e7ec72feb6ce58b2dea05577bd4b"
+}

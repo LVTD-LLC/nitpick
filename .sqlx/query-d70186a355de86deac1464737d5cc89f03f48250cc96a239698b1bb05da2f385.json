@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET verification_job=$2,selected_ids=$3,selected_mode=$4,verified_count=0 WHERE user_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8Array",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d70186a355de86deac1464737d5cc89f03f48250cc96a239698b1bb05da2f385"
+}

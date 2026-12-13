@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT verified_count, cardinality(selected_ids) AS \"total!\"\n        FROM review_link JOIN jobs ON jobs.id=verification_job\n        WHERE user_id=$1 AND expires_at>now() AND selected_ids IS NOT NULL AND state IN ('queued','running')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "verified_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "verified_count"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "total!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "2f8d009a1e4a5123afb6ca331b5c0fc10ef5c6aa066c4f8b80641f5159217196"
+}

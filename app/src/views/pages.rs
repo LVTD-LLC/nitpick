@@ -8,7 +8,7 @@ pub fn home() -> Markup {
     html! {
     section class="hero screen"{
     h1{"Is this safe " span class="screen-title-soft"{"to merge?"}}
-    p class="lede"{"Nitpick reviews GitHub pull requests with your OpenRouter key. Get a score out of five and fixes on the lines that matter."}
+    p class="lede"{"Nitpick reviews GitHub pull requests with your OpenRouter key. One updated summary tracks merge safety, review count and cost. Get fixes on the lines that matter."}
     div class="cta"{
     @if cfg!(feature="auth"){a class="btn btn-primary btn-lg" href="/sign-up"{"Create an account"} a class="btn btn-lg" href="/sign-in"{"Sign in"}}
     @else{(contact_button())}
@@ -20,6 +20,11 @@ pub fn home() -> Markup {
     code{"src/checkout.rs:87"}
     p{"Generate the payment ID before the retry loop. Pass that same ID to every attempt so the provider can recognize a duplicate."}
     }
+    }
+    section class="screen"{
+    h2 class="screen-title"{"Your code, your runner"}
+    p class="screen-sub"{"Use hosted reviews or self-host the open-source PR runner on your own server. Both can look up official documentation for supported APIs without a search key."}
+    a class="btn" href="https://github.com/LVTD-LLC/nitpick#self-hosted-pr-runner"{"Self-host the PR runner"}
     }
     section class="screen"{
     h2 class="screen-title"{"Before the pull request"}

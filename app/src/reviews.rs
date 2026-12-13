@@ -21,6 +21,7 @@ use uuid::Uuid;
 mod engine;
 mod github;
 pub mod oauth;
+mod reference;
 pub mod webhook;
 use engine::Report;
 
@@ -120,10 +121,12 @@ pub async fn page(
 const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current model and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
 
 async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option<&str>) -> Result<Response, AppError> {
-    let settings =
-        sqlx::query!("SELECT model,focus,inline_notes,drafts FROM review_settings WHERE user_id=$1", user.id)
-            .fetch_optional(&s.pool)
-            .await?;
+    let settings = sqlx::query!(
+        "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs FROM review_settings WHERE user_id=$1",
+        user.id
+    )
+    .fetch_optional(&s.pool)
+    .await?;
     let repos = sqlx::query!("SELECT repo,status FROM review_repos WHERE owner_id=$1 ORDER BY repo", user.id)
         .fetch_all(&s.pool)
         .await?;
@@ -163,6 +166,15 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             p {"Models without a :free suffix may incur charges. Each review uses up to two calls."}
                             label { "Replace key (optional)" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
                             label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
+                            h2 {"Reference docs"}
+                            label class="review-choice" {input type="checkbox" name="docs" checked[cfg.docs.unwrap_or(cfg.model.ends_with(":free"))];"Look up upstream documentation"}
+                            p {"For supported APIs, add up to two short excerpts from official projects. No search key. GitHub sees the requested docs, not your patch. More input tokens can increase paid model costs."}
+                            h2 {"GitHub comments"}
+                            input type="hidden" name="preferences" value="yes";
+                            label class="review-choice" {input type="checkbox" name="sticky" checked[cfg.sticky];"Keep one updated summary per pull request"}
+                            p {"Turn off to post a separate review for each commit. Existing comments stay on GitHub."}
+                            label class="review-choice" {input type="checkbox" name="show_cost" checked[cfg.show_cost];"Show total OpenRouter cost in the updated summary"}
+                            p {"Visible to everyone who can read the PR. Changes apply on the next review."}
                             label class="review-choice" {input type="checkbox" name="inline" checked[cfg.inline_notes];"Inline suggestions"}
                             label class="review-choice" {input type="checkbox" name="drafts" checked[cfg.drafts];"Review drafts"}
                             button class="btn btn-primary" {"Save preferences"}
@@ -205,7 +217,7 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                 }
                                 }
                                 p id="selection" role="status" {"Select up to 50 repositories at a time."}
-                                p {"Nitpick will review existing and new same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews are posted publicly on public PRs."}
+                                p {"Nitpick will review existing and new same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews and cost totals are public on public PRs. Free models include optional upstream docs. Change these defaults in Preferences."}
                                 button class="btn btn-primary" {"Enable automatic reviews"}
                             }
                             a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
@@ -328,6 +340,10 @@ pub struct Settings {
     focus: String,
     inline: Option<String>,
     drafts: Option<String>,
+    preferences: Option<String>,
+    sticky: Option<String>,
+    show_cost: Option<String>,
+    docs: Option<String>,
     action: Option<String>,
     remove: Option<String>,
     reset: Option<String>,
@@ -370,7 +386,12 @@ pub async fn save(
             next = "/reviews";
             seal(&master()?, id, &f.key)?
         };
-        sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some()).execute(&s.pool).await?;
+        let prefs = f.preferences.is_some();
+        sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,
+        sticky=CASE WHEN $10 THEN $7 ELSE review_settings.sticky END,
+        show_cost=CASE WHEN $10 THEN $8 ELSE review_settings.show_cost END,
+        docs=COALESCE($9,review_settings.docs)",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some(),!prefs||f.sticky.is_some(),!prefs||f.show_cost.is_some(),prefs.then_some(f.docs.is_some()),prefs).execute(&s.pool).await?;
     }
     Ok(Redirect::to(next).into_response())
 }
@@ -381,10 +402,16 @@ pub struct Input {
 }
 async fn review(s: &SharedState, id: Uuid, diff: &str, context: &str) -> Result<Report> {
     ensure!(!diff.trim().is_empty() && diff.len() <= 100_000, "invalid diff");
-    let mut c =
-        sqlx::query!("SELECT secret,model,focus FROM review_settings WHERE user_id=$1", id).fetch_one(&s.pool).await?;
+    let mut c = sqlx::query!("SELECT secret,model,focus,docs FROM review_settings WHERE user_id=$1", id)
+        .fetch_one(&s.pool)
+        .await?;
     let key = open(&master()?, id, &mut c.secret)?;
-    engine::review(&key, &c.model, &c.focus, diff, context).await
+    let mut context = context.to_owned();
+    let sources =
+        if c.docs.unwrap_or(c.model.ends_with(":free")) { reference::enrich(diff, &mut context).await } else { vec![] };
+    let mut report = engine::review(&key, &c.model, &c.focus, diff, &context).await?;
+    report.sources = sources;
+    Ok(report)
 }
 pub async fn local(
     State(s): State<SharedState>,

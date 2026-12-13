@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_summaries SET comment_id=$3 WHERE repo_id=$1 AND pr=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a161531bf20bca79488181f5632efcbbabf7cc5256dc2ab0a84e2c16c59fbd4b"
+}

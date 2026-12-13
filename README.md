@@ -704,3 +704,19 @@ prepared once at startup, with scripts and navigation omitted.
 curl -sS -L -i -H 'Accept: text/markdown' http://localhost:3000/
 curl -sS -L -i -H 'Accept: text/html' http://localhost:3000/
 ```
+
+### Review publishing and documentation lookup
+
+Preferences and MCP (`set_review_preferences`) accept `sticky` (one updated GitHub summary),
+`show_cost` (public on public PRs), `docs`, `inline` and `drafts`. A separate review per head is
+available by turning sticky off. Existing posts are not deleted. Totals start at rollout
+or reconnection; they track new reviews, not historical posts or abandoned model attempts.
+Both OpenRouter passes must report usage.cost for a review to have a known cost.
+The newest summary lists sources supplied, not claims that the model cited them.
+
+On free routes upstream lookup defaults on, otherwise off, unless a preference is saved.
+The local matcher selects at most two fixed files from public upstream projects on
+raw.githubusercontent.com, with a six-hour memory cache and 1,800 bytes of context each.
+No code is used as a search query. Upstreams can observe requested topics, not the diff.
+Missing sources are skipped. Coverage is selective, not dependency version resolution.
+The standalone PR runner is at https://github.com/LVTD-LLC/nitpick#self-hosted-pr-runner.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Background GitHub setup
+
+- Repository selection now returns immediately. Track verification on the Reviews page, leave and return, or retry a failed selection without reselecting repositories while the GitHub grant is valid.
+
 ## 2026-12-13 — GitHub repository setup
 
 - Verify selected repositories in parallel with a limit of eight at once. Slow checks now stop before saving and show how to retry instead of leaving setup waiting on GitHub.

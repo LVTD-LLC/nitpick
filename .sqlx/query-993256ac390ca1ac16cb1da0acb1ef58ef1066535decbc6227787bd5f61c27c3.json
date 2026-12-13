@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs SET state='dead' WHERE kind='verify_repositories'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "993256ac390ca1ac16cb1da0acb1ef58ef1066535decbc6227787bd5f61c27c3"
+}

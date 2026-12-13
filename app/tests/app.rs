@@ -410,7 +410,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(22), "expected migrations 0001..0022");
+    assert_eq!(latest, Some(23), "expected migrations 0001..0023");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -2941,4 +2941,45 @@ async fn github_callback_rejects_unsolicited_code_and_hook_fails_closed(pool: Pg
     let req = Request::post("/webhooks/github").header("x-github-event", "ping").body(Body::from("{}")).unwrap();
     let (status, _, _) = send(&site, req).await;
     assert!(matches!(status, StatusCode::UNAUTHORIZED | StatusCode::SERVICE_UNAVAILABLE));
+}
+
+#[cfg(feature = "api")]
+#[sqlx::test(migrations = "../migrations")]
+async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
+    let (user, cookie) = settings_user(&pool, "queue@example.com").await;
+    let site = app(pool.clone());
+    sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",user.id,b"private-placeholder".as_slice(),"test/model","",true,false).execute(&pool).await.unwrap();
+    sqlx::query!("INSERT INTO review_link(user_id,github_id,login,choices,expires_at) VALUES($1,17,'tester',$2,now()+interval '20 minutes')",user.id,serde_json::json!([{"id":42,"installation":1,"repo":"invalid"}])).execute(&pool).await.unwrap();
+    let post = |body| form("/reviews/github/enable", body, Some(&cookie));
+    assert_eq!(send(&site, post("repository=43")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    for _ in 0..2 {
+        assert_eq!(send(&site, post("repository=42&mode=manual")).await.0, StatusCode::SEE_OTHER);
+    }
+    let body = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(body.contains("Verifying 0 of 1"));
+    assert!(!body.contains("Connect repositories"));
+    assert_eq!(
+        sqlx::query_scalar!("SELECT id FROM jobs WHERE kind='verify_repositories'")
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(sqlx::query_scalar!("SELECT repo_id FROM review_repos").fetch_all(&pool).await.unwrap().is_empty());
+
+    let (_, other) = settings_user(&pool, "other-batch@example.com").await;
+    let progress = "/reviews/github/progress";
+    assert_eq!(send(&site, get(progress, Some(&other))).await.2, "null");
+    let status = send(&site, get(progress, Some(&cookie))).await.2;
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&status).unwrap(),
+        serde_json::json!({"verified":0,"total":1})
+    );
+    sqlx::query!("UPDATE jobs SET state='dead' WHERE kind='verify_repositories'").execute(&pool).await.unwrap();
+    assert_eq!(send(&site, get(progress, Some(&cookie))).await.2, "null");
+    let retry = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(retry.contains("No repositories were added"));
+    assert!(retry.contains("value=\"42\" checked") && retry.contains("value=\"manual\" selected"));
+    assert_eq!(send(&site, post("repository=42&mode=manual")).await.0, StatusCode::SEE_OTHER);
 }

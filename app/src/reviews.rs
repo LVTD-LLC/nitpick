@@ -93,6 +93,7 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
 }
 
 mod link;
+pub(crate) use link::VerifyRepositories;
 pub mod provider;
 #[cfg(feature = "mcp")]
 pub mod tools;
@@ -172,7 +173,8 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
         .fetch_all(&s.pool)
         .await?;
     let link = sqlx::query!(
-        "SELECT display_code,login,choices FROM review_link WHERE user_id=$1 AND expires_at>now()",
+        "SELECT display_code,login,choices,selected_ids,selected_mode,verified_count,
+        EXISTS(SELECT 1 FROM jobs WHERE id=verification_job AND state IN ('queued','running')) AS \"pending!\" FROM review_link WHERE user_id=$1 AND expires_at>now()",
         user.id
     )
     .fetch_optional(&s.pool)
@@ -181,11 +183,12 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
         "model"
     } else if matches!(tab, "settings" | "github" | "agents") {
         tab
-    } else if repos.is_empty() {
+    } else if repos.is_empty() || (tab.is_empty() && link.as_ref().is_some_and(|l| l.selected_ids.is_some())) {
         "github"
     } else {
         "ready"
     };
+    let selected = link.as_ref().and_then(|l| l.selected_ids.as_deref()).unwrap_or_default();
     let body = html! {
         section class="page wizard" {
             @if settings.is_some() {
@@ -249,7 +252,14 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                     "github" => {
                         p class="review-tag" {"02 / 02 · " (cfg.model) " saved"}
                         h1 {"Connect GitHub"}
-                        @if let Some(code)=link.as_ref().and_then(|l|l.display_code.as_ref()) {
+                        @if !repos.is_empty() { a href="/reviews?tab=ready" {"View connected repositories"} }
+                        @if let Some(batch)=link.as_ref().filter(|l|l.pending) {
+                            section class="review-card" {
+                                h2 id="verification-progress" role="status" {"Verifying " (batch.verified_count) " of " (selected.len()) " repositories"}
+                                p {"You can close this page. We'll connect the repositories together once all checks pass."}
+                                a href="/reviews" {"Check progress"}
+                            }
+                        } @else if let Some(code)=link.as_ref().and_then(|l|l.display_code.as_ref()) {
                             section class="review-card" {
                                 h2 {"Authorize Nitpick"}
                                 p {"Enter this one-time code on GitHub. Only enter codes you requested here."}
@@ -264,16 +274,19 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                         } @else if let Some(choices)=link.as_ref().and_then(|l|l.choices.as_ref()).and_then(Value::as_array).filter(|a|!a.is_empty()) {
                             form method="post" action="/reviews/github/enable" class="review-card review-form" {
                                 h2 {"Choose repositories"}
+                                @if link.as_ref().is_some_and(|l| l.selected_ids.is_some()) {
+                                    p role="alert" {"We couldn't verify the whole selection. No repositories were added. Check admin access and existing connections, then retry or change the selection."}
+                                }
                                 p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} ". Select repositories you administer."}
                                 label { "Filter repositories" input id="repo-filter" type="search" placeholder="Search owner or repository"; }
                                 button id="repo-all" type="button" class="btn" hidden { "Select all" }
                                 div class="repo-options" {
                                 @for v in choices {
-                                    label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]); (v["repo"].as_str().unwrap_or_default()) }
+                                    label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]) checked[v["id"].as_i64().is_some_and(|id|selected.contains(&id))]; (v["repo"].as_str().unwrap_or_default()) }
                                 }
                                 }
                                 p id="selection" role="status" {"Select up to 50 repositories at a time."}
-                                label {"Trigger for new repositories" (mode_input(None,cfg.automatic))}
+                                label {"Trigger for new repositories" (mode_input(link.as_ref().and_then(|l|l.selected_mode),cfg.automatic))}
                                 p {"Automatic includes existing open PRs and new commits. Manual waits for your request. Reviews cover same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews and cost totals are public on public PRs. Free models include optional upstream docs. Change these defaults in Preferences."}
                                 button class="btn btn-primary" {"Connect repositories"}
                             }
@@ -388,6 +401,19 @@ pub async fn check(State(s): State<SharedState>, CurrentUser(user): CurrentUser)
     }
     Ok(Redirect::to("/reviews?tab=github").into_response())
 }
+pub async fn progress(State(s): State<SharedState>, CurrentUser(user): CurrentUser) -> Result<Response, AppError> {
+    let progress = sqlx::query!(
+        r#"SELECT verified_count, cardinality(selected_ids) AS "total!"
+        FROM review_link JOIN jobs ON jobs.id=verification_job
+        WHERE user_id=$1 AND expires_at>now() AND selected_ids IS NOT NULL AND state IN ('queued','running')"#,
+        user.id
+    )
+    .fetch_optional(&s.pool)
+    .await?;
+    Ok(([("cache-control", "no-store")], Json(progress.map(|p| json!({"verified":p.verified_count,"total":p.total}))))
+        .into_response())
+}
+
 pub async fn enable(
     State(s): State<SharedState>,
     CurrentUser(user): CurrentUser,
@@ -401,15 +427,8 @@ pub async fn enable(
         .map_err(|_| invalid("Invalid selection"))?;
     let mode = parse_mode(fields.iter().find(|(k, _)| k == "mode").map_or("inherit", |(_, v)| v))
         .map_err(|_| invalid("Invalid trigger"))?;
-    if let Err(err) = link::connect(&s, user.id, &ids, mode).await {
-        let message = if err.is::<tokio::time::error::Elapsed>()
-            || err.downcast_ref::<reqwest::Error>().is_some_and(reqwest::Error::is_timeout)
-        {
-            "GitHub took too long to verify access. No changes were made. Try again with fewer repositories."
-        } else {
-            "Select 1–50 repositories you administer. Check for expired access or a connection to another account. No changes were made."
-        };
-        return render(&s, &user, "github", Some(message)).await;
+    if link::enqueue(&s.pool, user.id, &ids, mode).await.is_err() {
+        return render(&s,&user,"github",Some("Could not queue this selection. Check for an active batch or refresh your GitHub access and try again.")).await;
     }
     Ok(Redirect::to("/reviews").into_response())
 }

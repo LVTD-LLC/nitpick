@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_link SET verified_count=0\n        WHERE user_id=$1 AND verification_job=$2 AND expires_at>now() AND selected_ids IS NOT NULL\n        RETURNING selected_ids AS \"ids!\", selected_mode",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ids!",
+        "type_info": "Int8Array",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "selected_mode",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_mode"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "bc7bc74736bf075182198af76049ae01539b23893a0e1cdf189f10a74d548690"
+}

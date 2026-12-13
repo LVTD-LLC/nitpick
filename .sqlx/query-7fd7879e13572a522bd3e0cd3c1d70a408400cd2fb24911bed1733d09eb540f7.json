@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT automatic FROM review_repos WHERE repo_id=42",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "automatic",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "automatic"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "7fd7879e13572a522bd3e0cd3c1d70a408400cd2fb24911bed1733d09eb540f7"
+}

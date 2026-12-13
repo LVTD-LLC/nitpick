@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_link(user_id,challenge,display_code,poll_after,expires_at)\n        VALUES ($1,$2,$3,now()+make_interval(secs=>$4::int),now()+interval '15 minutes')\n        ON CONFLICT(user_id) DO UPDATE SET challenge=EXCLUDED.challenge,display_code=EXCLUDED.display_code,\n        poll_after=EXCLUDED.poll_after,expires_at=EXCLUDED.expires_at,choices=NULL,login=NULL,github_id=NULL,\n        verification_job=NULL,selected_ids=NULL,selected_mode=NULL,verified_count=0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ac885d9bbc694659ccecea412240c34e49f44dfe0dc270e3884dfd7fee86c90"
+}

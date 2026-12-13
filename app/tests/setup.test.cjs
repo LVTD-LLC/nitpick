@@ -42,3 +42,26 @@ test('bulk actions never silently truncate a selection or exceed the batch limit
   all.onclick();
   assert.equal(labels[50].box.disabled, false);
 });
+
+test('verification progresses after a transient error and returns to Reviews when finished', async () => {
+  const progress = {};
+  const scheduled = [];
+  let destination;
+  let attempt = 0;
+  vm.runInNewContext(source, {
+    document: {querySelector: s => s === '#verification-progress' ? progress : null},
+    setTimeout: fn => scheduled.push(fn),
+    location: {replace: path => { destination = path; }},
+    fetch: async path => {
+      assert.equal(path, '/reviews/github/progress');
+      if (++attempt === 1) throw Error('offline');
+      return {ok: true, json: async () => attempt === 2 ? {verified: 22, total: 50} : null};
+    },
+  });
+  await scheduled.shift()();
+  await scheduled.shift()();
+  assert.equal(progress.textContent, 'Verifying 22 of 50 repositories');
+  await scheduled.shift()();
+  assert.equal(destination, '/reviews');
+  assert.equal(scheduled.length, 0);
+});

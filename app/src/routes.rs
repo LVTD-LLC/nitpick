@@ -105,6 +105,7 @@ pub fn router(state: SharedState) -> Router {
         .route("/reviews/github/start", post(crate::reviews::begin))
         .route("/reviews/github/check", post(crate::reviews::check))
         .route("/reviews/github/enable", post(crate::reviews::enable))
+        .route("/reviews/github/progress", get(crate::reviews::progress))
         .route("/reviews", get(crate::reviews::page).post(crate::reviews::save))
         .nest(crate::api::BASE_PATH, crate::api::router())
         // The consent page is a browser form, so it stays behind the same-origin guard.

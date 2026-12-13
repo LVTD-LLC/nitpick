@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT choices AS \"choices!\", selected_ids, selected_mode,\n           EXISTS(SELECT 1 FROM jobs WHERE id=verification_job AND state IN ('queued','running')) AS \"pending!\"\n           FROM review_link WHERE user_id=$1 AND choices IS NOT NULL AND github_id IS NOT NULL\n           AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "choices!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "choices"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "selected_ids",
+        "type_info": "Int8Array",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "selected_mode",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_link",
+            "name": "selected_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "pending!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "1f32ff581b7d5eb461939ec91eabfcd67d2c9502b87cc49629df5fe026dda3c7"
+}

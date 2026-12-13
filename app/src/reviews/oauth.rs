@@ -120,7 +120,8 @@ pub async fn finish(
     let Ok((github_id, login, choices)) = result else { return Ok(Redirect::to(FAILED)) };
     sqlx::query!("INSERT INTO review_link(user_id,github_id,login,choices,expires_at)
         VALUES($1,$2,$3,$4,now()+interval '20 minutes')
-        ON CONFLICT(user_id) DO UPDATE SET github_id=$2,login=$3,choices=$4,challenge=NULL,display_code=NULL,expires_at=EXCLUDED.expires_at",
+        ON CONFLICT(user_id) DO UPDATE SET github_id=$2,login=$3,choices=$4,challenge=NULL,display_code=NULL,expires_at=EXCLUDED.expires_at,
+        verification_job=NULL,selected_ids=NULL,selected_mode=NULL,verified_count=0",
         user.id,github_id,login,choices).execute(&s.pool).await?;
     Ok(Redirect::to("/reviews?tab=github"))
 }

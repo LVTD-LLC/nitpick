@@ -419,3 +419,7 @@ main.container { border-inline: 1px solid var(--border); }
 .repo-options { overflow-y:auto; max-height:40vh; }
 .repo-options label { padding:9px 4px; border-bottom:1px solid var(--border); cursor:pointer; }
 .repo-options label[hidden] { display:none; }
+.repo-trigger summary { cursor:pointer; font-weight:600; font-size:14px; }
+.repo-trigger form { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.repo-trigger input, .wizard select { padding:10px; font:inherit; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:inherit; min-width:0; max-width:100%; }
+.repo-trigger input, .repo-trigger select { flex:1 1 190px; }

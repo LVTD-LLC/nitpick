@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_repos SET automatic=$3 WHERE owner_id=$1 AND repo=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "069d97d3187635d9de050950b77993d317399b329cae40bd27661bf20e49ffad"
+}

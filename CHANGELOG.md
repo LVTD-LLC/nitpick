@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Review triggers
+
+- Choose automatic or manual reviews by default, override individual repositories, and request a PR review from the dashboard, MCP or a signed GitHub issue comment event.
+
 ## 2026-12-13 — Verification verdicts
 
 - Request a per-finding confirmation flag and reject explicit opening dismissals observed on a corrected function.

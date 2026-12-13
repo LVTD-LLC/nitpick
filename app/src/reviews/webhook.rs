@@ -49,7 +49,7 @@ async fn enqueue(pool: &sqlx::PgPool, h: Head<'_>) -> Result<bool, sqlx::Error> 
     let res = sqlx::query!(
         "INSERT INTO review_events(repo_id,pr,sha)
         SELECT r.repo_id,$2,$3 FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id
-        WHERE r.repo_id=$1 AND r.installation=$4 AND (NOT $5::boolean OR s.drafts)
+        WHERE r.repo_id=$1 AND r.installation=$4 AND COALESCE(r.automatic,s.automatic) AND (NOT $5::boolean OR s.drafts)
         AND NOT EXISTS(SELECT 1 FROM reviewed_heads WHERE repo_id=$1 AND pr=$2 AND sha=$3)
         ON CONFLICT DO NOTHING",
         h.rid,
@@ -63,6 +63,42 @@ async fn enqueue(pool: &sqlx::PgPool, h: Head<'_>) -> Result<bool, sqlx::Error> 
     Ok(res.rows_affected() == 1)
 }
 
+fn command(v: &Value) -> Option<(i64, i64, i64, i64, &str)> {
+    let comment = &v["comment"];
+    if v["action"] != "created"
+        || !v["issue"]["pull_request"].is_object()
+        || v["issue"]["state"] != "open"
+        || v["sender"]["type"] != "User"
+        || comment["user"]["id"] != v["sender"]["id"]
+    {
+        return None;
+    }
+    let text = comment["body"].as_str()?.trim();
+    if !matches!(text, "/nitpick review" | "@nitpick-sh review" | "nitpick review") {
+        return None;
+    }
+    Some((
+        v["repository"]["id"].as_i64()?,
+        v["installation"]["id"].as_i64()?,
+        v["issue"]["number"].as_i64()?,
+        v["sender"]["id"].as_i64()?,
+        v["sender"]["login"].as_str()?,
+    ))
+}
+#[test]
+fn only_new_exact_pr_commands() {
+    let mut v = json!({"action":"created","issue":{"state":"open","pull_request":{},"number":3},"repository":{"id":1},"installation":{"id":2},"sender":{"type":"User","login":"dev","id":4},"comment":{"user":{"id":4},"body":"/nitpick review"}});
+    assert!(command(&v).is_some());
+    v["action"] = json!("edited");
+    assert!(command(&v).is_none());
+    v["action"] = json!("created");
+    v["comment"]["body"] = json!("> /nitpick review");
+    assert!(command(&v).is_none());
+    v["comment"]["body"] = json!("nitpick review");
+    v["issue"]["pull_request"] = Value::Null;
+    assert!(command(&v).is_none());
+}
+
 pub async fn receive(State(s): State<SharedState>, headers: HeaderMap, body: Bytes) -> Result<StatusCode, AppError> {
     let Some(secret) = std::env::var("NITPICK_WEBHOOK_SECRET").ok().filter(|v| v.trim().len() >= 32) else {
         return Ok(StatusCode::SERVICE_UNAVAILABLE);
@@ -70,6 +106,32 @@ pub async fn receive(State(s): State<SharedState>, headers: HeaderMap, body: Byt
     let get = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).unwrap_or_default();
     if !verified(secret.as_bytes(), get("x-hub-signature-256"), &body) {
         return Ok(StatusCode::UNAUTHORIZED);
+    }
+    if get("x-github-event") == "issue_comment" {
+        let Ok(v) = serde_json::from_slice::<Value>(&body) else { return Ok(StatusCode::BAD_REQUEST) };
+        let Some((rid, installation, pr, actor, login)) = command(&v) else { return Ok(StatusCode::NO_CONTENT) };
+        let Some(r) = sqlx::query!(
+            "SELECT owner_id,repo FROM review_repos WHERE repo_id=$1 AND installation=$2",
+            rid,
+            installation
+        )
+        .fetch_optional(&s.pool)
+        .await?
+        else {
+            return Ok(StatusCode::NO_CONTENT);
+        };
+        return Ok(
+            match tokio::time::timeout(
+                Duration::from_secs(8),
+                github::request(&s.pool, r.owner_id, &r.repo, pr, Some((actor, login))),
+            )
+            .await
+            {
+                Ok(Ok(true)) => StatusCode::ACCEPTED,
+                Ok(_) => StatusCode::NO_CONTENT,
+                Err(_) => StatusCode::SERVICE_UNAVAILABLE,
+            },
+        );
     }
     if get("x-github-event") != "pull_request" {
         return Ok(StatusCode::NO_CONTENT);
@@ -129,6 +191,14 @@ mod tests {
         .unwrap();
         assert!(!enqueue(&pool, event(9, false)).await.unwrap());
         assert!(!enqueue(&pool, event(2, true)).await.unwrap());
+        assert!(set_mode(&pool, Uuid::now_v7(), "demo/repo", "manual").await.is_err());
+        assert!(set_mode(&pool, id, "demo/repo", "unknown").await.is_err());
+        set_mode(&pool, id, "demo/repo", "manual").await.unwrap();
+        assert!(!enqueue(&pool, event(2, false)).await.unwrap());
+        assert!(!github::queue_manual(&pool, Uuid::now_v7(), 1, 12, "b").await.unwrap());
+        assert!(github::queue_manual(&pool, id, 1, 12, "b").await.unwrap());
+        assert!(!github::queue_manual(&pool, id, 1, 12, "b").await.unwrap());
+        set_mode(&pool, id, "demo/repo", "inherit").await.unwrap();
         assert!(enqueue(&pool, event(2, false)).await.unwrap());
         assert!(!enqueue(&pool, event(2, false)).await.unwrap());
     }

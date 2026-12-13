@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_repos(repo_id,owner_id,repo,installation,github_id,github_login,automatic)\n            VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(repo_id) DO UPDATE SET installation=EXCLUDED.installation,\n            repo=EXCLUDED.repo,github_id=EXCLUDED.github_id,github_login=EXCLUDED.github_login\n            WHERE review_repos.owner_id=EXCLUDED.owner_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99561ab308a24ab686602c8f4bd8eae8887f5a335268e97dd79da4448baa99d2"
+}

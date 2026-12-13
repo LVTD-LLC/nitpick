@@ -120,8 +120,13 @@ pub async fn page(
     .await
 }
 
-const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current model and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
+const PROMPT: &str = "Connect my agent to Nitpick as a remote Streamable HTTP MCP server at https://nitpick.sh/mcp using OAuth. Let me authorize in the browser. Do not ask for API keys in chat. Call get_account and get_review_settings, then explain my current reviewer, verifier and connected repositories. Ask before changing preferences or sending code. When I approve, inspect the current git diff for secrets, exclude them, call review_diff and summarize the findings. Never post comments or edit files without approval.";
 
+fn valid_model(model: &str) -> bool {
+    model.len() <= 120
+        && !model.chars().any(|c| c.is_whitespace() || c.is_control())
+        && model.split_once('/').is_some_and(|(provider, name)| !provider.is_empty() && !name.is_empty())
+}
 fn mode_label(auto: bool) -> &'static str {
     if auto { "Automatic" } else { "Manual" }
 }
@@ -158,7 +163,7 @@ async fn set_mode(pool: &sqlx::PgPool, id: Uuid, repo: &str, mode: &str) -> Resu
 
 async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option<&str>) -> Result<Response, AppError> {
     let settings = sqlx::query!(
-        "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs,automatic FROM review_settings WHERE user_id=$1",
+        "SELECT model,focus,inline_notes,drafts,sticky,show_cost,docs,automatic,verifier_model FROM review_settings WHERE user_id=$1",
         user.id
     )
     .fetch_optional(&s.pool)
@@ -205,8 +210,16 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             label class="review-choice" {input type="radio" name="trigger" value="automatic" checked[cfg.automatic];"Automatic · Review open PRs and new commits"}
                             label class="review-choice" {input type="radio" name="trigger" value="manual" checked[!cfg.automatic];"Manual · Only when requested"}
                             p {"Applies to new repositories and those using Default. Override it under " a href="/reviews" {"Repositories"} ". Switching to automatic includes existing open PRs. Reviews already running will finish."}
-                            label { "OpenRouter model" input name="model" value=(cfg.model) required maxlength="120"; }
-                            p {"Models without a :free suffix may incur charges. Each review uses up to two calls."}
+                            h2 {"Review models"}
+                            p {"Choose an OpenRouter model for each pass or enter a provider/model ID. Both receive the diff and context. Each model without :free may incur charges."}
+                            datalist id="review-models" {
+                                option value=(engine::REVIEWER) {"Nemotron 3.5 Super VL · Free"}
+                                option value=(engine::VERIFIER) {"Meta Muse Ember 1.1 · Free"}
+                                option value="deepseek/deepseek-v4.1-flash" {"DeepSeek Flash · Paid"}
+                            }
+                            label { "1 · Reviewer" input name="model" list="review-models" value=(cfg.model) required maxlength="120"; }
+                            label { "2 · Verifier" input name="verifier_model" list="review-models" value=(cfg.verifier_model) placeholder="Same as reviewer" maxlength="120"; }
+                            p {"The verifier checks the draft against the code and decides what to publish. Leave blank to reuse the reviewer."}
                             label { "Replace key (optional)" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
                             label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
                             h2 {"Reference docs"}
@@ -323,8 +336,8 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                 h1 {"Choose your review model"}
                 p {"Start free or choose a paid model. Nitpick never upgrades you automatically."}
                 form class="review-card review-form" method="post" action="/reviews" {
-                    label class="review-choice plan" {input type="radio" name="model" checked value="nvidia/nemotron-3.5-super-vl:free"; span {strong {"Free · Nemotron"} small {"No credit purchase. Daily limits apply."}}}
-                    label class="review-choice plan" {input type="radio" name="model" value="deepseek/deepseek-v4.1-flash"; span {strong {"Paid · DeepSeek Flash"} small {"Billed by OpenRouter. Set a spending limit."}}}
+                    label class="review-choice plan" {input type="radio" name="model" checked value=(engine::REVIEWER); span {strong {"Free · Two models"} small {"Nemotron 3.5 Super VL reviews. Meta Muse Ember 1.1 verifies. Daily limits apply."}}}
+                    label class="review-choice plan" {input type="radio" name="model" value="deepseek/deepseek-v4.1-flash"; span {strong {"Paid · DeepSeek Flash"} small {"Both passes use DeepSeek. Billed by OpenRouter. Set a spending limit."}}}
                     p {"Both options need an OpenRouter account. Authorize Nitpick to create and store an encrypted key. No copying needed."}
                     input type="hidden" name="inline" value="on";
                     button class="btn btn-primary" name="action" value="authorize" {"Connect OpenRouter ↗"}
@@ -398,6 +411,7 @@ pub async fn enable(
 pub struct Settings {
     key: String,
     model: String,
+    verifier_model: Option<String>,
     focus: String,
     inline: Option<String>,
     drafts: Option<String>,
@@ -438,10 +452,9 @@ pub async fn save(
     } else if let Some(repo) = f.remove {
         sqlx::query!("DELETE FROM review_repos WHERE owner_id=$1 AND repo=$2", id, repo).execute(&s.pool).await?;
     } else {
-        if !f.model.contains('/')
-            || f.model.len() > 120
+        if !valid_model(&f.model)
+            || f.verifier_model.as_deref().is_some_and(|m| !m.is_empty() && !valid_model(m))
             || f.focus.len() > 800
-            || f.model.chars().any(char::is_whitespace)
         {
             return render(&s, &user, "settings", Some("Use provider/model and a focus of up to 800 bytes.")).await;
         }
@@ -468,11 +481,12 @@ pub async fn save(
             Some("manual") => Some(false),
             _ => return Err(invalid("Invalid trigger")),
         };
-        sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,
+        let verification = f.verifier_model.as_deref().unwrap_or_else(|| engine::initial_verifier(&f.model));
+        sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs,verifier_model)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$12) ON CONFLICT(user_id) DO UPDATE SET verifier_model=COALESCE($13,review_settings.verifier_model),secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,
         sticky=CASE WHEN $10 THEN $7 ELSE review_settings.sticky END,
         show_cost=CASE WHEN $10 THEN $8 ELSE review_settings.show_cost END,
-        docs=COALESCE($9,review_settings.docs),automatic=COALESCE($11,review_settings.automatic)",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some(),!prefs||f.sticky.is_some(),!prefs||f.show_cost.is_some(),prefs.then_some(f.docs.is_some()),prefs,automatic).execute(&s.pool).await?;
+        docs=COALESCE($9,review_settings.docs),automatic=COALESCE($11,review_settings.automatic)",id,key,f.model,f.focus,f.inline.is_some(),f.drafts.is_some(),!prefs||f.sticky.is_some(),!prefs||f.show_cost.is_some(),prefs.then_some(f.docs.is_some()),prefs,automatic,verification,f.verifier_model.as_deref()).execute(&s.pool).await?;
     }
     Ok(Redirect::to(next).into_response())
 }
@@ -483,14 +497,14 @@ pub struct Input {
 }
 async fn review(s: &SharedState, id: Uuid, diff: &str, context: &str) -> Result<Report> {
     ensure!(!diff.trim().is_empty() && diff.len() <= 100_000, "invalid diff");
-    let mut c = sqlx::query!("SELECT secret,model,focus,docs FROM review_settings WHERE user_id=$1", id)
+    let mut c = sqlx::query!("SELECT secret,model,focus,docs,verifier_model FROM review_settings WHERE user_id=$1", id)
         .fetch_one(&s.pool)
         .await?;
     let key = open(&master()?, id, &mut c.secret)?;
     let mut context = context.to_owned();
     let sources =
         if c.docs.unwrap_or(c.model.ends_with(":free")) { reference::enrich(diff, &mut context).await } else { vec![] };
-    let mut report = engine::review(&key, &c.model, &c.focus, diff, &context).await?;
+    let mut report = engine::review(&key, &c.model, &c.verifier_model, &c.focus, diff, &context).await?;
     report.sources = sources;
     Ok(report)
 }

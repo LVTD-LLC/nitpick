@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Separate review and verification models
+
+- Choose models independently through Preferences, MCP and the source CLI. New free connections use Nemotron 3.5 Super VL and Muse Ember 1.1. Existing accounts keep their existing provider for both passes.
+
 ## 2026-12-13 — Stable deployment image
 
 - Build the GHCR package configured in Kamal even if the GitHub repository changes name.

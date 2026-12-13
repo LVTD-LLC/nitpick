@@ -410,7 +410,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(21), "expected migrations 0001..0021");
+    assert_eq!(latest, Some(22), "expected migrations 0001..0022");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -2892,8 +2892,15 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     let prefs = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
     assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
     assert!(prefs.contains("name=\"sticky\" checked") && prefs.contains("name=\"show_cost\" checked"));
-    let (status, _, _) =
-        send(&site, form("/reviews", "preferences=yes&model=test%2Fmodel&docs=on&trigger=manual", Some(&cookie))).await;
+    let (status, _, _) = send(
+        &site,
+        form(
+            "/reviews",
+            "preferences=yes&model=test%2Fmodel&docs=on&trigger=manual&verifier_model=test%2Fsecond",
+            Some(&cookie),
+        ),
+    )
+    .await;
     assert_eq!(status, StatusCode::SEE_OTHER);
     let manual = send(&site, get("/reviews", Some(&cookie))).await.2;
     assert!(
@@ -2908,6 +2915,11 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
         assert!(send(&site, get("/reviews", Some(&cookie))).await.2.contains(heading));
     }
     let updated = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
+    assert!(updated.contains("test/second"));
+    assert_eq!(
+        send(&site, form("/reviews", "model=test%2Fmodel&verifier_model=invalid", Some(&cookie))).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
     assert!(
         updated.contains("name=\"docs\" checked")
             && !updated.contains("name=\"sticky\" checked")

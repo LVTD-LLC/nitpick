@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs,verifier_model)\n        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$12) ON CONFLICT(user_id) DO UPDATE SET verifier_model=COALESCE($13,review_settings.verifier_model),secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,\n        sticky=CASE WHEN $10 THEN $7 ELSE review_settings.sticky END,\n        show_cost=CASE WHEN $10 THEN $8 ELSE review_settings.show_cost END,\n        docs=COALESCE($9,review_settings.docs),automatic=COALESCE($11,review_settings.automatic)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ce14d0e67f80a2a5c66798ffb166505836cd047fa6bbf133d7ac8de36e00dea"
+}

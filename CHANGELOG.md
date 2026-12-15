@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Blog: AI code review comparisons
+
+- Turned on the blog with Markdown tables. Published a roundup of AI code review tools and comparisons with CodeRabbit, Greptile, Cursor Bugbot, GitHub Copilot code review, Qodo and Graphite. Competitor prices were checked against vendor pages on 2026-12-15.
+
 ## 2026-12-15 — GitHub-first setup
 
 - Direct OpenRouter requests identify Nitpick (https://nitpick.sh) for attribution across hosted reviews and the standalone runner.

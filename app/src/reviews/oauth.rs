@@ -34,12 +34,7 @@ pub async fn start(
     CurrentUser(user): CurrentUser,
     headers: HeaderMap,
 ) -> Result<Redirect, AppError> {
-    if !enabled()
-        || sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user.id)
-            .fetch_optional(&s.pool)
-            .await?
-            .is_none()
-    {
+    if !enabled() || !ensure_settings(&s.pool, user.id, hosted_key().is_some()).await? {
         return Ok(Redirect::to("/reviews"));
     }
     let session = app_auth::sessions::token_from_headers(&headers).context("missing session")?;

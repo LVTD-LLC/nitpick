@@ -44,7 +44,7 @@ pub fn about() -> Markup {
     h2{"Why it exists"}
     p{"A long review can bury the one bug that matters. Nitpick puts the risk first, then shows you where to fix it."}
     h2{"Who it is for"}
-    p{"Teams using GitHub and OpenRouter who want a second opinion before merging. It does not replace tests or human review."}
+    p{"Teams using GitHub who want a second opinion before merging. It does not replace tests or human review."}
     h2 { "How we work" }
                    ul {
                        @if cfg!(feature = "stripe") {

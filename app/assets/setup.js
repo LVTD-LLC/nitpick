@@ -38,8 +38,9 @@
         for (const {box} of visible) box.checked = remaining > 0;
         refresh();
       };
-      document.querySelector("#selection").textContent = count + " of 50 selected" +
-        (overflow ? ". Filter the list or select fewer repositories. You can add more in another batch." : "");
+      document.querySelector("#selection").textContent = count + " of " + rows.length + " selected";
+      const submit = filter.form.querySelector('#confirm-repos');
+      if (submit) submit.disabled = count === 0;
     }
     filter.oninput = filter.form.onchange = refresh;
     refresh();

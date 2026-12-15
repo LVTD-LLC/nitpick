@@ -45,7 +45,7 @@ pub async fn finish(
     let verifier = open(&master()?, id, &mut pending.verifier)?;
     let result =
         async {
-            let v=github::client()?.post("https://openrouter.ai/api/v1/auth/keys")
+            let v=engine::openrouter_post(&github::client()?,"auth/keys")
             .json(&json!({"code":q.code.context("cancelled")?,"code_verifier":verifier,"code_challenge_method":"S256"}))
             .send().await?.error_for_status()?.json::<Value>().await?;
             let key = v["key"].as_str().context("missing key")?;

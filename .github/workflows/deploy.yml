@@ -31,6 +31,8 @@ on:
         required: true
       EMAIL_VERIFICATION_KEY:
         required: true
+      NITPICK_FREE_OPENROUTER_KEY:
+        required: false
       NITPICK_MASTER_KEY:
         required: true
       NITPICK_APP_PEM:
@@ -118,6 +120,7 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           EMAIL_VERIFICATION_KEY: ${{ secrets.EMAIL_VERIFICATION_KEY }}
           NITPICK_MASTER_KEY: ${{ secrets.NITPICK_MASTER_KEY }}
+          NITPICK_FREE_OPENROUTER_KEY: ${{ secrets.NITPICK_FREE_OPENROUTER_KEY || 'disabled' }}
           NITPICK_APP_PEM: ${{ secrets.NITPICK_APP_PEM }}
           NITPICK_GITHUB_CLIENT_SECRET: ${{ secrets.NITPICK_GITHUB_CLIENT_SECRET || 'disabled' }}
           NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}
@@ -137,6 +140,7 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           EMAIL_VERIFICATION_KEY: ${{ secrets.EMAIL_VERIFICATION_KEY }}
           NITPICK_MASTER_KEY: ${{ secrets.NITPICK_MASTER_KEY }}
+          NITPICK_FREE_OPENROUTER_KEY: ${{ secrets.NITPICK_FREE_OPENROUTER_KEY || 'disabled' }}
           NITPICK_APP_PEM: ${{ secrets.NITPICK_APP_PEM }}
           NITPICK_GITHUB_CLIENT_SECRET: ${{ secrets.NITPICK_GITHUB_CLIENT_SECRET || 'disabled' }}
           NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}

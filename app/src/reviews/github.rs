@@ -224,7 +224,7 @@ async fn scan(
             continue;
         }
         let context = engine::context(&c.http, &c.url, &c.token, &current, files).await;
-        let report = review(s, user, &patch, context).await?;
+        let report = review(s, user, &patch, context, true).await?;
         let score = report.score;
         let run = summary::Run { repo: rid, pr, sha, user, cost: report.cost, sticky: cfg.sticky, show: cfg.show_cost };
         let payload = engine::payload(report, sha, files, cfg.inline_notes);

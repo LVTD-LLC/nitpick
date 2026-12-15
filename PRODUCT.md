@@ -2,7 +2,7 @@
 
 A maintainer deciding whether to merge needs a concrete failure, not a second style checker. Show a valid input, what goes wrong and where to fix it. Drop speculative findings. The 1–5 score is advisory, never permission to merge.
 
-- Hosted: connect OpenRouter, install and authorize GitHub, then explicitly connect repositories. Dashboard selections are verified in the background. The batch connects only when every check passes. Users can return to Reviews for progress or retry while the grant is valid. Installation alone grants no Nitpick account ownership. Automatic includes eligible existing PRs; manual waits for a request. A repository override wins over the account default.
+- Hosted: install and authorize GitHub, then confirm preselected repositories (up to 50 at a time). When the operator enables free GitHub reviews, only the pinned free pair may use the shared key. Custom models and hosted diff requests require a personal key. Without a shared key, connect OpenRouter first. Dashboard selections are verified in the background. The batch connects only when every check passes. Users can return to Reviews for progress or retry while the grant is valid. Installation alone grants no Nitpick account ownership. Automatic includes eligible existing PRs; manual waits for a request. A repository override wins over the account default.
 - Standalone: one open same-repo PR per invocation. JSON first; only an explicit `--post` publishes. No Nitpick account or hosted-service dependency for this path.
 - Before a PR: MCP `review_diff` and the hosted CLI send a diff, not a full PR context. Ask before transmitting it.
 

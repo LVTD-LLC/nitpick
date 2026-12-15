@@ -2841,9 +2841,16 @@ async fn review_settings_require_account_and_api_does_not_accept_cookies(pool: P
     assert_ne!(send(&app, get("/reviews", None)).await.0, StatusCode::OK);
     let (status, _, page) = send(&app, get("/reviews", Some(&cookie))).await;
     assert_eq!(status, StatusCode::OK);
-    assert!(page.contains("Connect OpenRouter") && page.contains("Free"));
+    if std::env::var("NITPICK_FREE_OPENROUTER_KEY").is_ok_and(|v| v.starts_with("sk-or-") && v.len() > 10) {
+        assert!(page.contains("Install Nitpick on GitHub") && !page.contains("Connect OpenRouter"));
+        assert!(!page.contains("sk-or-test-fixture"));
+        let custom = send(&app, get("/reviews?tab=model", Some(&cookie))).await.2;
+        assert!(custom.contains("Connect OpenRouter"));
+    } else {
+        assert!(page.contains("Connect OpenRouter") && page.contains("Free"));
+        assert!(!page.contains("Install Nitpick on GitHub"));
+    }
     assert!(!page.contains("nitpick-owner"));
-    assert!(!page.contains("Install Nitpick on GitHub"));
     let dashboard = send(&app, get("/dashboard", Some(&cookie))).await.2;
     assert!(dashboard.contains("Set up your first review"));
     assert!(dashboard.contains("href=\"/reviews\""));
@@ -2950,6 +2957,8 @@ async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
     let site = app(pool.clone());
     sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",user.id,b"private-placeholder".as_slice(),"test/model","",true,false).execute(&pool).await.unwrap();
     sqlx::query!("INSERT INTO review_link(user_id,github_id,login,choices,expires_at) VALUES($1,17,'tester',$2,now()+interval '20 minutes')",user.id,serde_json::json!([{"id":42,"installation":1,"repo":"invalid"}])).execute(&pool).await.unwrap();
+    let picker = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(picker.contains("value=\"42\" checked") && picker.contains("id=\"confirm-repos\">Continue</button>"));
     let post = |body| form("/reviews/github/enable", body, Some(&cookie));
     assert_eq!(send(&site, post("repository=43")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     for _ in 0..2 {
@@ -2982,4 +2991,21 @@ async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
     assert!(retry.contains("No repositories were added"));
     assert!(retry.contains("value=\"42\" checked") && retry.contains("value=\"manual\" selected"));
     assert_eq!(send(&site, post("repository=42&mode=manual")).await.0, StatusCode::SEE_OTHER);
+}
+
+#[cfg(feature = "api")]
+#[sqlx::test(migrations = "../migrations")]
+async fn shared_reviews_require_a_personal_key_for_custom_models(pool: PgPool) {
+    let (user, cookie) = settings_user(&pool, "shared@example.com").await;
+    let site = app(pool.clone());
+    sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",user.id,b"".as_slice(),"nvidia/nemotron-3.5-super-vl:free","meta/muse-ember-1.1:free").execute(&pool).await.unwrap();
+    let page = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(page.contains("Install Nitpick on GitHub") && !page.contains("Connect OpenRouter"));
+    for body in ["model=custom%2Fmodel", "model=nvidia%2Fnemotron-3.5-super-vl%3Afree&verifier_model=custom%2Fpaid"] {
+        let (status, _, page) = send(&site, form("/reviews", body, Some(&cookie))).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(page.contains("Add a personal OpenRouter key"));
+    }
+    let body = "preferences=yes&model=nvidia%2Fnemotron-3.5-super-vl%3Afree&trigger=manual";
+    assert_eq!(send(&site, form("/reviews", body, Some(&cookie))).await.0, StatusCode::SEE_OTHER);
 }

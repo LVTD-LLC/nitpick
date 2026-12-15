@@ -386,9 +386,6 @@ main.container { border-inline: 1px solid var(--border); }
 .review-page summary, .account-info summary { cursor: pointer; font-weight: 600; }
 .review-page details[open] > :not(summary) { margin-top: 14px; }
 .setup-overview { max-width: 740px; margin: 24px 0; background: var(--bg-soft); }
-.setup-list { margin: 0; padding-left: 22px; }
-.setup-list li { padding: 4px; }
-.setup-list li::marker { color: var(--accent); font-weight: 700; }
 .account-info { margin-top: 24px; }
 @media (max-width: 820px) {
   .review-grid { grid-template-columns: minmax(0, 1fr); }
@@ -423,3 +420,7 @@ main.container { border-inline: 1px solid var(--border); }
 .repo-trigger form { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; }
 .repo-trigger input, .wizard select { padding:10px; font:inherit; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:inherit; min-width:0; max-width:100%; }
 .repo-trigger input, .repo-trigger select { flex:1 1 190px; }
+.wizard .picker { padding:14px; border:1px solid var(--border); border-radius:12px; }
+.wizard .picker summary { color:var(--accent); }
+.wizard #confirm-repos:disabled { opacity:.55; cursor:not-allowed; }
+.wizard .review-card, .setup-overview .review-row > * { min-width:0; overflow-wrap:anywhere; }

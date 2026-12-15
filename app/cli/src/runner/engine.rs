@@ -9,6 +9,14 @@ use std::time::Duration;
 mod evidence;
 pub use evidence::Evidence;
 
+// Both the hosted service and standalone runner identify the same app.
+pub fn openrouter_post(client: &Client, endpoint: &'static str) -> reqwest::RequestBuilder {
+    client
+        .post(format!("https://openrouter.ai/api/v1/{endpoint}"))
+        .header("HTTP-Referer", "https://nitpick.sh")
+        .header("X-OpenRouter-Title", "Nitpick")
+}
+
 pub fn client() -> Result<Client> {
     Ok(Client::builder()
         .user_agent("nitpick-sh")
@@ -239,11 +247,11 @@ async fn pass(
     if model.ends_with(":free") {
         body["provider"] = json!({"max_price":{"prompt":0,"completion":0}});
     }
-    let reply = reqwest::Client::builder()
+    let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(40))
         .redirect(reqwest::redirect::Policy::none())
-        .build()?
-        .post("https://openrouter.ai/api/v1/chat/completions")
+        .build()?;
+    let reply = openrouter_post(&http, "chat/completions")
         .bearer_auth(key)
         .json(&body)
         .send()
@@ -394,4 +402,12 @@ fn context_is_bounded_and_relevant() {
     assert_eq!(priority("tests/cart_test.rs", &changed), Some(1));
     assert_eq!(priority("docs/cart.md", &changed), Some(1));
     assert!(patch(&[json!({"filename":"x","patch":"a".repeat(100001)})]).is_err());
+}
+
+#[test]
+fn nitpick_attribution_identifies_the_app_not_the_repository() {
+    let request = openrouter_post(&Client::new(), "chat/completions").build().unwrap();
+    assert_eq!(request.url().as_str(), "https://openrouter.ai/api/v1/chat/completions");
+    assert_eq!(request.headers()["HTTP-Referer"], "https://nitpick.sh");
+    assert_eq!(request.headers()["X-OpenRouter-Title"], "Nitpick");
 }

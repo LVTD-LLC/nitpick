@@ -19,9 +19,9 @@ Nitpick updates one summary as you push fixes, so you can see which commit it re
 
 ## Try it on one PR
 
-1. [Create an account](https://nitpick.sh/sign-up) and connect OpenRouter. Choose free models or bring a paid key.
-2. Choose **Manual** if you want to start with just one PR. **Automatic** also reviews eligible PRs that are already open.
-3. Install the GitHub App, confirm access and connect a repository you administer. In **Repositories**, choose **Review now** on an open PR from the same repo.
+1. [Create an account](https://nitpick.sh/sign-up) and install Nitpick on GitHub.
+2. Confirm GitHub access. Uncheck any repositories you want to skip, then choose **Continue**.
+3. **Automatic** reviews eligible open PRs and new commits. For just one PR, select **Manual** before continuing, then use **Review now**.
 
 Prefer the terminal? The [MIT runner](SELF_HOSTING.md) works without a Nitpick account. Once configured, `nitpick pr owner/repo 42` prints JSON without posting to GitHub.
 
@@ -37,11 +37,11 @@ Both passes receive the patch and selected context through your model provider. 
 
 **What does a review cost?**
 
-You pay for model usage through OpenRouter. Free models have rate limits; Nitpick won't switch to a paid model when they run out. You can show reported costs on the PR, where anyone who can read the PR can see them.
+Default GitHub reviews use shared free models. For other models, add your own OpenRouter key in Preferences. Your provider may charge for those calls. Free models have rate limits; Nitpick won't switch to a paid model when they run out. You can show reported costs on the PR, where anyone who can read the PR can see them.
 
 **Can my coding agent use it before I open a PR?**
 
-Yes. Connect an OAuth-capable MCP client to `https://nitpick.sh/mcp` and ask it to review a sanitized diff with `review_diff`. Or use [`nitpick hosted --base origin/main`](app/cli/README.md) for committed changes on your branch.
+Yes. Add a personal OpenRouter key in Preferences. Connect an OAuth-capable MCP client to `https://nitpick.sh/mcp` and ask it to review a sanitized diff with `review_diff`. Or use [`nitpick hosted --base origin/main`](app/cli/README.md) for committed changes on your branch.
 
 **What's self-hostable?**
 

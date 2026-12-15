@@ -9,7 +9,7 @@ use serde::Deserialize;
 use std::collections::HashSet;
 use time::{Date, format_description::well_known::Rfc2822, macros::format_description};
 
-pub const DESCRIPTION: &str = "News, updates, and stories from our team.";
+pub const DESCRIPTION: &str = "Guides and honest comparisons for AI code review on GitHub pull requests.";
 
 #[derive(Embed)]
 #[folder = "content/blog/"]
@@ -93,11 +93,12 @@ fn parse(source: &str) -> Result<(FrontMatter, Post)> {
     // RSS 2.0 dates use RFC 2822, which requires a year of at least 1900.
     ensure!(date.year() >= 1900, "date must be in 1900 or later");
     let mut body = String::new();
-    let events = Parser::new_ext(markdown, Options::ENABLE_STRIKETHROUGH).map(|event| match event {
-        // Articles are trusted repo content, but raw HTML isn't needed for writing.
-        Event::Html(text) | Event::InlineHtml(text) => Event::Text(text),
-        other => other,
-    });
+    let events =
+        Parser::new_ext(markdown, Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES).map(|event| match event {
+            // Articles are trusted repo content, but raw HTML isn't needed for writing.
+            Event::Html(text) | Event::InlineHtml(text) => Event::Text(text),
+            other => other,
+        });
     pulldown_cmark::html::push_html(&mut body, events);
     let post = Post {
         title: meta.title.clone(),
@@ -172,6 +173,14 @@ mod tests {
         assert!(body.contains("language-rust"));
         assert!(body.contains("1 &lt; 2"));
         assert!(!body.contains("<script>"));
+        let table = parse(
+            &source("table", "2026-10-06", false)
+                .1
+                .replace("Write **Rust**.", "| Tool | Price |\n| --- | --- |\n| A | $1 |"),
+        )
+        .unwrap()
+        .1;
+        assert!(table.body.into_string().contains("<td>$1</td>"));
         let rss = std::str::from_utf8(&blog.rss).unwrap();
         assert!(!rss.contains("secret"));
         assert!(rss.contains("Rust &amp; HTML"));

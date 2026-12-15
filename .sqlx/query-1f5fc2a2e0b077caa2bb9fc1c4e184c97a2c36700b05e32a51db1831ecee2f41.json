@@ -1,0 +1,162 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.repo,r.status,r.automatic,s.automatic AS default_mode,\n        COALESCE(r.automatic,s.automatic) AS \"effective!\", r.reviewer_override,r.verifier_override,\n        s.model,s.verifier_model,octet_length(s.secret)>0 AS \"personal!\",\n        h.pr AS \"pr?\",h.score AS \"score?\",h.published_at AS \"published_at?\"\n        FROM review_repos r JOIN review_settings s ON s.user_id=r.owner_id\n        LEFT JOIN LATERAL (SELECT pr,score,published_at FROM reviewed_heads\n          WHERE repo_id=r.repo_id AND published_at IS NOT NULL ORDER BY published_at DESC,pr DESC LIMIT 1) h ON true\n        WHERE owner_id=$1 ORDER BY h.published_at DESC NULLS LAST,r.repo",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "repo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "repo"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "automatic",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "automatic"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "default_mode",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "automatic"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "effective!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "reviewer_override",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "reviewer_override"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "verifier_override",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_repos",
+            "name": "verifier_override"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "verifier_model",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_settings",
+            "name": "verifier_model"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "personal!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "pr?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "pr"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "score?",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "score"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "published_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "published_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      true,
+      true,
+      false,
+      false,
+      null,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "1f5fc2a2e0b077caa2bb9fc1c4e184c97a2c36700b05e32a51db1831ecee2f41"
+}

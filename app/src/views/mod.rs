@@ -197,27 +197,25 @@ fn account_avatar(state: &AppState, user: &User) -> Markup {
 fn navbar(state: &AppState, page: &Page<'_>) -> Markup {
     let dashboard_active = page.path == "/dashboard";
     html! {
-           header class=(if page.user.is_some() { "site-header nav-account" } else { "site-header" }) {
-               div class="container header-inner" {
-                   a class="brand" href="/" { img class="brand-icon" src=(state.asset_url("logo.png")) alt="" width="34" height="34"; span { (SITE_NAME) } }
-                   @if page.user.is_some() {
-                       nav class="primary-nav" aria-label="Main navigation" {
-                           a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { "Dashboard" }
-    @if cfg!(feature="api"){
-    a class="nav-item" href="/reviews" aria-current=[(page.path=="/reviews").then_some("page")]{"Reviews"}
+        header class=(if page.user.is_some() { "site-header nav-account" } else { "site-header" }) {
+            div class="container header-inner" {
+                a class="brand" href="/" { img class="brand-icon" src=(state.asset_url("logo.png")) alt="" width="34" height="34"; span { (SITE_NAME) } }
+                @if page.user.is_some() {
+                    nav class="primary-nav" aria-label="Main navigation" {
+                        a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { "Dashboard" }
+
+                    }
+                }
+                div class="header-actions" {
+                    nav class="resource-nav" aria-label="Resources" {
+                        @if cfg!(feature = "docs") { a class="nav-link" href="/docs" { "Docs" } }
+                        @if cfg!(feature = "blog") { a class="nav-link" href="/blog" { "Blog" } }
+                    }
+                    (account_actions(state, page))
+                }
+            }
+        }
     }
-                       }
-                   }
-                   div class="header-actions" {
-                       nav class="resource-nav" aria-label="Resources" {
-                           @if cfg!(feature = "docs") { a class="nav-link" href="/docs" { "Docs" } }
-                           @if cfg!(feature = "blog") { a class="nav-link" href="/blog" { "Blog" } }
-                       }
-                       (account_actions(state, page))
-                   }
-               }
-           }
-       }
 }
 
 /// The account menu when signed in, else sign-in and sign-up buttons.
@@ -236,6 +234,7 @@ fn account_actions(state: &AppState, page: &Page<'_>) -> Markup {
                         @if user.is_admin {
                             a href="/admin" aria-current=[(page.path == "/admin").then_some("page")] { "Admin panel" }
                         }
+                        @if cfg!(feature="api"){a href="/reviews?tab=agents" {"Agent setup"}}
                         a href="/settings" aria-current=[(page.path == "/settings").then_some("page")] { "Account settings" }
                         form method="post" action="/sign-out" { button type="submit" { "Sign out" } }
                     }

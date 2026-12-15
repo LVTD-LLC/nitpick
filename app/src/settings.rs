@@ -113,6 +113,7 @@ impl Notice {
             return Some(message.into());
         }
         match (self.saved.as_deref(), self.revoked.as_deref()) {
+            (Some("reviews"), _) => Some("Review preferences saved."),
             (Some("1"), _) => Some("Your profile has been saved."),
             (Some("passkey"), _) => Some("Your passkey is ready. Use it next time you sign in."),
             (Some("passkey-removed"), _) => Some("The passkey has been removed."),
@@ -186,6 +187,8 @@ pub struct Flash<'a> {
 
 /// What the settings page shows besides the profile.
 pub struct View<'a> {
+    #[cfg(feature = "api")]
+    pub reviews: maud::Markup,
     pub flash: Flash<'a>,
     #[cfg(feature = "api")]
     pub keys: &'a [api_keys::ApiKey],
@@ -229,6 +232,8 @@ async fn render(
     let passkeys = passkeys::list(&state.pool, user.id).await?;
     let two_factor = two_factor::status(&state.pool, user.id).await?;
     let view = views::settings::View {
+        #[cfg(feature = "api")]
+        reviews: crate::reviews::preferences(state, user.id, false).await?,
         flash,
         #[cfg(feature = "api")]
         keys: &keys,

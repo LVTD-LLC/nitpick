@@ -410,7 +410,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(23), "expected migrations 0001..0023");
+    assert_eq!(latest, Some(24), "expected migrations 0001..0024");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -1409,7 +1409,7 @@ async fn admin_role_cannot_be_set_by_signup_or_profile_forms(pool: PgPool) {
 async fn admin_link_is_only_in_the_account_dropdown_and_tracks_live_role(pool: PgPool) {
     let (user, cookie) = settings_user(&pool, "menu-admin@example.com").await;
     let app = app(pool.clone());
-    let paths = ["/", "/dashboard", "/settings", "/not-found"]
+    let paths = ["/about", "/dashboard", "/settings", "/not-found"]
         .into_iter()
         .chain(cfg!(feature = "blog").then_some("/blog"))
         .chain(cfg!(feature = "docs").then_some("/docs"))
@@ -2562,8 +2562,9 @@ async fn markdown_is_public_while_browser_navigation_stays_personalized(pool: Pg
     let token = app_auth::sessions::create(&pool, user.id, time::Duration::days(1)).await.unwrap();
     let cookie = format!("session={token}");
     let router = app(pool);
-    let (_, _, html) = send(&router, get("/", Some(&cookie))).await;
-    assert!(html.contains("markdown-private@example.com"));
+    let (status, headers, _) = send(&router, get("/", Some(&cookie))).await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    assert_eq!(headers[header::LOCATION], "/dashboard");
     let (_, _, anonymous) =
         send(&router, Request::get("/").header(header::ACCEPT, "text/markdown").body(Body::empty()).unwrap()).await;
     let (_, _, signed_in) = send(
@@ -2892,11 +2893,28 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(dashboard.contains("https://github.com/demo/example/pulls"));
     assert!(dashboard.contains("Waiting for first scan"));
     assert!(!dashboard.contains("Set up your first review"));
-    let ready = send(&site, get("/reviews", Some(&cookie))).await.2;
-    assert!(ready.contains("Automatic reviews are on") && ready.contains("demo/example"));
+    assert_eq!(send(&site, get("/reviews", Some(&cookie))).await.1[header::LOCATION], "/dashboard");
+    assert!(dashboard.contains("Settings for demo/example") && dashboard.contains("Agent setup"));
+    assert!(!dashboard.contains(">Reviews</a>"));
+    sqlx::query!(
+        "INSERT INTO review_repos(repo_id,owner_id,repo,installation) VALUES(2,$1,'demo/z',2),(3,$1,'demo/a',2)",
+        user.id
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query!("INSERT INTO reviewed_heads(repo_id,pr,sha,published_at,score) VALUES (1,1,'first',now()-interval '1 day',3),(2,2,'last',now(),5),(3,3,'pending',NULL,NULL)").execute(&pool).await.unwrap();
+    let ordered = send(&site, get("/dashboard", Some(&cookie))).await.2;
+    assert!(ordered.find("demo/z").unwrap() < ordered.find("demo/example").unwrap());
+    assert!(ordered.find("demo/example").unwrap() < ordered.find("demo/a").unwrap());
+    assert!(ordered.contains("demo/z/pull/2") && ordered.contains("5/5"));
+    let custom = "action=repository&repository=demo%2Fexample&mode=inherit&model=custom%2Fmodel";
+    assert_eq!(send(&site, form("/reviews", custom, Some(&cookie))).await.0, StatusCode::SEE_OTHER);
+    let (_, other) = settings_user(&pool, "other-reviewer@example.com").await;
+    assert_eq!(send(&site, form("/reviews", custom, Some(&other))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     let agents = send(&site, get("/reviews?tab=agents", Some(&cookie))).await.2;
     assert!(agents.contains("https://nitpick.sh/mcp") && !agents.contains("private-placeholder"));
-    let prefs = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
+    let prefs = send(&site, get("/settings", Some(&cookie))).await.2;
     assert!(prefs.contains("Review preferences") && !prefs.contains("private-placeholder"));
     assert!(prefs.contains("name=\"sticky\" checked") && prefs.contains("name=\"show_cost\" checked"));
     let (status, _, _) = send(
@@ -2909,19 +2927,20 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     )
     .await;
     assert_eq!(status, StatusCode::SEE_OTHER);
-    let manual = send(&site, get("/reviews", Some(&cookie))).await.2;
+    let manual = send(&site, get("/dashboard", Some(&cookie))).await.2;
     assert!(
-        manual.contains("Reviews on request")
+        manual.contains("custom/model")
+            && manual.contains("Manual")
             && manual.contains("Review now")
             && manual.contains("Waiting for a request")
     );
-    for (mode, heading) in [("automatic", "Automatic reviews are on"), ("inherit", "Reviews on request")] {
+    for (mode, heading) in [("automatic", ">Automatic</span>"), ("inherit", ">Manual</span>")] {
         let body = format!("action=mode&repository=demo%2Fexample&mode={mode}");
         let (status, _, _) = send(&site, form("/reviews", &body, Some(&cookie))).await;
         assert_eq!(status, StatusCode::SEE_OTHER);
-        assert!(send(&site, get("/reviews", Some(&cookie))).await.2.contains(heading));
+        assert!(send(&site, get("/dashboard", Some(&cookie))).await.2.contains(heading));
     }
-    let updated = send(&site, get("/reviews?tab=settings", Some(&cookie))).await.2;
+    let updated = send(&site, get("/settings", Some(&cookie))).await.2;
     assert!(updated.contains("test/second"));
     assert_eq!(
         send(&site, form("/reviews", "model=test%2Fmodel&verifier_model=invalid", Some(&cookie))).await.0,
@@ -3001,6 +3020,12 @@ async fn shared_reviews_require_a_personal_key_for_custom_models(pool: PgPool) {
     sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",user.id,b"".as_slice(),"nvidia/nemotron-3.5-super-vl:free","meta/muse-ember-1.1:free").execute(&pool).await.unwrap();
     let page = send(&site, get("/reviews", Some(&cookie))).await.2;
     assert!(page.contains("Install Nitpick on GitHub") && !page.contains("Connect OpenRouter"));
+    sqlx::query!("INSERT INTO review_repos(repo_id,owner_id,repo,installation) VALUES(1,$1,'demo/shared',2)", user.id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let custom = "action=repository&repository=demo%2Fshared&mode=inherit&model=custom%2Fmodel";
+    assert_eq!(send(&site, form("/reviews", custom, Some(&cookie))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     for body in ["model=custom%2Fmodel", "model=nvidia%2Fnemotron-3.5-super-vl%3Afree&verifier_model=custom%2Fpaid"] {
         let (status, _, page) = send(&site, form("/reviews", body, Some(&cookie))).await;
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);

@@ -59,6 +59,7 @@ async fn locate(c: &Repo, pr: i64, known: Option<i64>) -> Result<Option<i64>> {
 }
 
 pub(super) struct Run<'a> {
+    pub score: u8,
     pub repo: i64,
     pub pr: i64,
     pub sha: &'a str,
@@ -69,7 +70,7 @@ pub(super) struct Run<'a> {
 }
 
 pub(super) async fn publish(pool: &sqlx::PgPool, c: &Repo, run: Run<'_>, mut payload: Value) -> Result<bool> {
-    let Run { repo, pr, sha, user, cost, sticky, show } = run;
+    let Run { score, repo, pr, sha, user, cost, sticky, show } = run;
     let mut tx = pool.begin().await?;
     // The upsert serializes competing deliveries for different heads of this PR.
     let totals = sqlx::query!(
@@ -91,7 +92,7 @@ pub(super) async fn publish(pool: &sqlx::PgPool, c: &Repo, run: Run<'_>, mut pay
     if current["head"]["sha"] != sha || current["state"] != "open" || current["head"]["repo"]["id"] != repo {
         return Ok(false);
     }
-    if sticky {
+    let send_notes = if sticky {
         let body = render(
             payload["body"].as_str().context("summary")?,
             sha,
@@ -117,26 +118,36 @@ pub(super) async fn publish(pool: &sqlx::PgPool, c: &Repo, run: Run<'_>, mut pay
         sqlx::query!("UPDATE review_summaries SET comment_id=$3 WHERE repo_id=$1 AND pr=$2", repo, pr, saved)
             .execute(&mut *tx)
             .await?;
-        tx.commit().await?;
-        if payload["comments"].as_array().is_none_or(Vec::is_empty) {
-            return Ok(true);
-        }
+        // A published score counts even if supplementary inline notes fail.
+        let inline = payload["comments"].as_array().is_some_and(|notes| !notes.is_empty());
         // GitHub requires a body for COMMENT. Keep the score in the editable summary only.
         payload["body"] = json!(format!(
             "[Nitpick summary](#issuecomment-{saved}) · Inline findings for `{}`",
             sha.get(..8).unwrap_or(sha)
         ));
+        inline
     } else {
-        tx.commit().await?;
+        post_review(c, pr, &payload).await?;
+        false
+    };
+    sqlx::query!("UPDATE reviewed_heads SET published_at=clock_timestamp(), score=$4,cost_nanos=$5 WHERE repo_id=$1 AND pr=$2 AND sha=$3",repo,pr,sha,i16::from(score),cost)
+        .execute(&mut *tx).await?;
+    tx.commit().await?;
+    if send_notes {
+        post_review(c, pr, &payload).await?;
     }
+    Ok(true)
+}
+
+async fn post_review(c: &Repo, pr: i64, payload: &Value) -> Result<()> {
     c.http
         .post(format!("{}/pulls/{pr}/reviews", c.url))
         .bearer_auth(&c.token)
-        .json(&payload)
+        .json(payload)
         .send()
         .await?
         .error_for_status()?;
-    Ok(true)
+    Ok(())
 }
 
 #[test]
@@ -203,10 +214,20 @@ async fn creates_then_edits_and_ignores_stale_heads(pool: sqlx::PgPool) {
         );
     let task = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let c = Repo { url, token: "test".into(), http: client().unwrap() };
+    sqlx::query!("INSERT INTO reviewed_heads(repo_id,pr,sha) VALUES (1,12,'abc'),(1,12,'stale')")
+        .execute(&pool)
+        .await
+        .unwrap();
     for sha in ["abc", "stale", "abc"] {
-        let run = Run { repo: 1, pr: 12, sha, user: id, cost: Some(1250000), sticky: true, show: true };
+        let run = Run { score: 4, repo: 1, pr: 12, sha, user: id, cost: Some(1250000), sticky: true, show: true };
         assert_eq!(publish(&pool, &c, run, json!({"body":"Review","comments":[]})).await.unwrap(), sha == "abc");
     }
+    let saved = sqlx::query!("SELECT sha,score,cost_nanos FROM reviewed_heads WHERE published_at IS NOT NULL")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(saved.len(), 1);
+    assert_eq!((saved[0].sha.as_str(), saved[0].score, saved[0].cost_nanos), ("abc", Some(4), Some(1250000)));
     task.abort();
     let calls = log.lock().unwrap();
     assert_eq!(calls.len(), 2);

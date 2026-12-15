@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO reviewed_heads(repo_id,pr,sha) VALUES (1,12,'abc'),(1,12,'stale')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "a0662e883039a41ca23f43800d616bb047d659ff2368121c745f9417a6b2b4bd"
+}

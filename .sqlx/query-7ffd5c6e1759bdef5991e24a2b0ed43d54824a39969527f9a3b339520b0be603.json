@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_repos(repo_id,owner_id,repo,installation) VALUES(1,$1,'demo/shared',2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ffd5c6e1759bdef5991e24a2b0ed43d54824a39969527f9a3b339520b0be603"
+}

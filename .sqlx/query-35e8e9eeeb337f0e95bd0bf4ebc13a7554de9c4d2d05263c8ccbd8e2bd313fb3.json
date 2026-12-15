@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO reviewed_heads(repo_id,pr,sha,published_at,score) VALUES (1,1,'first',now()-interval '1 day',3),(2,2,'last',now(),5),(3,3,'pending',NULL,NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "35e8e9eeeb337f0e95bd0bf4ebc13a7554de9c4d2d05263c8ccbd8e2bd313fb3"
+}

@@ -4,14 +4,15 @@ const vm = require('node:vm');
 const source = require('node:fs').readFileSync(__dirname + '/../assets/setup.js', 'utf8');
 
 function picker(size) {
-  const filter = {value: '', form: {}}, all = {}, status = {};
+  const submit = {};
+  const filter = {value: '', form: {querySelector: () => submit}}, all = {}, status = {};
   const labels = Array.from({length:size}, (_, i) => {
     const box = {checked:false};
     return {textContent:'Owner/repo-' + i, box, querySelector: () => box};
   });
   const nodes = {'#repo-filter':filter, '#repo-all':all, '#selection':status};
   vm.runInNewContext(source, {document:{querySelector:s => nodes[s], querySelectorAll:() => labels}});
-  return {filter, all, status, labels};
+  return {filter, all, status, labels, submit};
 }
 
 test('select all and clear only matching repos; count includes hidden choices', () => {
@@ -22,7 +23,7 @@ test('select all and clear only matching repos; count includes hidden choices', 
   filter.oninput();
   all.onclick();
   assert.deepEqual(labels.map(l => l.box.checked), [true,false,true]);
-  assert.match(status.textContent, /2 of 50/);
+  assert.match(status.textContent, /2 of 3/);
   filter.value = 'no results';
   filter.oninput();
   assert.equal(all.disabled, true);
@@ -64,4 +65,14 @@ test('verification progresses after a transient error and returns to Reviews whe
   await scheduled.shift()();
   assert.equal(destination, '/reviews');
   assert.equal(scheduled.length, 0);
+});
+
+test('server-preselected repositories can be cleared without submitting an empty batch', () => {
+  const {filter, all, labels, submit, status} = picker(2);
+  labels.forEach(row => row.box.checked = true);
+  filter.form.onchange();
+  assert.equal(submit.disabled, false);
+  assert.equal(status.textContent, '2 of 2 selected');
+  all.onclick();
+  assert.equal(submit.disabled, true);
 });

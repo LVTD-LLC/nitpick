@@ -263,12 +263,12 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             h2 {"Default review trigger"}
                             label class="review-choice" {input type="radio" name="trigger" value="automatic" checked[cfg.automatic];"Automatic · Review open PRs and new commits"}
                             label class="review-choice" {input type="radio" name="trigger" value="manual" checked[!cfg.automatic];"Manual · Only when requested"}
-                            p {"Applies to new repositories and those using Default. Override it under " a href="/reviews" {"Repositories"} ". Switching to automatic includes existing open PRs. Reviews already running will finish."}
+                            p {"Override this per repository. Reviews in progress will finish."}
                             label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
                             details open[error.is_some()] {
                             summary { @if shared {"Free models · Use your own key"} @else {"Models and OpenRouter key"} }
                             @if shared { p {"Nitpick covers GitHub reviews on the default free models. Add your own key for other models or local diffs."} }
-                            p {"Choose an OpenRouter model for each pass or enter a provider/model ID. Both receive the diff and context. Each model without :free may incur charges."}
+                            p {"Both models receive code. Models without :free may incur charges."}
                             datalist id="review-models" {
                                 option value=(engine::REVIEWER) {"Nemotron 3.5 Super VL · Free"}
                                 option value=(engine::VERIFIER) {"Meta Muse Ember 1.1 · Free"}
@@ -281,7 +281,7 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             }
                             details {summary {"Comments and documentation"}
                             label class="review-choice" {input type="checkbox" name="docs" checked[cfg.docs.unwrap_or(cfg.model.ends_with(":free"))];"Look up upstream documentation"}
-                            p {"For supported APIs, add up to two short excerpts from official projects. No search key. GitHub sees the requested docs, not your patch. More input tokens can increase paid model costs."}
+                            p {"GitHub sees the docs requested, not your patch. Extra context can increase costs."}
                             h2 {"GitHub comments"}
                             input type="hidden" name="preferences" value="yes";
                             label class="review-choice" {input type="checkbox" name="sticky" checked[cfg.sticky];"Keep one updated summary per pull request"}
@@ -293,16 +293,16 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             }
                             button class="btn btn-primary" {"Save preferences"}
                         }
-                        details {summary {"Remove connection"} form method="post" action="/reviews" {button class="btn" name="reset" value="yes" {"Remove key and disconnect all repositories"}}}
+                        details {summary {"Disconnect everything"} form method="post" action="/reviews" {button class="btn" name="reset" value="yes" {"Remove key and disconnect all repositories"}}}
                     }
                     "agents" => {
-                        h1 {"Set up your coding agent"}
+                        h1 {"Connect a coding agent"}
                         @if shared {p {"To review local diffs, add a personal key in " a href="/reviews?tab=settings" {"Preferences"} "."}}
                         section class="review-card"{
                             p {"Paste this prompt into an agent that supports remote MCP. Approve access only for agents you trust."}
                             pre id="agent-prompt" {(PROMPT)}
                             button class="btn btn-primary" type="button" id="copy-prompt" {"Copy prompt"}
-                            p {"Prefer the API? Create a " a href="/settings" {"personal token"} " and use it as a bearer token for " code {"POST /api/v1/reviews"} " with a JSON diff. Never share your OpenRouter key."}
+                            details {summary {"Use the API instead"} p {"Create a " a href="/settings#api-keys" {"personal token"} " for " code {"POST /api/v1/reviews"} ". Send a JSON diff with the token as a bearer credential."}}
                         }
                     }
                     "github" => {
@@ -330,12 +330,14 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             form method="post" action="/reviews/github/enable" class="review-card review-form" {
                                 @let retry = link.as_ref().is_some_and(|l|l.selected_ids.is_some());
                                 @let available = choices.iter().filter(|v| !repos.iter().any(|r|Some(r.repo.as_str())==v["repo"].as_str())).collect::<Vec<_>>();
-                                @if link.as_ref().is_some_and(|l| l.selected_ids.is_some()) {
+                                @if retry {
                                     p role="alert" {"We couldn't verify the whole selection. No repositories were added. Check admin access and existing connections, then retry or change the selection."}
                                 }
                                 p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} "."}
                                 @if available.is_empty() {p {"All repositories are already connected."}} @else {
-                                @if available.len()>50 {p {"The first 50 are selected. Add the rest in another batch."}}
+                                @if available.len()>50 {p {"Connect up to 50 at a time. Use Add repositories for the rest."}}
+                                details class="picker" open[retry || !shared || available.len()>50] {
+                                summary {span id="selection" role="status" {(if retry {selected.len()} else {available.len().min(50)}) " of " (available.len()) " selected"} " · Edit repositories"}
                                 label { "Filter repositories" input id="repo-filter" type="search" placeholder="Search owner or repository"; }
                                 button id="repo-all" type="button" class="btn" hidden { "Select all" }
                                 div class="repo-options" {
@@ -343,16 +345,17 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                     label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]) checked[if retry {v["id"].as_i64().is_some_and(|id|selected.contains(&id))} else {index<50}]; (v["repo"].as_str().unwrap_or_default()) }
                                 }
                                 }
-                                p id="selection" role="status" {"Select up to 50 repositories at a time."}
-                                label {"Trigger for new repositories" (mode_input(link.as_ref().and_then(|l|l.selected_mode),cfg.automatic))}
-                                p {"Automatic reviews include open PRs and new commits from the same repository. Manual waits for your request."}
+                                }
+                                label {"When to review" (mode_input(link.as_ref().and_then(|l|l.selected_mode),cfg.automatic))}
+                                p {"Automatic includes open PRs and new commits from this repo. Manual waits for your request."}
                                 p {"Patches and code excerpts go to OpenRouter and model providers. PR readers see reviews and any displayed costs."}
                                 @if shared {p {"Free models · Shared limits apply. No paid fallback."}} @else {p {"Uses your OpenRouter key. Charges may apply."}}
-                                button class="btn btn-primary" {"Continue"}
+                                button class="btn btn-primary" id="confirm-repos" {"Continue"}
                                 }
                             }
+                            details {summary {"Missing a repository?"}
                             a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
-                            form method="post" action=(if oauth::enabled(){"/reviews/github/oauth"}else{"/reviews/github/start"}) {button class="btn" {"Refresh repository list"}}
+                            form method="post" action=(if oauth::enabled(){"/reviews/github/oauth"}else{"/reviews/github/start"}) {button class="btn" {"Refresh repository list"}} }
                         } @else {
                             @if link.is_some() {p role="status" {"No eligible repositories found. Check admin access and installation approval."}}
                             (install())
@@ -360,15 +363,15 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                     }
                     _ => {
                         h1 {@if repos.iter().all(|r|r.effective){"Automatic reviews are on"}@else if repos.iter().all(|r|!r.effective){"Reviews on request"}@else{"Repository reviews"}}
-                        p {"Default: " strong {(mode_label(cfg.automatic))} " · " a href="/reviews?tab=settings" {"Change default"}}
+                        p {(repos.len()) " connected · " a href="/reviews?tab=github" {"Add repositories"}}
                         details {summary {"How to request a review"}
                         p {"Enter a PR number under Review trigger. With GitHub comment events enabled, writers can also post " code {"/nitpick review"} " on the PR. One review per commit."}
                         p {"Nitpick reviews open pull requests from branches in the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."} }
                         section class="review-card" {
                             @for r in &repos {
-                                form class="review-row" method="post" action="/reviews" {
+                                div class="review-row" {
                                     div { a href={"https://github.com/" (r.repo) "/pulls"} {(r.repo)} p class="muted" {(mode_label(r.effective)) " · " (status_text(r.effective,&r.status))} }
-                                    button class="btn" name="remove" value=(r.repo) {"Disconnect"}
+
                                 }
                                 details class="repo-trigger" open[!r.effective] {
                                     summary {"Review trigger · " @if r.automatic.is_none() {"Default (" (mode_label(cfg.automatic)) ")"} @else {(mode_label(r.effective))}}
@@ -382,9 +385,10 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                                         input type="number" min="1" required name="pr" aria-label="Pull request number" placeholder="PR number";
                                         button class="btn" name="action" value="request" {"Review now"}
                                     }
+                                    form method="post" action="/reviews" {button class="btn" name="remove" value=(r.repo) {"Disconnect"}}
                                 }
                             }
-                            a class="btn" href="/reviews?tab=github" {"Add repositories"}
+
                         }
 
                     }
@@ -470,6 +474,9 @@ pub async fn enable(
         .map(|(_, v)| v.parse())
         .collect::<Result<Vec<i64>, _>>()
         .map_err(|_| invalid("Invalid selection"))?;
+    if ids.is_empty() {
+        return render(&s, &user, "github", Some("Select at least one repository to continue.")).await;
+    }
     let mode = parse_mode(fields.iter().find(|(k, _)| k == "mode").map_or("inherit", |(_, v)| v))
         .map_err(|_| invalid("Invalid trigger"))?;
     if link::enqueue(&s.pool, user.id, &ids, mode).await.is_err() {

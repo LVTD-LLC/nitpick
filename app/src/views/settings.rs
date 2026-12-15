@@ -22,7 +22,7 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
         section class="page settings settings-page" {
             header class="settings-header" {
                 h1 { "Account settings" }
-                p class="lede" { "Manage your profile, how you sign in, and your account." }
+                @if cfg!(feature="api") {p { a href="/reviews?tab=settings" {"Review preferences and models →"} }}
             }
             @if let Some(error) = view.flash.error { p class="alert" role="alert" { (error) } }
             @if let Some(notice) = view.flash.notice { p class="alert" role="status" { (notice) } }

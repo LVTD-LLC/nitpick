@@ -93,9 +93,9 @@ pub fn auth(
             (continue_with.as_str(), "Already have an account?", "/sign-in", "Sign in")
         }
         AuthKind::SignUp => {
-            ("Sign up with your email and a password.", "Already have an account?", "/sign-in", "Sign in")
+            ("Next, connect GitHub to review your pull requests.", "Already have an account?", "/sign-in", "Sign in")
         }
-        AuthKind::SignIn => ("Sign in to pick up where you left off.", "New here?", "/sign-up", "Create an account"),
+        AuthKind::SignIn => ("Sign in to manage your repositories.", "New here?", "/sign-up", "Create an account"),
     };
     html! {
         section class="page auth-page" {

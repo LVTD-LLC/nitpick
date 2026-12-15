@@ -2950,6 +2950,8 @@ async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
     let site = app(pool.clone());
     sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",user.id,b"private-placeholder".as_slice(),"test/model","",true,false).execute(&pool).await.unwrap();
     sqlx::query!("INSERT INTO review_link(user_id,github_id,login,choices,expires_at) VALUES($1,17,'tester',$2,now()+interval '20 minutes')",user.id,serde_json::json!([{"id":42,"installation":1,"repo":"invalid"}])).execute(&pool).await.unwrap();
+    let picker = send(&site, get("/reviews", Some(&cookie))).await.2;
+    assert!(picker.contains("value=\"42\" checked") && picker.contains(">Continue</button>"));
     let post = |body| form("/reviews/github/enable", body, Some(&cookie));
     assert_eq!(send(&site, post("repository=43")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     for _ in 0..2 {

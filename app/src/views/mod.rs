@@ -28,7 +28,7 @@ pub const SITE_NAME: &str = "Nitpick";
 pub const HOME_TITLE: &str = "AI code review for GitHub pull requests";
 /// Search and link-preview summary for pages that do not pass their own description.
 pub const SITE_DESCRIPTION: &str =
-    "AI code review for GitHub pull requests and local diffs, powered by your OpenRouter key.";
+    "AI code review for GitHub pull requests. Get a merge safety score and fixes on the lines that matter.";
 /// Alt text for `assets/og-image.png`; update both together (see app/og-image/).
 const OG_IMAGE_ALT: &str = "AI code review for GitHub pull requests.";
 

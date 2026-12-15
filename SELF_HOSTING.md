@@ -60,6 +60,7 @@ For automation, run a trusted job outside the PR checkout. Restrict it to approv
 For upgrades, keep the previous verified archive, check [release notes](https://github.com/LVTD-LLC/nitpick/releases), verify the new checksum and repeat the JSON test. To roll back, reinstall the previous extracted runner with `cargo install --locked --force --path runner` from its release directory.
 
 ## Service operators
+Optional: set the runtime secret `NITPICK_FREE_OPENROUTER_KEY` (same name in GitHub Actions) to a dedicated, capped OpenRouter key for GitHub reviews. Only the two built-in free models can use it. Omit it for personal-key-only onboarding. Removing it stops existing shared reviews until restored or users add their own keys. Never include it in builds or CLI configuration.
 
 The web app is **not** covered by the runner's MIT license. [The root terms](LICENSE.md) don't grant a general third-party deployment license. Confirm permission before proceeding. This is a porting checklist for authorized operators, not a turnkey install.
 

@@ -8,7 +8,7 @@ pub fn home() -> Markup {
     html! {
     section class="hero screen"{
     h1{"Is this safe " span class="screen-title-soft"{"to merge?"}}
-    p class="lede"{"Nitpick reviews GitHub pull requests with your OpenRouter key. One updated summary tracks merge safety, review count and cost. Get fixes on the lines that matter."}
+    p class="lede"{"Get a score out of five and suggested fixes right on your GitHub pull request. Push a fix and Nitpick updates the review."}
     div class="cta"{
     @if cfg!(feature="auth"){a class="btn btn-primary btn-lg" href="/sign-up"{"Create an account"} a class="btn btn-lg" href="/sign-in"{"Sign in"}}
     @else{(contact_button())}
@@ -28,7 +28,7 @@ pub fn home() -> Markup {
     }
     section class="screen"{
     h2 class="screen-title"{"Before the pull request"}
-    p class="screen-sub"{"Run " code{"nitpick hosted --base origin/main"} " to review your branch. Your agent gets JSON with the same score and findings."}
+    p class="screen-sub"{"Add your own OpenRouter key in Preferences, then run " code{"nitpick hosted --base origin/main"} " to review your branch. Your agent gets JSON with the same score and findings."}
     a class="btn" href="/nitpick-cli.tar.gz"{"Download CLI source (.tar.gz)"}
     }
     }

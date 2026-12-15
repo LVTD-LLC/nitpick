@@ -116,6 +116,17 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
             {
                 return Err(bad());
             }
+            if (p.model.is_some() || p.verifier_model.is_some())
+                && sqlx::query_scalar!("SELECT secret FROM review_settings WHERE user_id=$1", id)
+                    .fetch_optional(&s.pool)
+                    .await?
+                    .is_some_and(|v| v.is_empty())
+            {
+                return Err(ApiError::status(
+                    StatusCode::FORBIDDEN,
+                    "Add a personal key in Preferences to change models",
+                ));
+            }
             let res = sqlx::query!(
                 "UPDATE review_settings SET model=COALESCE($2,model),focus=COALESCE($3,focus),
                 inline_notes=COALESCE($4,inline_notes),drafts=COALESCE($5,drafts),docs=COALESCE($6,docs),sticky=COALESCE($7,sticky),show_cost=COALESCE($8,show_cost),automatic=COALESCE($9,automatic),verifier_model=COALESCE($10,verifier_model) WHERE user_id=$1",
@@ -172,7 +183,7 @@ pub async fn call(s: &SharedState, user: &app_auth::User, name: &str, args: Valu
             if diff.trim().is_empty() || diff.len() > 100_000 {
                 return Err(bad());
             }
-            let report = review(s, id, diff, Default::default())
+            let report = review(s, id, diff, Default::default(), false)
                 .await
                 .map_err(|_| ApiError::status(StatusCode::BAD_GATEWAY, "Review failed; check model and key"))?;
             json!(report)

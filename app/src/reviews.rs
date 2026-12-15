@@ -54,6 +54,51 @@ fn open(key: &LessSafeKey, id: Uuid, buf: &mut [u8]) -> Result<String> {
 
 const INSTALL: &str = "https://github.com/apps/nitpick-sh/installations/new";
 
+// A zero-length secret marks hosted GitHub reviews. Encrypted personal keys
+// always contain at least a nonce and tag. Never persist the operator key.
+fn hosted_key() -> Option<String> {
+    std::env::var("NITPICK_FREE_OPENROUTER_KEY").ok().filter(|v| v.starts_with("sk-or-") && v.len() > 10)
+}
+
+fn shared_allowed(github: bool, model: &str, verifier: &str) -> bool {
+    github
+        && model == engine::REVIEWER
+        && verifier == engine::VERIFIER
+        && model.ends_with(":free")
+        && verifier.ends_with(":free")
+}
+
+async fn ensure_settings(pool: &sqlx::PgPool, id: Uuid, hosted: bool) -> Result<bool, AppError> {
+    if hosted {
+        sqlx::query!(
+            "INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",
+            id, b"".as_slice(),engine::REVIEWER,engine::VERIFIER
+        ).execute(pool).await?;
+        return Ok(true);
+    }
+    Ok(sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", id)
+        .fetch_optional(pool)
+        .await?
+        .is_some())
+}
+
+fn install() -> maud::Markup {
+    html! {
+        section class="review-card review-form" {
+            p {"Choose which repositories Nitpick can access. Nothing runs until you confirm."}
+            @if oauth::enabled() {
+                a class="btn btn-primary" href=(INSTALL) {"Install Nitpick on GitHub ↗"}
+                form method="post" action="/reviews/github/oauth" {button class="btn" {"Already installed? Continue with GitHub"}}
+            } @else {
+                a id="install-github" class="btn btn-primary" href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Install Nitpick on GitHub ↗"}
+            }
+            form id="start-link" method="post" action="/reviews/github/start" {
+                button class="btn" { @if oauth::enabled() {"Use a device code instead"} @else {"Connect GitHub account"} }
+            }
+        }
+    }
+}
+
 pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, AppError> {
     let saved = sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", id)
         .fetch_optional(&s.pool)
@@ -68,12 +113,10 @@ pub(crate) async fn overview(s: &SharedState, id: Uuid) -> Result<maud::Markup, 
                 p class="review-tag" { "Getting started" }
                 h2 { "Set up your first review" }
                 p { "Nitpick posts a score out of five and suggested fixes on your GitHub pull requests." }
-                ol class="setup-list" {
-                    li { @if saved { "OpenRouter key saved" } @else { "Choose a free or paid model and connect OpenRouter." } }
-                    li { "Install Nitpick on GitHub and confirm repository access." }
-                    li { "Open a pull request from a branch in that repository." }
-                }
-                @if saved {
+                @if !saved && hosted_key().is_some() && oauth::enabled() {
+                    a class="btn btn-primary btn-lg" href=(INSTALL) {"Install Nitpick on GitHub ↗"}
+                    a href="/reviews" {"Already installed? Continue with GitHub"}
+                } @else if saved {
                     a class="btn btn-primary btn-lg" href="/reviews" { "Continue with GitHub" }
                 } @else {
                     a class="btn btn-primary btn-lg" href="/reviews" { "Set up reviews" }
@@ -189,6 +232,14 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
         "ready"
     };
     let selected = link.as_ref().and_then(|l| l.selected_ids.as_deref()).unwrap_or_default();
+    let shared = if settings.is_some() {
+        sqlx::query_scalar!("SELECT secret FROM review_settings WHERE user_id=$1", user.id)
+            .fetch_optional(&s.pool)
+            .await?
+            .is_some_and(|v| v.is_empty())
+    } else {
+        false
+    };
     let body = html! {
         section class="page wizard" {
             @if settings.is_some() {
@@ -213,7 +264,10 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             label class="review-choice" {input type="radio" name="trigger" value="automatic" checked[cfg.automatic];"Automatic · Review open PRs and new commits"}
                             label class="review-choice" {input type="radio" name="trigger" value="manual" checked[!cfg.automatic];"Manual · Only when requested"}
                             p {"Applies to new repositories and those using Default. Override it under " a href="/reviews" {"Repositories"} ". Switching to automatic includes existing open PRs. Reviews already running will finish."}
-                            h2 {"Review models"}
+                            label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
+                            details open[error.is_some()] {
+                            summary { @if shared {"Free models · Use your own key"} @else {"Models and OpenRouter key"} }
+                            @if shared { p {"Nitpick covers GitHub reviews on the default free models. Add your own key for other models or local diffs."} }
                             p {"Choose an OpenRouter model for each pass or enter a provider/model ID. Both receive the diff and context. Each model without :free may incur charges."}
                             datalist id="review-models" {
                                 option value=(engine::REVIEWER) {"Nemotron 3.5 Super VL · Free"}
@@ -223,9 +277,9 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             label { "1 · Reviewer" input name="model" list="review-models" value=(cfg.model) required maxlength="120"; }
                             label { "2 · Verifier" input name="verifier_model" list="review-models" value=(cfg.verifier_model) placeholder="Same as reviewer" maxlength="120"; }
                             p {"The verifier checks the draft against the code and decides what to publish. Leave blank to reuse the reviewer."}
-                            label { "Replace key (optional)" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
-                            label { "What should reviews focus on?" textarea name="focus" maxlength="800" {(cfg.focus)} }
-                            h2 {"Reference docs"}
+                            label { "Personal OpenRouter key" input type="password" name="key" autocomplete="off" placeholder="Leave blank to keep your current key"; }
+                            }
+                            details {summary {"Comments and documentation"}
                             label class="review-choice" {input type="checkbox" name="docs" checked[cfg.docs.unwrap_or(cfg.model.ends_with(":free"))];"Look up upstream documentation"}
                             p {"For supported APIs, add up to two short excerpts from official projects. No search key. GitHub sees the requested docs, not your patch. More input tokens can increase paid model costs."}
                             h2 {"GitHub comments"}
@@ -236,12 +290,14 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             p {"Visible to everyone who can read the PR. Changes apply on the next review."}
                             label class="review-choice" {input type="checkbox" name="inline" checked[cfg.inline_notes];"Inline suggestions"}
                             label class="review-choice" {input type="checkbox" name="drafts" checked[cfg.drafts];"Review drafts"}
+                            }
                             button class="btn btn-primary" {"Save preferences"}
                         }
                         details {summary {"Remove connection"} form method="post" action="/reviews" {button class="btn" name="reset" value="yes" {"Remove key and disconnect all repositories"}}}
                     }
                     "agents" => {
                         h1 {"Set up your coding agent"}
+                        @if shared {p {"To review local diffs, add a personal key in " a href="/reviews?tab=settings" {"Preferences"} "."}}
                         section class="review-card"{
                             p {"Paste this prompt into an agent that supports remote MCP. Approve access only for agents you trust."}
                             pre id="agent-prompt" {(PROMPT)}
@@ -250,8 +306,7 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                         }
                     }
                     "github" => {
-                        p class="review-tag" {"02 / 02 · " (cfg.model) " saved"}
-                        h1 {"Connect GitHub"}
+                        h1 { @if link.as_ref().is_some_and(|l|l.choices.is_some()) {"Confirm repositories"} @else {"Connect GitHub"} }
                         @if !repos.is_empty() { a href="/reviews?tab=ready" {"View connected repositories"} }
                         @if let Some(batch)=link.as_ref().filter(|l|l.pending) {
                             section class="review-card" {
@@ -273,52 +328,42 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             }
                         } @else if let Some(choices)=link.as_ref().and_then(|l|l.choices.as_ref()).and_then(Value::as_array).filter(|a|!a.is_empty()) {
                             form method="post" action="/reviews/github/enable" class="review-card review-form" {
-                                h2 {"Choose repositories"}
+                                @let retry = link.as_ref().is_some_and(|l|l.selected_ids.is_some());
+                                @let available = choices.iter().filter(|v| !repos.iter().any(|r|Some(r.repo.as_str())==v["repo"].as_str())).collect::<Vec<_>>();
                                 @if link.as_ref().is_some_and(|l| l.selected_ids.is_some()) {
                                     p role="alert" {"We couldn't verify the whole selection. No repositories were added. Check admin access and existing connections, then retry or change the selection."}
                                 }
-                                p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} ". Select repositories you administer."}
+                                p {"Signed in as " strong {(link.as_ref().and_then(|l|l.login.as_deref()).unwrap_or_default())} "."}
+                                @if available.is_empty() {p {"All repositories are already connected."}} @else {
+                                @if available.len()>50 {p {"The first 50 are selected. Add the rest in another batch."}}
                                 label { "Filter repositories" input id="repo-filter" type="search" placeholder="Search owner or repository"; }
                                 button id="repo-all" type="button" class="btn" hidden { "Select all" }
                                 div class="repo-options" {
-                                @for v in choices {
-                                    label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]) checked[v["id"].as_i64().is_some_and(|id|selected.contains(&id))]; (v["repo"].as_str().unwrap_or_default()) }
+                                @for (index,v) in available.iter().enumerate() {
+                                    label class="review-choice" {input type="checkbox" name="repository" value=(v["id"]) checked[if retry {v["id"].as_i64().is_some_and(|id|selected.contains(&id))} else {index<50}]; (v["repo"].as_str().unwrap_or_default()) }
                                 }
                                 }
                                 p id="selection" role="status" {"Select up to 50 repositories at a time."}
                                 label {"Trigger for new repositories" (mode_input(link.as_ref().and_then(|l|l.selected_mode),cfg.automatic))}
-                                p {"Automatic includes existing open PRs and new commits. Manual waits for your request. Reviews cover same-repository pull requests, sending patches and up to six context excerpts to your model via OpenRouter. Reviews and cost totals are public on public PRs. Free models include optional upstream docs. Change these defaults in Preferences."}
-                                button class="btn btn-primary" {"Connect repositories"}
+                                p {"Automatic reviews include open PRs and new commits from the same repository. Manual waits for your request."}
+                                p {"Patches and code excerpts go to OpenRouter and model providers. PR readers see reviews and any displayed costs."}
+                                @if shared {p {"Free models · Shared limits apply. No paid fallback."}} @else {p {"Uses your OpenRouter key. Charges may apply."}}
+                                button class="btn btn-primary" {"Continue"}
+                                }
                             }
                             a href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Manage GitHub access ↗"}
                             form method="post" action=(if oauth::enabled(){"/reviews/github/oauth"}else{"/reviews/github/start"}) {button class="btn" {"Refresh repository list"}}
                         } @else {
-                            section class="review-card" {
-                                @if link.is_some() {p role="status" {"No eligible repositories found. Check that you have admin access and the installation is approved."}}
-                                h2 {"Install the GitHub App"}
-                                p {"Select your account or organization and the repositories to review. Return here after installation to confirm your identity. Your organization may require admin approval."}
-                                @if oauth::enabled() {
-                                    a class="btn btn-primary" href=(INSTALL) {"Install Nitpick on GitHub ↗"}
-                                } @else {
-                                    a id="install-github" class="btn btn-primary" href=(INSTALL) target="_blank" rel="noopener noreferrer" {"Install Nitpick on GitHub ↗"}
-                                }
-                                h3 {"Already installed?"}
-                                p {"Confirm your GitHub identity to load your repositories. Nothing is reviewed until you enable it."}
-                                @if oauth::enabled() {
-                                    form method="post" action="/reviews/github/oauth" {button class="btn" {"Continue with GitHub"}}
-                                }
-                                form id="start-link" method="post" action="/reviews/github/start" {
-                                    button class="btn" { @if oauth::enabled() {"Use a device code instead"} @else {"Connect GitHub account"} }
-                                }
-                            }
+                            @if link.is_some() {p role="status" {"No eligible repositories found. Check admin access and installation approval."}}
+                            (install())
                         }
                     }
                     _ => {
-                        p class="review-tag" {"Setup complete"}
                         h1 {@if repos.iter().all(|r|r.effective){"Automatic reviews are on"}@else if repos.iter().all(|r|!r.effective){"Reviews on request"}@else{"Repository reviews"}}
                         p {"Default: " strong {(mode_label(cfg.automatic))} " · " a href="/reviews?tab=settings" {"Change default"}}
+                        details {summary {"How to request a review"}
                         p {"Enter a PR number under Review trigger. With GitHub comment events enabled, writers can also post " code {"/nitpick review"} " on the PR. One review per commit."}
-                        p {"Nitpick reviews open pull requests from branches in the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."}
+                        p {"Nitpick reviews open pull requests from branches in the same repository. " @if !cfg.drafts {"Drafts are skipped. "} "Refresh to see the latest results."} }
                         section class="review-card" {
                             @for r in &repos {
                                 form class="review-row" method="post" action="/reviews" {
@@ -341,11 +386,15 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                             }
                             a class="btn" href="/reviews?tab=github" {"Add repositories"}
                         }
-                        a class="btn btn-primary" href="/reviews?tab=agents" {"Set up your agent (optional)"}
+
                     }
                 }
+            } @else if hosted_key().is_some() && !matches!(tab,"model"|"retry"|"settings") {
+                h1 {"Connect GitHub"}
+                p {"Free pull request reviews. No API key needed."}
+                (install())
+                a href="/reviews?tab=model" {"Use my own OpenRouter key"}
             } @else {
-                p class="review-tag" {"01 / 02 · Review model"}
                 h1 {"Choose your review model"}
                 p {"Start free or choose a paid model. Nitpick never upgrades you automatically."}
                 form class="review-card review-form" method="post" action="/reviews" {
@@ -371,11 +420,7 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
 }
 
 pub async fn begin(State(s): State<SharedState>, CurrentUser(user): CurrentUser) -> Result<Response, AppError> {
-    if sqlx::query!("SELECT drafts,inline_notes FROM review_settings WHERE user_id=$1", user.id)
-        .fetch_optional(&s.pool)
-        .await?
-        .is_none()
-    {
+    if !ensure_settings(&s.pool, user.id, hosted_key().is_some()).await? {
         return Ok(Redirect::to("/reviews").into_response());
     }
     if link::begin(&s, user.id).await.is_err() {
@@ -508,6 +553,9 @@ pub async fn save(
             _ => return Err(invalid("Invalid trigger")),
         };
         let verification = f.verifier_model.as_deref().unwrap_or_else(|| engine::initial_verifier(&f.model));
+        if key.is_empty() && !shared_allowed(true, &f.model, verification) {
+            return render(&s, &user, "settings", Some("Add a personal OpenRouter key to change models.")).await;
+        }
         sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,sticky,show_cost,docs,verifier_model)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$12) ON CONFLICT(user_id) DO UPDATE SET verifier_model=COALESCE($13,review_settings.verifier_model),secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6,
         sticky=CASE WHEN $10 THEN $7 ELSE review_settings.sticky END,
@@ -521,12 +569,17 @@ pub async fn save(
 pub struct Input {
     diff: String,
 }
-async fn review(s: &SharedState, id: Uuid, diff: &str, mut context: engine::Evidence) -> Result<Report> {
+async fn review(s: &SharedState, id: Uuid, diff: &str, mut context: engine::Evidence, github: bool) -> Result<Report> {
     ensure!(!diff.trim().is_empty() && diff.len() <= 100_000, "invalid diff");
     let mut c = sqlx::query!("SELECT secret,model,focus,docs,verifier_model FROM review_settings WHERE user_id=$1", id)
         .fetch_one(&s.pool)
         .await?;
-    let key = open(&master()?, id, &mut c.secret)?;
+    let key = if c.secret.is_empty() {
+        ensure!(shared_allowed(github, &c.model, &c.verifier_model), "personal key required");
+        hosted_key().context("free reviews unavailable")?
+    } else {
+        open(&master()?, id, &mut c.secret)?
+    };
     let sources = if c.docs.unwrap_or(c.model.ends_with(":free")) {
         reference::enrich(diff, &mut context.text).await
     } else {
@@ -544,7 +597,7 @@ pub async fn local(
     if input.diff.trim().is_empty() || input.diff.len() > 100_000 {
         return Err(ApiError::status(StatusCode::BAD_REQUEST, "Send a nonempty diff under 100 KB"));
     }
-    review(&s, user.id, &input.diff, Default::default())
+    review(&s, user.id, &input.diff, Default::default(), false)
         .await
         .map(Json)
         .map_err(|_| ApiError::status(StatusCode::BAD_GATEWAY, "Review failed; check your OpenRouter settings"))
@@ -562,4 +615,33 @@ fn secrets_bound_to_account() {
     let mut blob = seal(&key, id, "test").unwrap();
     assert!(open(&key, Uuid::from_u128(1), &mut blob.clone()).is_err());
     assert_eq!(open(&key, id, &mut blob).unwrap(), "test");
+}
+
+#[test]
+fn shared_route_is_github_only_and_pins_both_passes() {
+    assert!(shared_allowed(true, engine::REVIEWER, engine::VERIFIER));
+    assert!(!shared_allowed(false, engine::REVIEWER, engine::VERIFIER));
+    assert!(!shared_allowed(true, "other/model:free", engine::VERIFIER));
+    assert!(!shared_allowed(true, engine::REVIEWER, "paid/model"));
+}
+
+#[sqlx::test(migrations = "../migrations")]
+async fn hosted_setup_is_opt_in_for_operators_and_preserves_personal_keys(pool: sqlx::PgPool) -> Result<()> {
+    let id = Uuid::now_v7();
+    sqlx::query!("INSERT INTO users (id, email, password_hash) VALUES ($1, $2, 'unused')", id, "hosted@example.com")
+        .execute(&pool)
+        .await?;
+    assert!(!ensure_settings(&pool, id, false).await.unwrap());
+    assert!(ensure_settings(&pool, id, true).await.unwrap());
+    let cfg = sqlx::query!("SELECT secret,model,focus,docs,verifier_model FROM review_settings WHERE user_id=$1", id)
+        .fetch_one(&pool)
+        .await?;
+    assert!(cfg.secret.is_empty() && shared_allowed(true, &cfg.model, &cfg.verifier_model));
+    sqlx::query!("INSERT INTO review_settings VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(user_id) DO UPDATE SET secret=$2,model=$3,focus=$4,inline_notes=$5,drafts=$6",id,b"personal".as_slice(),"test/mock","",true,false).execute(&pool).await?;
+    assert!(ensure_settings(&pool, id, true).await.unwrap());
+    assert_eq!(
+        sqlx::query_scalar!("SELECT secret FROM review_settings WHERE user_id=$1", id).fetch_one(&pool).await?,
+        b"personal"
+    );
+    Ok(())
 }

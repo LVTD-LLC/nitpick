@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — GitHub-first setup
+
+- Operators can cover GitHub reviews on two free models. Confirm preselected repositories in batches of 50. Custom models and local diffs require a personal key.
+
 ## 2026-12-13 — Background GitHub setup
 
 - Repository selection now returns immediately. Track verification on the Reviews page, leave and return, or retry a failed selection without reselecting repositories while the GitHub grant is valid.

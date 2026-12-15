@@ -2841,9 +2841,16 @@ async fn review_settings_require_account_and_api_does_not_accept_cookies(pool: P
     assert_ne!(send(&app, get("/reviews", None)).await.0, StatusCode::OK);
     let (status, _, page) = send(&app, get("/reviews", Some(&cookie))).await;
     assert_eq!(status, StatusCode::OK);
-    assert!(page.contains("Connect OpenRouter") && page.contains("Free"));
+    if std::env::var("NITPICK_FREE_OPENROUTER_KEY").is_ok_and(|v| v.starts_with("sk-or-") && v.len() > 10) {
+        assert!(page.contains("Install Nitpick on GitHub") && !page.contains("Connect OpenRouter"));
+        assert!(!page.contains("sk-or-test-fixture"));
+        let custom = send(&app, get("/reviews?tab=model", Some(&cookie))).await.2;
+        assert!(custom.contains("Connect OpenRouter"));
+    } else {
+        assert!(page.contains("Connect OpenRouter") && page.contains("Free"));
+        assert!(!page.contains("Install Nitpick on GitHub"));
+    }
     assert!(!page.contains("nitpick-owner"));
-    assert!(!page.contains("Install Nitpick on GitHub"));
     let dashboard = send(&app, get("/dashboard", Some(&cookie))).await.2;
     assert!(dashboard.contains("Set up your first review"));
     assert!(dashboard.contains("href=\"/reviews\""));

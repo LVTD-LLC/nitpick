@@ -8,7 +8,7 @@ pub fn home() -> Markup {
     html! {
     section class="hero screen"{
     h1{"Is this safe " span class="screen-title-soft"{"to merge?"}}
-    p class="lede"{"Get a score out of five and suggested fixes right on your GitHub pull request. Push a fix and Nitpick updates the review."}
+    p class="lede"{"Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter."}
     div class="cta"{
     @if cfg!(feature="auth"){a class="btn btn-primary btn-lg" href="/sign-up"{"Create an account"} a class="btn btn-lg" href="/sign-in"{"Sign in"}}
     @else{(contact_button())}

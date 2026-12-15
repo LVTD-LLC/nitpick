@@ -424,3 +424,37 @@ main.container { border-inline: 1px solid var(--border); }
 .wizard .picker summary { color:var(--accent); }
 .wizard #confirm-repos:disabled { opacity:.55; cursor:not-allowed; }
 .wizard .review-card, .setup-overview .review-row > * { min-width:0; overflow-wrap:anywhere; }
+
+/* Repository dashboard */
+.repo-dashboard { max-width: 960px; margin-inline: auto; overflow-wrap: anywhere; }
+.repo-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.repo-heading h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.04em; }
+.repo-dashboard .muted, .repo-activity small { color: var(--fg-muted); font-size: 14px; }
+.repo-list { margin: 24px 0 16px; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+.repo-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 12px; align-items: center; padding: 22px 138px 22px 22px; }
+.repo-item + .repo-item { border-top: 1px solid var(--border); }
+.repo-name > a { font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+.repo-item a:hover { text-decoration: underline; }
+.repo-name p, .repo-heading p { margin: 7px 0 0; }
+.mode-chip { background: var(--bg-soft); color: var(--fg); padding: 3px 8px; border-radius: 6px; margin-right: 5px; font-size: 13px; }
+.repo-activity { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.repo-activity a { color: var(--accent); }
+.repo-controls { grid-column: 1 / -1; margin-right: -116px; min-width: 0; }
+.repo-controls:not([open]) { height: 0; margin-top: -12px; }
+.repo-controls > summary { position: absolute; right: 22px; top: 24px; cursor: pointer; }
+.repo-controls > summary::after { content: "+"; }
+.repo-controls[open] > summary::after { content: "−"; }
+.repo-options-panel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px; border-top: 1px solid var(--border); padding-top: 20px; font-size: 14px; }
+.repo-options-panel select { background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: inherit; }
+.repo-options-panel details, #reviews details { margin-top: 16px; }
+.repo-options-panel summary, #reviews summary { font-weight: 600; cursor: pointer; }
+#reviews { scroll-margin-top: 120px; min-width: 0; }
+#reviews details[open] > :not(summary) { margin-top: 12px; }
+.model-warning { background: var(--accent-soft); padding: 12px; border-radius: 8px; }
+@media (max-width: 720px) {
+  .repo-item, .repo-options-panel { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .repo-options-panel { padding-inline: 0; }
+  .repo-controls, .repo-controls:not([open]) { margin: 0; height: auto; }
+  .repo-controls > summary { position: static; }
+  .repo-options-panel { margin-top: 16px; }
+}

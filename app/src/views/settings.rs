@@ -15,6 +15,9 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
         account.push(("avatar", "Profile picture"));
     }
     account.push(("appearance", "Appearance"));
+    if cfg!(feature = "api") {
+        account.push(("reviews", "Review preferences"));
+    }
     let mut security = sign_in_toc(view);
     security.extend([("passkeys", "Passkeys".to_owned()), ("two-factor", "Two-factor".to_owned())]);
     let security: Vec<(&str, &str)> = security.iter().map(|(id, label)| (*id, label.as_str())).collect();
@@ -22,7 +25,7 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
         section class="page settings settings-page" {
             header class="settings-header" {
                 h1 { "Account settings" }
-                @if cfg!(feature="api") {p { a href="/reviews?tab=settings" {"Review preferences and models →"} }}
+
             }
             @if let Some(error) = view.flash.error { p class="alert" role="alert" { (error) } }
             @if let Some(notice) = view.flash.notice { p class="alert" role="status" { (notice) } }
@@ -53,6 +56,7 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
                             }
                         }
                         (avatar_panel(view, user))
+                        @if cfg!(feature="api"){section class="panel" id="reviews" aria-labelledby="reviews-heading" {(review_panel(view))}}
                         section class="panel appearance-panel" id="appearance" aria-labelledby="appearance-heading" {
                             (panel_head("appearance-heading", "Appearance", "Saved in this browser. System follows your device."))
                             (super::theme_choices())
@@ -416,4 +420,11 @@ fn sign_in_panel(profile: &Profile, method: &crate::social_login::Method, linked
             }
         }
     }
+}
+
+fn review_panel(_view: &View<'_>) -> Markup {
+    #[cfg(feature = "api")]
+    return _view.reviews.clone();
+    #[cfg(not(feature = "api"))]
+    html! {}
 }

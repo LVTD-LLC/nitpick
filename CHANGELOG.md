@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Repository dashboard
+
+- Signed-in visitors land on one dashboard, ordered by latest published GitHub review. Manage triggers and model overrides per repository, account defaults in Settings, and agent setup in the user menu. New GitHub publications record time, score and available cost in Postgres.
+
 ## 2026-12-15 — Blog: AI code review comparisons
 
 - Turned on the blog with Markdown tables. Published a roundup of AI code review tools and comparisons with CodeRabbit, Greptile, Cursor Bugbot, GitHub Copilot code review, Qodo and Graphite. Competitor prices were checked against vendor pages on 2026-12-15.

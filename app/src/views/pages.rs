@@ -1,8 +1,4 @@
-#[cfg(feature = "auth")]
-use app_auth::User;
 use maud::{Markup, html};
-#[cfg(feature = "auth")]
-use time::macros::format_description;
 
 pub fn home() -> Markup {
     html! {
@@ -40,23 +36,12 @@ fn contact_button() -> Markup {
 }
 
 #[cfg(feature = "auth")]
-pub fn dashboard(user: &User, overview: Markup) -> Markup {
-    let billing_enabled = cfg!(feature = "stripe");
-    let joined = user.created_at.format(format_description!("[day] [month repr:long] [year]")).unwrap_or_default();
+pub fn dashboard(overview: Markup) -> Markup {
     html! {
-        section class="page" {
-            h1 { "Dashboard" }
+        section class="page repo-dashboard" {
+            @if !cfg!(feature="api") {h1 {"Dashboard"}}
             (overview)
-            @if billing_enabled { a class="btn" href="/billing" { "Billing" } }
-            details class="account-info" { summary { "Account details" }
-            div class="panel" {
-                dl {
-                    dt { "Email" } dd { (user.email) }
-                    dt { "Member since" } dd { (joined) }
-                    dt { "User ID" } dd { code { (user.id) } }
-                }
-            }
-            }
+            @if cfg!(feature="stripe") { a class="btn" href="/billing" { "Billing" } }
         }
     }
 }

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha,score,cost_nanos FROM reviewed_heads WHERE published_at IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "sha"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "score",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "score"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cost_nanos",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "reviewed_heads",
+            "name": "cost_nanos"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "7e5128c71a35837a66d1d39d0f5379d3309205306fb0c3fe749a00a0f57d5c0b"
+}

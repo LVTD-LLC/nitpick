@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE reviewed_heads SET published_at=clock_timestamp(), score=$4,cost_nanos=$5 WHERE repo_id=$1 AND pr=$2 AND sha=$3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b8bbed24ee845a6aa1f6ef495ef610a0bc50042d832bb30551d53ccf4e29f42b"
+}

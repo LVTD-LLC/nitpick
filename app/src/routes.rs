@@ -189,11 +189,26 @@ fn public_page(
     render: impl Fn(&SharedState, Option<&User>) -> Markup + Clone + Send + Sync + 'static,
 ) -> axum::routing::MethodRouter<SharedState> {
     let prepared = app_core::public_page::PublicPage::new(&render(state, None).into_string());
-    get(move |State(state): State<SharedState>, MaybeUser(user): MaybeUser, headers: HeaderMap| {
-        let prepared = prepared.clone();
-        let render = render.clone();
-        async move { prepared.respond(&headers, || html(StatusCode::OK, render(&state, user.as_ref()))) }
-    })
+    get(
+        move |State(state): State<SharedState>,
+              MaybeUser(user): MaybeUser,
+              headers: HeaderMap,
+              uri: axum::http::Uri| {
+            let prepared = prepared.clone();
+            let render = render.clone();
+            async move {
+                prepared.respond(&headers, || {
+                    #[cfg(feature = "auth")]
+                    if user.is_some() && uri.path() == "/" {
+                        return Redirect::to("/dashboard").into_response();
+                    }
+                    #[cfg(not(feature = "auth"))]
+                    let _ = uri;
+                    html(StatusCode::OK, render(&state, user.as_ref()))
+                })
+            }
+        },
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -239,6 +254,7 @@ fn privacy(state: &SharedState, user: Option<&User>) -> Markup {
 
 #[cfg(feature = "auth")]
 async fn dashboard(
+    #[cfg(feature = "api")] Query(q): Query<crate::reviews::Tab>,
     State(state): State<SharedState>,
     CurrentUser(user): CurrentUser,
     headers: HeaderMap,
@@ -253,15 +269,11 @@ async fn dashboard(
     #[cfg(not(feature = "api"))]
     let _ = headers;
     #[cfg(feature = "api")]
-    let overview = crate::reviews::overview(&state, user.id).await?;
+    let overview = crate::reviews::overview(&state, user.id, &q.tab).await?;
     #[cfg(not(feature = "api"))]
     let overview = maud::html! {};
-    let page = Page {
-        title: "Dashboard",
-        path: "/dashboard",
-        user: Some(&user),
-        body: views::pages::dashboard(&user, overview),
-    };
+    let page =
+        Page { title: "Dashboard", path: "/dashboard", user: Some(&user), body: views::pages::dashboard(overview) };
     Ok(html(StatusCode::OK, views::layout(&state, page)))
 }
 

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_repos r SET automatic=$3,reviewer_override=$4,verifier_override=$5\n            FROM review_settings s WHERE r.owner_id=s.user_id AND r.owner_id=$1 AND r.repo=$2\n            AND (octet_length(s.secret)>0 OR ($4::text IS NULL AND $5::text IS NULL))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69e2fc3e3fe8af965ba7c754dd2ad2ff5b1010213cb31ae41668cc1b47a4ea03"
+}

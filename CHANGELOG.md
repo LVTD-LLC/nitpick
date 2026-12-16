@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Evidence-based scoring
+
+- Reviews without actionable findings now score 5/5, even when the model suggests a speculative deduction.
+
 ## 2026-12-15 — Repository dashboard
 
 - Signed-in visitors land on one dashboard, ordered by latest published GitHub review. Manage triggers and model overrides per repository, account defaults in Settings, and agent setup in the user menu. New GitHub publications record time, score and available cost in Postgres.

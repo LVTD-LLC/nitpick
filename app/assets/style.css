@@ -124,7 +124,7 @@ code { font-family: var(--mono); font-size: 13px; }
 
 /* Blog */
 .nav-link { font-size: 14px; font-weight: 500; }
-.footer-inner nav { display: flex; gap: 20px; }
+.footer-inner nav { display: flex; flex-wrap: wrap; min-width: 0; gap: 20px; }
 .blog { max-width: 720px; margin: 0 auto; }
 .blog-heading { margin-bottom: 40px; }
 .blog-heading h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }

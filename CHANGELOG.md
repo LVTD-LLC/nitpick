@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — Small screens
+
+- Wrap footer links so the beta pages fit 320px screens.
+
 ## 2026-12-17 — Hosted beta waitlist
 
 - Lead with free GitHub reviews and show how the review agent checks findings. Collect requests for personal invitations with Turnstile, duplicate protection and separate Slack and email alerts. Direct signup remains available.

@@ -117,7 +117,7 @@ async fn sitemap_lists_enabled_public_pages(pool: PgPool) {
 async fn public_pages_share_as_large_cards(pool: PgPool) {
     let app = app(pool);
     let (_, _, home) = send(&app, get("/", None)).await;
-    assert!(home.contains("href=\"/nitpick-cli.tar.gz\""));
+    assert!(!home.contains("href=\"/nitpick-cli.tar.gz\""));
     let download = app.clone().oneshot(get("/nitpick-cli.tar.gz", None)).await.unwrap();
     assert_eq!(download.status(), StatusCode::OK);
     assert_eq!(download.headers()[header::CONTENT_TYPE], "application/gzip");
@@ -1108,7 +1108,7 @@ async fn account_navigation_and_appearance_match_enabled_features(pool: PgPool) 
     assert!(header.contains("Account menu") && header.contains("owner@example.com"));
     assert!(header.contains("href=\"/settings\"") && header.contains("action=\"/sign-out\""));
     assert_eq!(header.contains("href=\"/docs\""), cfg!(feature = "docs"));
-    assert_eq!(header.contains("href=\"/blog\""), cfg!(feature = "blog"));
+    assert!(!header.contains("href=\"/blog\""));
     let (_, _, settings) = send(&app, get("/settings", Some(&cookie))).await;
     assert!(settings.contains("href=\"/settings\" aria-current=\"page\""));
     for choice in ["light", "dark", "system"] {
@@ -3045,6 +3045,13 @@ async fn hosted_waitlist(pool: PgPool) {
         session_ttl_days: 30,
     };
     let (_, router) = app::build(cfg, pool);
+    let (_, _, home) = send(&router, get("/", None)).await;
+    let (before_footer, footer) = home.split_once("<footer").unwrap();
+    assert!(!before_footer.contains("href=\"/blog\""));
+    assert_eq!(footer.contains("href=\"/blog\""), cfg!(feature = "blog"));
+    assert_eq!(home.matches("<section").count(), 1);
+    assert!(home.contains("OpenRouter") && home.contains("AI code review"));
+    assert!(!home.contains("review-example"));
     for path in ["/", "/sign-in"] {
         let (_, _, page) = send(&router, get(path, None)).await;
         assert!(page.contains("Join waitlist") && !page.contains("href=\"/sign-up\""));

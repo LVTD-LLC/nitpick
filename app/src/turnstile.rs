@@ -43,6 +43,8 @@ pub struct Client {
 #[derive(Deserialize)]
 struct Outcome {
     success: bool,
+    action: Option<String>,
+    hostname: Option<String>,
 }
 
 impl Client {
@@ -70,6 +72,12 @@ impl Client {
 
     /// Whether Cloudflare accepts `token`. Tokens are single-use, so call this once per submission.
     pub async fn verify(&self, token: &str) -> bool {
+        self.check(token, false).await
+    }
+    pub async fn verify_waitlist(&self, token: &str) -> bool {
+        self.check(token, true).await
+    }
+    async fn check(&self, token: &str, waitlist: bool) -> bool {
         if token.is_empty() || token.len() > MAX_TOKEN_LEN {
             return false;
         }
@@ -93,6 +101,11 @@ impl Client {
                 None
             }
         };
-        outcome.is_some_and(|outcome| outcome.success)
+        outcome.is_some_and(|outcome| {
+            outcome.success
+                && (!waitlist
+                    || (outcome.action.as_deref() == Some("waitlist")
+                        && outcome.hostname.as_deref() == Some("nitpick.sh")))
+        })
     }
 }

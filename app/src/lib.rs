@@ -62,6 +62,8 @@ pub mod vectors;
 #[cfg(feature = "auth")]
 pub mod verification;
 pub mod views;
+#[cfg(feature = "auth")]
+pub mod waitlist;
 
 use app_auth::AuthState;
 #[cfg(feature = "auth")]

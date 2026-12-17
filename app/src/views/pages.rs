@@ -1,13 +1,17 @@
 use maud::{Markup, html};
 
-pub fn home() -> Markup {
+pub fn home(beta: bool) -> Markup {
     html! {
     section class="hero screen"{
-    h1{"Is this safe " span class="screen-title-soft"{"to merge?"}}
-    p class="lede"{"Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter."}
-    div class="cta"{
-    @if cfg!(feature="auth"){a class="btn btn-primary btn-lg" href="/sign-up"{"Create an account"} a class="btn btn-lg" href="/sign-in"{"Sign in"}}
-    @else{(contact_button())}
+    @if beta {
+        h1 {"Free AI code review " span class="screen-title-soft" {"for GitHub pull requests"}}
+        p class="lede" {"Catch bugs before you merge. Nitpick’s review agent checks your changes, scores merge safety out of five and suggests fixes inline."}
+        div class="cta" { a class="btn btn-primary btn-lg" href="/waitlist" {"Join waitlist"} }
+        p class="muted" {"Free during beta. No API key needed. Paid plans are coming."}
+    } @else {
+        h1 {"AI code review " span class="screen-title-soft" {"for GitHub pull requests"}}
+        @if cfg!(feature="auth"){ a class="btn btn-primary btn-lg" href="/sign-up" {"Create an account"} }
+        @else{(contact_button())}
     }
     article class="review-example"{
     code{"Example review · #42"}
@@ -18,14 +22,18 @@ pub fn home() -> Markup {
     }
     }
     section class="screen"{
-    h2 class="screen-title"{"Your code, your runner"}
-    p class="screen-sub"{"Use hosted reviews or self-host the open-source PR runner on your own server. Both can look up official documentation for supported APIs without a search key."}
-    a class="btn" href="/nitpick-cli.tar.gz"{"Download runner source (.tar.gz)"}
+    h2 class="screen-title" {"How agentic code review works"}
+    p class="screen-sub" {"A retry loop can look harmless in a diff. Nitpick follows the code around it, checks how callers use it and can look up the API docs. A second model checks each finding before it reaches your PR."}
     }
-    section class="screen"{
-    h2 class="screen-title"{"Before the pull request"}
-    p class="screen-sub"{"Add your own OpenRouter key in Preferences, then run " code{"nitpick hosted --base origin/main"} " to review your branch. Your agent gets JSON with the same score and findings."}
-    a class="btn" href="/nitpick-cli.tar.gz"{"Download CLI source (.tar.gz)"}
+    section class="screen" {
+        h2 class="screen-title" {"One summary, updated on every push"}
+        p class="screen-sub" {"See what can break, where it happens and how to fix it. Push a fix and Nitpick updates the same GitHub comment. Run reviews automatically or ask for one when you’re ready."}
+        @if beta { a class="btn btn-primary" href="/waitlist" {"Join waitlist"} }
+    }
+    section class="screen" {
+        h2 class="screen-title" {"Prefer to run it yourself?"}
+        p class="screen-sub" {"The open-source runner works with your own model key. Review a pull request from the command line or give your coding agent the findings as JSON."}
+        a class="btn" href="/nitpick-cli.tar.gz" {"Download runner source (.tar.gz)"}
     }
     }
 }
@@ -63,6 +71,7 @@ pub fn auth(
     error: Option<&str>,
     providers: &[(&str, &str)],
     turnstile: Option<&str>,
+    beta: bool,
 ) -> Markup {
     let continue_with = format!(
         "Sign up with your email, or continue with {}.",
@@ -80,6 +89,7 @@ pub fn auth(
         AuthKind::SignUp => {
             ("Next, connect GitHub to review your pull requests.", "Already have an account?", "/sign-in", "Sign in")
         }
+        AuthKind::SignIn if beta => ("Sign in to manage your repositories.", "New here?", "/waitlist", "Join waitlist"),
         AuthKind::SignIn => ("Sign in to manage your repositories.", "New here?", "/sign-up", "Create an account"),
     };
     html! {
@@ -220,7 +230,7 @@ mod tests {
     fn homepage_content_and_headings_are_readable_without_javascript() {
         // This fragment is the homepage's main content, rendered without scripts.
         // Inspect Maud's generated tags and text without adding a parser dependency.
-        let html = home().into_string();
+        let html = home(true).into_string();
         let mut previous = 0;
         let mut h1_count = 0;
         for element in html.split('<').skip(1) {
@@ -241,7 +251,7 @@ mod tests {
     #[test]
     fn auth_pages_put_google_below_the_email_form() {
         for kind in [AuthKind::SignUp, AuthKind::SignIn] {
-            let page = auth(kind, "", None, &[("google", "Google")], None).into_string();
+            let page = auth(kind, "", None, &[("google", "Google")], None, false).into_string();
             let email = page.find("type=\"email\"").unwrap();
             let google = page.find("action=\"/auth/google\"").unwrap();
             assert!(email < google, "Google must follow the email form");
@@ -249,7 +259,7 @@ mod tests {
             if kind == AuthKind::SignUp {
                 assert!(page.contains("or continue with Google"));
             }
-            let without = auth(kind, "", None, &[], None).into_string();
+            let without = auth(kind, "", None, &[], None, false).into_string();
             assert!(!without.contains("/auth/google") && !without.contains("Google"));
         }
     }
@@ -258,13 +268,13 @@ mod tests {
     #[test]
     fn turnstile_widget_sits_inside_the_email_form_only_when_configured() {
         for (kind, action) in [(AuthKind::SignUp, "sign-up"), (AuthKind::SignIn, "sign-in")] {
-            let page = auth(kind, "", None, &[], Some("0x4AAAAtest")).into_string();
+            let page = auth(kind, "", None, &[], Some("0x4AAAAtest"), false).into_string();
             let widget = page.find("class=\"cf-turnstile\"").expect("widget rendered");
             let form_end = page.find("</form>").unwrap();
             assert!(widget < form_end, "the widget's token must be submitted with the email form");
             assert!(page.contains("data-sitekey=\"0x4AAAAtest\""));
             assert!(page.contains(&format!("data-action=\"{action}\"")));
-            assert!(!auth(kind, "", None, &[], None).into_string().contains("cf-turnstile"));
+            assert!(!auth(kind, "", None, &[], None, false).into_string().contains("cf-turnstile"));
         }
     }
 }

@@ -68,6 +68,7 @@ pub fn router(state: SharedState) -> Router {
         .fallback(not_found);
     #[cfg(feature = "auth")]
     let router = router
+        .route("/waitlist", get(crate::waitlist::page).post(crate::waitlist::join))
         .route("/sign-up", get(sign_up_page).post(sign_up))
         .route("/verify-email", get(verify_email_page).post(verify_email))
         .route("/verify-email/resend", post(resend_verification))
@@ -216,7 +217,19 @@ fn public_page(
 // ---------------------------------------------------------------------------
 
 fn home(state: &SharedState, user: Option<&User>) -> Markup {
-    let page = Page { title: views::HOME_TITLE, path: "/", user, body: views::pages::home() };
+    let beta = views::hosted_beta(state);
+    let title = if beta { "Free AI code review for GitHub pull requests" } else { views::HOME_TITLE };
+    let page = Page { title, path: "/", user, body: views::pages::home(beta) };
+    if beta {
+        return views::layout_with_metadata(
+            state,
+            page,
+            Some(
+                "Get automatic GitHub PR reviews, inline fixes and a merge safety score. Join the free Nitpick beta. No API key required.",
+            ),
+            None,
+        );
+    }
     views::layout(state, page)
 }
 
@@ -377,7 +390,7 @@ pub(crate) fn auth_page(state: &SharedState, kind: views::pages::AuthKind, email
     let providers: Vec<(&str, &str)> = Vec::new();
     let turnstile = state.turnstile.as_ref().map(crate::turnstile::Client::site_key);
     let body = maud::html! {
-        (views::pages::auth(kind, email, error, &providers, turnstile))
+        (views::pages::auth(kind, email, error, &providers, turnstile, views::hosted_beta(state)))
         @if kind == views::pages::AuthKind::SignIn { script defer src=(state.asset_url("passkeys.js")) {} }
         @if turnstile.is_some() { script async defer src=(crate::turnstile::SCRIPT) {} }
     };

@@ -9,7 +9,7 @@ pub const COMPANY: &str = "LVTD, LLC";
 /// Where people send legal, privacy and refund requests.
 pub const CONTACT_EMAIL: &str = "rasul@lvtd.dev";
 /// Change whenever the substance of either page changes.
-pub const UPDATED: &str = "December 12, 2026";
+pub const UPDATED: &str = "December 17, 2026";
 /// Public legal pages, listed in the sitemap and IndexNow.
 pub const PAGES: &[(&str, &str, &str)] = &[
     (
@@ -123,6 +123,8 @@ pub fn privacy(turnstile: bool) -> Markup {
             ul {
                 @if cfg!(feature = "auth") {
                     li {
+                        strong { "Beta waitlist. " } "If you join, we save your email and signup time to send a personal invitation. We email the address to the founder and send a notification without your address to Slack. Joining does not create an account. "
+
                         strong { "Account data. " }
                         "Your email address, a hash of your password (never the password itself), your optional name"
                         @if cfg!(feature = "storage") { " and profile picture" }
@@ -162,7 +164,7 @@ pub fn privacy(turnstile: bool) -> Markup {
             p { "We share data only with the services that run " (super::SITE_NAME) ":" }
             ul {
                 @if cfg!(feature = "auth") { li { strong { "Mailgun" } " to send verification and account emails." } }
-                @if turnstile { li { strong { "Cloudflare" } " (Turnstile) to tell people from bots on the sign-up and sign-in pages. It sees your IP address and browser details when you open them." } }
+                @if turnstile { li { strong { "Cloudflare" } " (Turnstile) to tell people from bots on the waitlist, sign-up and sign-in pages. It sees your IP address and browser details when you open them." } }
                 @if cfg!(feature = "google") { li { strong { "Google" } " to verify your identity when you choose to sign in with Google. We request only your identity and email address, and keep no Google access or refresh tokens." } }
                 @if cfg!(feature = "github") { li { strong { "GitHub" } " to verify your identity when you choose to sign in with GitHub. We request only your account identifier and email addresses, and revoke GitHub's access token immediately after reading them." } }
                 @if cfg!(feature = "stripe") { li { strong { "Stripe" } " for payments." } }

@@ -410,7 +410,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(24), "expected migrations 0001..0024");
+    assert_eq!(latest, Some(25), "expected migrations 0001..0025");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -3033,4 +3033,22 @@ async fn shared_reviews_require_a_personal_key_for_custom_models(pool: PgPool) {
     }
     let body = "preferences=yes&model=nvidia%2Fnemotron-3.5-super-vl%3Afree&trigger=manual";
     assert_eq!(send(&site, form("/reviews", body, Some(&cookie))).await.0, StatusCode::SEE_OTHER);
+}
+
+#[cfg(feature = "auth")]
+#[sqlx::test(migrations = "../migrations")]
+async fn hosted_waitlist(pool: PgPool) {
+    let cfg = Config {
+        bind_addr: "127.0.0.1:0".into(),
+        site_url: "https://nitpick.sh".into(),
+        database_url: String::new(),
+        session_ttl_days: 30,
+    };
+    let (_, router) = app::build(cfg, pool);
+    for path in ["/", "/sign-in"] {
+        let (_, _, page) = send(&router, get(path, None)).await;
+        assert!(page.contains("Join waitlist") && !page.contains("href=\"/sign-up\""));
+    }
+    assert_eq!(send(&router, get("/sign-up", None)).await.0, StatusCode::OK);
+    assert_eq!(send(&router, get("/waitlist", None)).await.0, StatusCode::SERVICE_UNAVAILABLE);
 }

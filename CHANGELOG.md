@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — Hosted beta waitlist
+
+- Lead with free GitHub reviews and show how the review agent checks findings. Collect requests for personal invitations with Turnstile, duplicate protection and separate Slack and email alerts. Direct signup remains available.
+
 ## 2026-12-16 — Evidence-based scoring
 
 - Reviews without actionable findings now score 5/5, even when the model suggests a speculative deduction.

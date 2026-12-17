@@ -10,6 +10,7 @@ pub fn home(beta: bool) -> Markup {
         p class="muted" {"Free during beta. No API key needed. Paid plans are coming."}
     } @else {
         h1 {"AI code review " span class="screen-title-soft" {"for GitHub pull requests"}}
+        p class="lede" {"Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter."}
         @if cfg!(feature="auth"){ a class="btn btn-primary btn-lg" href="/sign-up" {"Create an account"} }
         @else{(contact_button())}
     }

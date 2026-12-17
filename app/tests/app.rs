@@ -3047,6 +3047,10 @@ async fn hosted_waitlist(pool: PgPool) {
     let (_, router) = app::build(cfg, pool);
     let (_, _, home) = send(&router, get("/", None)).await;
     let (before_footer, footer) = home.split_once("<footer").unwrap();
+    assert!(!home.contains("on our servers"));
+    let header = before_footer.split_once("<header").unwrap().1.split_once("</header>").unwrap().0;
+    assert!(header.contains("href=\"https://github.com/LVTD-LLC/nitpick\""));
+    assert!(header.contains("aria-label=\"Nitpick on GitHub\""));
     assert!(!before_footer.contains("href=\"/blog\""));
     assert_eq!(footer.contains("href=\"/blog\""), cfg!(feature = "blog"));
     assert_eq!(home.matches("<section").count(), 1);

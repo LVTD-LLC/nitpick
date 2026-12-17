@@ -2,40 +2,25 @@ use maud::{Markup, html};
 
 pub fn home(beta: bool) -> Markup {
     html! {
-    section class="hero screen"{
-    @if beta {
-        h1 {"Free AI code review " span class="screen-title-soft" {"for GitHub pull requests"}}
-        p class="lede" {"Catch bugs before you merge. Nitpick’s review agent checks your changes, scores merge safety out of five and suggests fixes inline."}
-        div class="cta" { a class="btn btn-primary btn-lg" href="/waitlist" {"Join waitlist"} }
-        p class="muted" {"Free during beta. No API key needed. Paid plans are coming."}
-    } @else {
-        h1 {"AI code review " span class="screen-title-soft" {"for GitHub pull requests"}}
-        p class="lede" {"Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter."}
-        @if cfg!(feature="auth"){ a class="btn btn-primary btn-lg" href="/sign-up" {"Create an account"} }
-        @else{(contact_button())}
-    }
-    article class="review-example"{
-    code{"Example review · #42"}
-    h2{"Merge safety · 2/5"}
-    p{"Retrying a timed-out checkout can charge a customer twice."}
-    code{"src/checkout.rs:87"}
-    p{"Generate the payment ID before the retry loop. Pass that same ID to every attempt so the provider can recognize a duplicate."}
-    }
-    }
-    section class="screen"{
-    h2 class="screen-title" {"How agentic code review works"}
-    p class="screen-sub" {"A retry loop can look harmless in a diff. Nitpick follows the code around it, checks how callers use it and can look up the API docs. A second model checks each finding before it reaches your PR."}
-    }
-    section class="screen" {
-        h2 class="screen-title" {"One summary, updated on every push"}
-        p class="screen-sub" {"See what can break, where it happens and how to fix it. Push a fix and Nitpick updates the same GitHub comment. Run reviews automatically or ask for one when you’re ready."}
-        @if beta { a class="btn btn-primary" href="/waitlist" {"Join waitlist"} }
-    }
-    section class="screen" {
-        h2 class="screen-title" {"Prefer to run it yourself?"}
-        p class="screen-sub" {"The open-source runner works with your own model key. Review a pull request from the command line or give your coding agent the findings as JSON."}
-        a class="btn" href="/nitpick-cli.tar.gz" {"Download runner source (.tar.gz)"}
-    }
+        section class="hero" {
+            h1 { "AI code review. " span class="screen-title-soft" { "Double-checked." } }
+            @if beta {
+                p class="lede" {
+                    "Nitpick reviews GitHub pull requests on our servers. Our custom agent checks the relevant code and docs, then verifies each finding before commenting."
+                }
+                p class="model-choice" {
+                    "Use our free models or bring your OpenRouter key to choose models across providers."
+                }
+                div class="cta" { a class="btn btn-primary btn-lg" href="/waitlist" { "Join waitlist" } }
+                p class="muted" { "Free during beta. No API key required." }
+            } @else {
+                p class="lede" { "Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter." }
+                div class="cta" {
+                    @if cfg!(feature="auth") { a class="btn btn-primary btn-lg" href="/sign-up" { "Create an account" } }
+                    @else { (contact_button()) }
+                }
+            }
+        }
     }
 }
 

@@ -76,17 +76,17 @@ code { font-family: var(--mono); font-size: 13px; }
 .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
 .btn-lg { height: 42px; padding: 0 20px; font-size: 15px; }
 
-/* Homepage: one idea per screen, like posts in a feed */
-.screen { min-height: calc(100svh - 57px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 72px 0; }
-.screen + .screen { border-top: 1px solid var(--border); }
-.screen-title, .hero h1 { font-size: clamp(40px, 8vw, 88px); font-weight: 650; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
-.screen-title-soft { color: var(--fg-muted); }
-.screen-sub { max-width: 560px; margin-top: 24px; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
-
-/* Hero */
-.hero { position: relative; isolation: isolate; }
+/* Center the homepage in the space left by the header and footer.
+   Keep natural scrolling at high zoom or on unusually short screens. */
+body:has(main > .hero) { min-height: 100dvh; }
+main:has(> .hero) { display: grid; place-items: center; }
+.hero { text-align: center; padding: 24px 0; min-width: 0; }
+.hero h1 { font-size: clamp(30px, 5.2vw, 64px); font-weight: 650; letter-spacing: -.035em; line-height: 1.22; text-wrap: balance; }
+.hero .screen-title-soft { display: block; width: fit-content; margin: .05em auto 0; background: #ff4500; color: white; padding: 0 .16em; }
+.hero .model-choice { max-width: 48ch; margin: 14px auto 0; text-wrap: balance; }
+.hero .cta + .muted { margin-top: 12px; font-size: 14px; }
 .eyebrow { display: inline-block; font-size: 12px; font-weight: 500; color: var(--fg-muted); border: 1px solid var(--border); background: var(--card); padding: 3px 10px; border-radius: 999px; margin-bottom: 18px; font-family: var(--mono); }
-.hero .lede { font-size: 19px; margin-top: 24px; }
+.hero .lede { font-size: clamp(16px, 2vw, 19px); margin-top: 24px; text-wrap: pretty; }
 .lede { font-size: 17px; color: var(--fg-muted); max-width: 620px; margin: 16px auto 0; }
 .lede strong { color: var(--fg); font-weight: 600; }
 .cta { display: flex; gap: 10px; justify-content: center; margin-top: 28px; }
@@ -116,10 +116,15 @@ code { font-family: var(--mono); font-size: 13px; }
 .legal { max-width: 720px; }
 .legal-updated { margin: 8px 0 32px; }
 
-@media (max-width: 800px) {
-  .screen { padding: 56px 0; }
-  .screen-sub { font-size: 17px; }
-  .cta { flex-direction: column; align-items: center; }
+@media (max-width: 480px), (max-height: 640px) {
+  .hero { padding: 12px 0; }
+  .hero .lede { margin-top: 14px; line-height: 1.4; }
+  .hero .model-choice { margin-top: 10px; font-size: 14px; line-height: 1.4; }
+  .hero .cta { margin-top: 16px; }
+  .hero .cta + .muted { margin-top: 8px; font-size: 13px; }
+  body:has(main > .hero) .site-footer { padding: 12px 0; }
+  body:has(main > .hero) .footer-inner { gap: 6px; flex-wrap: wrap; }
+  body:has(main > .hero) .footer-inner nav { gap: 4px 12px; }
 }
 
 /* Blog */
@@ -335,25 +340,9 @@ img.account-avatar { object-fit: cover; }
 }
 /* nitpick-site: ruled canvas, marker headline and pill actions. */
 main.container { border-inline: 1px solid var(--border); }
-.screen { min-height: auto; padding: 80px 0; gap: 0; }
-.hero h1 { font-size: clamp(36px, 5.2vw, 64px); letter-spacing: -.03em; line-height: 1.18; }
-.hero .cta + .muted { margin-top: 16px; font-size: 15px; }
-.screen-title { font-size: clamp(28px, 3.2vw, 40px); }
-.screen-title-soft { background: #ff4500; color: white; padding: .02em .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.cta { flex-wrap: wrap; }
-.screen > .btn { margin-top: 24px; }
 .btn, .btn-lg { border-radius: 999px; }
 :root:not([data-theme="dark"]) .btn-primary { background: #0b0b0b; border-color: #0b0b0b; color: white; }
 :root:not([data-theme="dark"]) .btn-primary:hover { background: #3a3f47; }
-.review-example {
-  width: min(100%, 38rem); margin: 40px auto 0; padding: clamp(18px, 4vw, 32px);
-  text-align: left; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
-}
-.review-example code { display: block; color: var(--fg-muted); margin-bottom: 8px; }
-.review-example h2 { display: inline; background: #fff9d6; color: #0b0b0b; padding: 0 .18em; }
-.review-example p { margin-top: 10px; }
-.review-example p + code { margin-top: 22px; color: var(--accent); }
-@media (max-width: 720px) { .screen { padding: 56px 0; } }
 .panel textarea {display:block; width:100%; min-height:6rem; padding:.75rem; background:var(--bg);color:var(--fg);border:1px solid var(--border-strong); border-radius:8px}
 .panel label {display:block; margin-bottom:1rem}
 

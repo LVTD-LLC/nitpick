@@ -211,9 +211,10 @@ fn navbar(state: &AppState, page: &Page<'_>) -> Markup {
                     }
                 }
                 div class="header-actions" {
-                    nav class="resource-nav" aria-label="Resources" {
-                        @if cfg!(feature = "docs") { a class="nav-link" href="/docs" { "Docs" } }
-                        @if cfg!(feature = "blog") { a class="nav-link" href="/blog" { "Blog" } }
+                    @if cfg!(feature = "docs") {
+                        nav class="resource-nav" aria-label="Resources" {
+                            a class="nav-link" href="/docs" { "Docs" }
+                        }
                     }
                     (account_actions(state, page))
                 }

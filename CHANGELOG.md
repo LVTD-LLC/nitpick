@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — Single-screen homepage
+
+- Lead with the second review pass, hosted agent and OpenRouter model choice. Keep Blog in the footer only.
+
 ## 2026-12-17 — Small screens
 
 - Wrap footer links so the beta pages fit 320px screens.

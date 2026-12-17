@@ -86,7 +86,7 @@ pub fn registry() -> Registry<SharedState> {
     #[cfg(feature = "api")]
     let registry = registry.register::<crate::reviews::VerifyRepositories>();
     #[cfg(feature = "auth")]
-    let registry = registry.register::<SendWelcomeEmail>();
+    let registry = registry.register::<SendWelcomeEmail>().register::<crate::waitlist::Notify>();
     #[cfg(feature = "qdrant")]
     let registry = registry.register::<PurgeVectors>();
     registry

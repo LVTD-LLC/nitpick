@@ -7,3 +7,5 @@ A maintainer deciding whether to merge needs a concrete failure, not a second st
 - Before a PR: MCP `review_diff` and the hosted CLI send a diff, not a full PR context. Ask before transmitting it.
 
 A useful first session ends with one understandable review on a repository the user chose. A push should update the sticky summary without duplicate reviews. Don't add a silent paid fallback, execute patch code or auto-merge.
+
+The hosted beta at nitpick.sh uses a Turnstile-protected waitlist. Direct signup remains available by URL for personal invitations. Other hosts retain direct signup and do not send waitlist alerts.

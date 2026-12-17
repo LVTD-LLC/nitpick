@@ -134,23 +134,37 @@ impl Client {
     /// errors carry the HTTP status only, so background jobs can retry them
     /// safely. The console transport logs the whole message on purpose.
     pub async fn send_message(&self, to: &str, subject: &str, text: &str) -> anyhow::Result<()> {
+        self.deliver(to, subject, text, None).await
+    }
+
+    pub(crate) async fn deliver(
+        &self,
+        to: &str,
+        subject: &str,
+        text: &str,
+        reply_to: Option<&str>,
+    ) -> anyhow::Result<()> {
         let Transport::Mailgun { http, endpoint, api_key, from } = &self.transport else {
             tracing::warn!("Console email (not sent)\nTo: {to}\nSubject: {subject}\n\n{text}");
             return Ok(());
         };
         // Do not log request/response bodies, recipient, codes or reqwest errors (URLs).
+        let mut fields = vec![
+            ("from", from.as_str()),
+            ("to", to),
+            ("subject", subject),
+            ("text", text),
+            ("o:tracking", "no"),
+            ("o:tracking-clicks", "no"),
+            ("o:tracking-opens", "no"),
+        ];
+        if let Some(reply) = reply_to {
+            fields.push(("h:Reply-To", reply));
+        }
         let response = http
             .post(endpoint)
             .basic_auth("api", Some(api_key))
-            .form(&[
-                ("from", from.as_str()),
-                ("to", to),
-                ("subject", subject),
-                ("text", text),
-                ("o:tracking", "no"),
-                ("o:tracking-clicks", "no"),
-                ("o:tracking-opens", "no"),
-            ])
+            .form(&fields)
             .send()
             .await
             .map_err(|_| anyhow::anyhow!("mail delivery transport failed"))?;

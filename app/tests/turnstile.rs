@@ -38,7 +38,7 @@ async fn siteverify_double() -> (String, Arc<AtomicUsize>) {
             counter.fetch_add(1, Ordering::SeqCst);
             async move {
                 let success = form.secret == SECRET && form.response == GOOD;
-                axum::Json(serde_json::json!({ "success": success, "error-codes": [] }))
+                axum::Json(serde_json::json!({ "success": success, "hostname":"nitpick.sh","action":"waitlist", "error-codes": [] }))
             }
         }),
     );
@@ -48,10 +48,13 @@ async fn siteverify_double() -> (String, Arc<AtomicUsize>) {
 
 /// The site with mail going to the local double and Turnstile verifying at `endpoint`.
 fn site(pool: sqlx::PgPool, endpoint: String) -> Router {
+    configured(pool, endpoint, "http://test.local")
+}
+fn configured(pool: sqlx::PgPool, endpoint: String, url: &str) -> Router {
     let (mut state, router) = app::build(
         Config {
             bind_addr: "127.0.0.1:0".into(),
-            site_url: "http://test.local".into(),
+            site_url: url.into(),
             database_url: String::new(),
             session_ttl_days: 30,
         },
@@ -164,5 +167,37 @@ async fn an_unreachable_cloudflare_fails_closed(pool: sqlx::PgPool) {
     )
     .await;
     assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(pending(&pool).await, Some(0));
+}
+
+#[sqlx::test(migrations = "../migrations")]
+async fn waitlist_verifies_and_queues_once_per_address(pool: sqlx::PgPool) {
+    let (endpoint, _) = siteverify_double().await;
+    let site = configured(pool.clone(), endpoint, "https://nitpick.sh");
+    let page = get(&site, "/waitlist").await;
+    assert!(
+        page.contains(SITE_KEY) && page.contains("data-action=\"waitlist\"") && !page.contains("type=\"password\"")
+    );
+    for (email, token, status) in
+        [("Dev", "bad", StatusCode::BAD_REQUEST), ("Dev", GOOD, StatusCode::OK), ("dev", GOOD, StatusCode::OK)]
+    {
+        let response = site
+            .clone()
+            .oneshot(
+                Request::post("/waitlist")
+                    .header(header::ORIGIN, "https://nitpick.sh")
+                    .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                    .body(Body::from(format!("email={email}%40example.org&cf-turnstile-response={token}")))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), status);
+        let count = sqlx::query_scalar!("SELECT count(*) FROM jobs WHERE kind='waitlist_notify'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(count, Some(if status == StatusCode::OK { 2 } else { 0 }));
+    }
     assert_eq!(pending(&pool).await, Some(0));
 }

@@ -45,6 +45,8 @@ on:
         required: true
       TURNSTILE_SECRET_KEY:
         required: true
+      NITPICK_APPRISE_AUTH:
+        required: true
       MAILGUN_SENDING_KEY:
         required: true
 
@@ -126,6 +128,7 @@ jobs:
           NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          NITPICK_APPRISE_AUTH: ${{ secrets.NITPICK_APPRISE_AUTH }}
           MAILGUN_SENDING_KEY: ${{ secrets.MAILGUN_SENDING_KEY }}
         run: |
           # Boots Postgres the first time; skipped when it already exists.
@@ -146,6 +149,7 @@ jobs:
           NITPICK_WEBHOOK_SECRET: ${{ secrets.NITPICK_WEBHOOK_SECRET || 'disabled' }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          NITPICK_APPRISE_AUTH: ${{ secrets.NITPICK_APPRISE_AUTH }}
           MAILGUN_SENDING_KEY: ${{ secrets.MAILGUN_SENDING_KEY }}
         run: kamal lock release || true
 

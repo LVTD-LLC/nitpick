@@ -25,6 +25,10 @@ use app_auth::User;
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 pub const SITE_NAME: &str = "Nitpick";
+pub fn hosted_beta(state: &AppState) -> bool {
+    cfg!(feature = "auth") && state.cfg.site_url.trim_end_matches('/') == "https://nitpick.sh"
+}
+
 pub const HOME_TITLE: &str = "AI code review for GitHub pull requests";
 /// Search and link-preview summary for pages that do not pass their own description.
 pub const SITE_DESCRIPTION: &str =
@@ -242,7 +246,9 @@ fn account_actions(state: &AppState, page: &Page<'_>) -> Markup {
             }
             None => {
                 a class="btn" href="/sign-in" { "Sign in" }
-                a class="btn btn-primary" href="/sign-up" { "Get started" }
+                @if hosted_beta(state) {
+                    @if page.path != "/waitlist" { a class="btn btn-primary" href="/waitlist" { "Join waitlist" } }
+                } @else { a class="btn btn-primary" href="/sign-up" { "Get started" } }
             }
         }
     }

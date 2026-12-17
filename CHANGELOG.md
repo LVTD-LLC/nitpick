@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — GitHub link
+
+- Link to the public Nitpick repository from the navbar and shorten the homepage introduction.
+
 ## 2026-12-17 — Single-screen homepage
 
 - Lead with the second review pass, hosted agent and OpenRouter model choice. Keep Blog in the footer only.

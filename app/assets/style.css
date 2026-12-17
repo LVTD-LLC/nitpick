@@ -68,6 +68,11 @@ code { font-family: var(--mono); font-size: 13px; }
 .brand-icon { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; background: white; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .header-actions form { display: contents; }
+.github-link { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.github-link:hover { background: var(--bg-soft); }
+@media (max-width: 375px) {
+  .site-header:not(.nav-account) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; background: var(--card); color: var(--fg); cursor: pointer; white-space: nowrap; }

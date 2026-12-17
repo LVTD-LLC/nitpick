@@ -6,7 +6,7 @@ pub fn home(beta: bool) -> Markup {
             h1 { "AI code review. " span class="screen-title-soft" { "Double-checked." } }
             @if beta {
                 p class="lede" {
-                    "Nitpick reviews GitHub pull requests on our servers. Our custom agent checks the relevant code and docs, then verifies each finding before commenting."
+                    "Nitpick reviews GitHub pull requests. Our custom agent checks the relevant code and docs, then verifies each finding before commenting."
                 }
                 p class="model-choice" {
                     "Use our free models or bring your OpenRouter key to choose models across providers."

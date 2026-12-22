@@ -12,19 +12,19 @@ Use a trusted Linux build host with Rust 1.100.1 (Cargo), a C toolchain, CMake, 
 
 ```sh
 set -eu
-release=https://github.com/LVTD-LLC/nitpick/releases/download/v0.4.0
-curl -fLO "$release/nitpick-cli-0.4.0.tar.gz"
+release=https://github.com/LVTD-LLC/nitpick/releases/download/v0.4.1
+curl -fLO "$release/nitpick-cli-0.4.1.tar.gz"
 curl -fLO "$release/SHA256SUMS"
 sha256sum -c SHA256SUMS
 mkdir runner
-tar -xzf nitpick-cli-0.4.0.tar.gz -C runner
+tar -xzf nitpick-cli-0.4.1.tar.gz -C runner
 cargo install --locked --path runner
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 nitpick --version
 nitpick pr --help
 ```
 
-Expect `nitpick 0.4.0`. From a trusted source checkout you can instead run `cargo install --locked --path app/cli`. Never build from the PR under review with credentials present.
+Expect `nitpick 0.4.1`. From a trusted source checkout you can instead run `cargo install --locked --path app/cli`. Never build from the PR under review with credentials present.
 
 ## 2. Configure access
 

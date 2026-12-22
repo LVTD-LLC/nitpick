@@ -45,7 +45,7 @@ Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitl
 
 **One clear verdict.** A 1–5 score plus the lines worth checking, in one summary that updates on each push.
 
-**Verification built in.** A second model checks every proposed finding against the code and drops what it can't support.
+**Verification built in.** A second pass checks every proposed finding against the code and drops what it can't support.
 
 ## Where Qodo wins
 

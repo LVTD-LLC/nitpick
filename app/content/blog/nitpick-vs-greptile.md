@@ -44,7 +44,7 @@ If most of your PRs are small and a mid-range model is good enough, pass-through
 
 **One summary that keeps up.** Both tools score merge readiness. Nitpick keeps that score in a single summary that updates in place on every push, so you can see which commit it reviewed without scrolling through old reports. Inline comments are opt-in.
 
-**Two passes, two models.** One model proposes findings, a second checks them against evidence. Use a cheap model to find and a stronger one to verify.
+**Two passes, your choice of models.** One pass proposes findings, a second checks them against evidence. By default the same free model does both. Use a cheap model to find and a stronger one to verify.
 
 **Model freedom.** Switch models whenever a better one ships, without waiting for a vendor.
 

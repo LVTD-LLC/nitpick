@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Default free verifier
+
+- Use free Nemotron 3.5 Super VL for both review passes. OpenRouter no longer offers Meta Muse Ember 1.1 for free, so the second pass failed. Saved settings that used it now use the free Nemotron model. No account moves to a paid model.
+- The second pass on this model now reasons before answering and may take up to 90 seconds. Without that it reported defects in clean code.
+
 - Enable production PostHog pageviews on public pages and Sentry error reporting via deployment secrets, without session replay, logs or tracing.
 
 ## 2026-12-22 — Blog: open source reviewers and waitlist links

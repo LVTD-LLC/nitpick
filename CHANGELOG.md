@@ -5,6 +5,7 @@
 ## 2026-12-22 — Blog: open source reviewers and waitlist links
 
 - Published a sourced comparison of six open source AI code reviewers, covering licenses, hosting, where code goes and fork pull requests after GitHub's December 2 change. Blog posts now send readers to the hosted beta waitlist or the MIT runner instead of direct sign-up.
+- Blog tables scroll sideways on narrow screens instead of breaking words to fit.
 
 ## 2026-12-17 — GitHub link
 

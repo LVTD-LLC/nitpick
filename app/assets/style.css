@@ -163,6 +163,10 @@ main:has(> .hero) { display: grid; place-items: center; }
 .prose th, .prose td { padding: 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
 .prose th { background: var(--bg-soft); font-weight: 600; }
 .prose hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+@media (max-width: 640px) {
+  .prose table { display: block; overflow-x: auto; }
+  .prose th, .prose td { min-width: 116px; overflow-wrap: break-word; }
+}
 .blog-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid var(--border); margin-top: 48px; padding-top: 24px; font-size: 14px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 480px) {

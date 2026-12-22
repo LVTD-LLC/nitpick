@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Nitpick v0.4.1 (runner)
+
+- Published the free verifier fix for the standalone runner. Version 0.4.0 fails on its default settings; upgrade or set `NITPICK_VERIFIER_MODEL=""`.
+
 ## 2026-12-22 — Blog: reviewing AI-generated code
 
 - Published a guide to reviewing AI-generated code: six checks with commands and real output from a sample pull request with four planted mistakes. The tool roundup and open source guide link to it.

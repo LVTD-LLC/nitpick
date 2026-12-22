@@ -23,7 +23,9 @@ function load(userId = '', previousUser, sdkAvailable = true, webAnalytics = tru
     };
     const context = {
         window: sdkAvailable ? { posthog } : {},
+    location: { pathname: "/" },
         document: {
+      referrer: "",
             currentScript: { dataset: {
                 projectToken: 'phc_test', apiHost: 'https://eu.i.posthog.com',
                 sdkUrl: 'https://eu-assets.i.posthog.com/static/array.js', userId,
@@ -86,4 +88,13 @@ test('without web analytics, never emits pageviews, pageleaves or Web Vitals', (
 test('never captures exceptions (PostHog error tracking is not used)', () => {
     assert.equal(load().options.capture_exceptions, false);
     assert.equal(load('', undefined, true, false).options.capture_exceptions, false);
+});
+
+test('private routes and callback parameters never load the SDK', () => {
+    for (const url of ['/dashboard', '/?code=test', '/#private', '/auth/callback']) {
+        vm.runInNewContext(source, {
+            location: new URL(url, 'https://example.test'),
+            document: { referrer: '' },
+        });
+    }
 });

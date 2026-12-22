@@ -36,11 +36,14 @@ proxy:
 
 env:
   clear:
+    SENTRY_ENVIRONMENT: production
     SITE_URL: https://nitpick.sh
     MAIL_FROM: Nitpick <verify@mg.nitpick.sh>
     MAILGUN_DOMAIN: mg.nitpick.sh
   secret:
     - DATABASE_URL
+    - POSTHOG_PROJECT_TOKEN
+    - SENTRY_DSN
     - EMAIL_VERIFICATION_KEY
     - MAILGUN_SENDING_KEY
     - NITPICK_APPRISE_AUTH

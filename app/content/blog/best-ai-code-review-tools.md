@@ -14,7 +14,7 @@ We build [Nitpick](/), so we're biased. We've tried to keep this list useful any
 
 | Tool | Pricing model | Free option | Best for |
 | --- | --- | --- | --- |
-| **Nitpick** | Free on shared models; bring an OpenRouter key for others | Free default reviews, MIT CLI | GitHub teams who want a merge score and control over models and cost |
+| **Nitpick** | Free on shared models; bring an OpenRouter key for others | Free beta by invitation, MIT CLI | GitHub teams who want a merge score and control over models and cost |
 | **CodeRabbit** | Credits ("Carrots", $1 each) per review | 14-day trial | Teams that want the broadest feature set |
 | **Greptile** | $1 per credit, 1 credit per base review | 50 credits/month for one developer | Large codebases that need whole-repo context |
 | **Cursor Bugbot** | Usage-based (since May 2026) | Included usage on some plans | Teams already living in Cursor |
@@ -37,7 +37,7 @@ Nitpick is a GitHub App that reviews pull requests in two passes. One model read
 
 What you get on the PR is one sticky summary with a **1–5 merge safety score**, the lines worth checking, and a suggested fix. When you push again, Nitpick updates that same summary instead of stacking new reports. Inline comments are optional.
 
-**Pricing:** default GitHub reviews run on shared free models, so you can start without an API key. For any other model, add your own OpenRouter key and pay that model's price. Nitpick won't silently switch you to a paid model when a free one hits its rate limit, and it can show the reported cost of each review right on the PR.
+**Pricing:** the hosted beta is free and opens by invitation. Default GitHub reviews run on shared free models, with no API key. For any other model, add your own OpenRouter key and pay that model's price. Nitpick won't silently switch you to a paid model when a free one hits its rate limit, and it can show the reported cost of each review right on the PR.
 
 **Also:** an [MIT-licensed CLI runner](https://github.com/LVTD-LLC/nitpick) reviews a PR without a Nitpick account and prints JSON, with exit codes you can use in CI. Coding agents can call `review_diff` over MCP before a PR exists.
 
@@ -96,13 +96,14 @@ Graphite is a code review platform first: stacked PRs, an inbox, a merge queue a
 - **Already on Copilot or Cursor?** Try the reviewer you already pay for first. It costs nothing to set up.
 - **Need several Git hosts or enterprise controls?** CodeRabbit, Greptile or Qodo.
 - **Want stacked PRs and a merge queue?** Graphite.
-- **On GitHub and want one clear score per PR, a model you choose and a bill you can predict?** [Try Nitpick on one PR](/sign-up). Pick **Manual** mode, connect a single repository and ask for one review. If it doesn't find something worth reading, you've lost a few minutes.
+- **On GitHub and want one clear score per PR, a model you choose and a bill you can predict?** [Join the Nitpick waitlist](/waitlist).
+- **Want to run it yourself?** See our comparison of [open source AI code review tools](/blog/open-source-ai-code-review), including a runner you can try on one PR today.
 
 ## FAQ
 
 **Which AI code review tool is free?**
 
-Greptile's Starter plan is free for one developer (50 credits a month). Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's default GitHub reviews run on shared free models, and its CLI runner is MIT licensed. CodeRabbit and Qodo offer 14-day trials.
+Greptile's Starter plan is free for one developer (50 credits a month). Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's hosted beta is free by invitation, and its CLI runner is MIT licensed. CodeRabbit and Qodo offer 14-day trials.
 
 **Can an AI reviewer replace human code review?**
 

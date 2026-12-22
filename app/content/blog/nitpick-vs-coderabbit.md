@@ -21,7 +21,7 @@ Pick **Nitpick** if you're on GitHub and mostly want an answer to "is this PR sa
 | | Nitpick | CodeRabbit |
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | 1 Carrot ($1) per review on Essentials, 3 on Advanced |
-| Free option | Default GitHub reviews on shared free models; MIT CLI runner | 14-day trial |
+| Free option | Free beta by invitation; MIT CLI runner | 14-day trial |
 | Git hosts | GitHub | GitHub, GitLab, Azure DevOps and more |
 | Model choice | Any OpenRouter model, set separately for reviewer and verifier | Chosen by CodeRabbit |
 | Output on the PR | One sticky summary, updated on each push; inline comments optional | Summary, walkthrough, diagrams and inline comments |
@@ -36,7 +36,7 @@ Pick **Nitpick** if you're on GitHub and mostly want an answer to "is this PR sa
 
 CodeRabbit bills reviews in Carrots, where 1 Carrot is $1. On Essentials a review costs 1 Carrot per 25-file increment; on Advanced it costs 3 Carrots per 50-file increment. Larger PRs cost more. Deep Scan, the coding agent and Verify runs draw on Carrots too.
 
-Nitpick's default GitHub reviews run on shared free models, so you can start without an API key or a card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
+Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
 ## Why teams switch from CodeRabbit to Nitpick
 
@@ -62,7 +62,7 @@ Nitpick's default GitHub reviews run on shared free models, so you can start wit
 
 **Is CodeRabbit free?**
 
-CodeRabbit offers a 14-day trial of Essentials and Advanced. After that, reviews are billed in Carrots ($1 each). Nitpick's default GitHub reviews run on shared free models.
+CodeRabbit offers a 14-day trial of Essentials and Advanced. After that, reviews are billed in Carrots ($1 each). Nitpick's hosted beta is free, by invitation.
 
 **What's the best CodeRabbit alternative?**
 
@@ -70,12 +70,12 @@ It depends on why you're leaving. For whole-repo context, look at Greptile. For 
 
 **Can I run Nitpick and CodeRabbit side by side?**
 
-Yes. Install Nitpick in **Manual** mode and request a review on a PR CodeRabbit already reviewed. Compare what each found.
+Yes. Once you have beta access, install Nitpick in **Manual** mode and request a review on a PR CodeRabbit already reviewed. Compare what each found.
 
 **Is there a self-hosted CodeRabbit alternative?**
 
-Nitpick's review runner is MIT licensed and runs without a Nitpick account. See the [self-hosting guide](https://github.com/LVTD-LLC/nitpick/blob/main/SELF_HOSTING.md).
+Nitpick's review runner is MIT licensed and runs without a Nitpick account. We compare it with PR-Agent, Kodus and three others in [open source AI code review tools](/blog/open-source-ai-code-review).
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up), install the GitHub App on one repository and request a review on an open PR. Also comparing others? Read [Nitpick vs Greptile](/blog/nitpick-vs-greptile) and [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. Also comparing others? Read [Nitpick vs Greptile](/blog/nitpick-vs-greptile) and [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot).

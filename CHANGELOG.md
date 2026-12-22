@@ -2,6 +2,10 @@
 
 - Enable production PostHog pageviews on public pages and Sentry error reporting via deployment secrets, without session replay, logs or tracing.
 
+## 2026-12-22 — Blog: open source reviewers and waitlist links
+
+- Published a sourced comparison of six open source AI code reviewers, covering licenses, hosting, where code goes and fork pull requests after GitHub's December 2 change. Blog posts now send readers to the hosted beta waitlist or the MIT runner instead of direct sign-up.
+
 ## 2026-12-17 — GitHub link
 
 - Link to the public Nitpick repository from the navbar and shorten the homepage introduction.

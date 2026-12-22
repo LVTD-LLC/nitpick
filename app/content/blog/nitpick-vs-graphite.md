@@ -22,7 +22,7 @@ Pick **Nitpick** if you're happy with GitHub's normal PR flow and just want a re
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | Starter $20/seat/month, Team $40/seat/month (annual) |
 | AI reviews | Free on default models; otherwise your model's price | Limited on Hobby and Starter; unlimited on Team |
-| Free option | Default GitHub reviews on shared free models; MIT CLI runner | Hobby: personal repos, limited AI reviews |
+| Free option | Free beta by invitation; MIT CLI runner | Hobby: personal repos, limited AI reviews |
 | Workflow change | None; standard GitHub PRs | Stacked PRs, inbox, merge queue |
 | Model choice | Any OpenRouter model with your key; separate reviewer and verifier | Chosen by Graphite |
 | Output on the PR | One sticky summary updated per push; inline comments optional | AI review comments; suggested fixes on Team |
@@ -35,7 +35,7 @@ Pick **Nitpick** if you're happy with GitHub's normal PR flow and just want a re
 
 Graphite charges per seat. Starter is $20 per seat per month billed annually, with limited AI reviews. Team is $40 per seat per month and adds unlimited AI reviews, review customization, automations and a merge queue. A 30-day Team trial is available.
 
-Nitpick has no seats. Default GitHub reviews run on shared free models, so a ten-person team can start at $0. Add your own OpenRouter key to use any other model and you pay the tokens each review uses, visible on each PR if you turn that on.
+Nitpick has no seats. The hosted beta is free and opens by invitation from the [waitlist](/waitlist), and default GitHub reviews run on shared free models. Add your own OpenRouter key to use any other model and you pay the tokens each review uses, visible on each PR if you turn that on.
 
 ## Why teams pick Nitpick over Graphite
 
@@ -71,4 +71,4 @@ If you only want the reviewer, look at CodeRabbit, Greptile, Copilot code review
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up) and review one open PR. More comparisons: [Nitpick vs Qodo](/blog/nitpick-vs-qodo) and [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. More comparisons: [Nitpick vs Qodo](/blog/nitpick-vs-qodo) and [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review).

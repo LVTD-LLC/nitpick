@@ -21,7 +21,7 @@ Pick **Nitpick** if your team uses a mix of editors and agents, you want to choo
 | | Nitpick | Cursor Bugbot |
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | Usage-based since May 2026; included usage, then prepaid credit |
-| Free option | Default GitHub reviews on shared free models; MIT CLI runner | Included usage on eligible plans |
+| Free option | Free beta by invitation; MIT CLI runner | Included usage on eligible plans |
 | Git hosts | GitHub | GitHub, GitLab, Bitbucket, Azure DevOps |
 | Editor tie-in | None; any editor or agent | "Fix in" links open findings in Cursor |
 | Model choice | Any OpenRouter model with your key; separate reviewer and verifier | Effort levels (usage-based plans) |
@@ -35,7 +35,7 @@ Pick **Nitpick** if your team uses a mix of editors and agents, you want to choo
 
 Bugbot moved to usage-based billing in May 2026. Each review first uses your plan's included usage, then bills from prepaid credit. Learning runs count as usage too, and Autofix bills as Cloud Agent usage. Cursor's pricing page has current rates.
 
-Nitpick's default GitHub reviews run on shared free models, so you can start without an API key or a card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
+Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
 ## Why teams pick Nitpick over Bugbot
 
@@ -71,4 +71,4 @@ GitHub Copilot code review if you're on Copilot, CodeRabbit for breadth, or Nitp
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up), connect one repository and request a review. Comparing more tools? Read [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review) and [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. Comparing more tools? Read [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review) and [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit).

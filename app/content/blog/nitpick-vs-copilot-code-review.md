@@ -35,7 +35,7 @@ Add or switch to **Nitpick** if you want a clear merge score instead of scattere
 
 Each Copilot review consumes GitHub AI Credits. GitHub's own estimates are about $0.25 for a Lite review, $1.50 for Balanced and $10 for Max, with wide ranges depending on PR size. Agentic context gathering also uses GitHub Actions minutes. Organizations can let members without a Copilot license use code review, billed to the org.
 
-Nitpick's default GitHub reviews run on shared free models, so you can start without an API key or a card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
+Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
 ## Why teams add Nitpick next to Copilot
 
@@ -63,7 +63,7 @@ It's included with Copilot plans, but each review consumes AI credits. GitHub es
 
 **Can I use Copilot code review and Nitpick together?**
 
-Yes. They're independent. Run Nitpick in **Manual** mode on a few PRs Copilot already reviewed and compare.
+Yes. They're independent. Once you have beta access, run Nitpick in **Manual** mode on a few PRs Copilot already reviewed and compare.
 
 **What's the best alternative to Copilot code review?**
 
@@ -71,4 +71,4 @@ CodeRabbit for breadth, Greptile for whole-repo context, or Nitpick for a clear 
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up) and review one open PR. More comparisons: [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot) and [Nitpick vs Graphite](/blog/nitpick-vs-graphite).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. More comparisons: [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot) and [Nitpick vs Graphite](/blog/nitpick-vs-graphite).

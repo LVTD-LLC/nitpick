@@ -1,5 +1,8 @@
 // Loaded with defer; the SDK is fetched asynchronously and never blocks the UI.
 (function () {
+    // Keep callbacks, private views and search parameters out of browser telemetry.
+    if (location.search || location.hash || document.referrer.includes('?') ||
+        !/^\/(?:blog(?:\/[-a-z0-9/]+)?|docs(?:\/[-a-z0-9/]+)?|pricing|about|projects(?:\/[-a-z0-9/]+)?|categories(?:\/[-a-z0-9/]+)?)?$/.test(location.pathname)) return;
     var config = document.currentScript.dataset;
     var sdk = document.createElement('script');
     sdk.src = config.sdkUrl;

@@ -1,5 +1,7 @@
 # Changelog
 
+- Enable production PostHog pageviews on public pages and Sentry error reporting via deployment secrets, without session replay, logs or tracing.
+
 ## 2026-12-17 — GitHub link
 
 - Link to the public Nitpick repository from the navbar and shorten the homepage introduction.

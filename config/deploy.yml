@@ -29,6 +29,8 @@ proxy:
   host: nitpick.sh
   ssl: true
   app_port: 3000
+  # Agent diff reviews hold the request open for two model passes.
+  response_timeout: 150
   healthcheck:
     path: /healthz
     interval: 3

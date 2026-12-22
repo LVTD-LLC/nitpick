@@ -110,7 +110,7 @@ export NITPICK_VERIFIER_MODEL=""
 nitpick pr owner/repo 42
 ```
 
-The empty verifier setting uses the default free review model, Nemotron 3.5 Super VL, for both passes. We suggest it because OpenRouter's public model list didn't include the runner's default free verifier when we checked on December 22, 2026. Free models have rate limits, so a busy period can mean waiting.
+The empty verifier setting uses the default free review model, Nemotron 3.5 Super VL, for both passes. Version 0.4.0 needs it because OpenRouter stopped offering that release's default verifier for free (checked December 22, 2026). Free models have rate limits, so a busy period can mean waiting.
 
 Exit code 0 means a score of 4 or 5, 1 means 1 to 3, and 2 means the review didn't run. We built v0.4.0 from that archive on the same day and pointed it at a fork PR. It stopped with `only open same-repo PRs are supported` and exit code 2, before any model call.
 

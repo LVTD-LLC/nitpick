@@ -410,7 +410,7 @@ async fn assets_are_immutable(pool: PgPool) {
 async fn embedded_migrator_is_this_projects_schema(pool: PgPool) {
     app::MIGRATOR.run(&pool).await.unwrap();
     let latest = app::MIGRATOR.iter().map(|m| m.version).max();
-    assert_eq!(latest, Some(25), "expected migrations 0001..0025");
+    assert_eq!(latest, Some(26), "expected migrations 0001..0026");
     sqlx::query("SELECT id FROM sessions LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT id, redirect_uris FROM oauth_clients LIMIT 0").execute(&pool).await.unwrap();
     sqlx::query("SELECT code_hash, code_challenge FROM oauth_codes LIMIT 0").execute(&pool).await.unwrap();
@@ -3017,7 +3017,7 @@ async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
 async fn shared_reviews_require_a_personal_key_for_custom_models(pool: PgPool) {
     let (user, cookie) = settings_user(&pool, "shared@example.com").await;
     let site = app(pool.clone());
-    sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",user.id,b"".as_slice(),"nvidia/nemotron-3.5-super-vl:free","meta/muse-ember-1.1:free").execute(&pool).await.unwrap();
+    sqlx::query!("INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",user.id,b"".as_slice(),"nvidia/nemotron-3.5-super-vl:free","nvidia/nemotron-3.5-super-vl:free").execute(&pool).await.unwrap();
     let page = send(&site, get("/reviews", Some(&cookie))).await.2;
     assert!(page.contains("Install Nitpick on GitHub") && !page.contains("Connect OpenRouter"));
     sqlx::query!("INSERT INTO review_repos(repo_id,owner_id,repo,installation) VALUES(1,$1,'demo/shared',2)", user.id)

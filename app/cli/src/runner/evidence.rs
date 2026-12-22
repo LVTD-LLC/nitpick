@@ -189,7 +189,7 @@ mod tests {
 #[tokio::test]
 #[ignore = "six free-route OpenRouter calls on synthetic data; inspect output for the actual failure"]
 async fn caller_ablation() -> anyhow::Result<()> {
-    use super::{REVIEWER, VERIFIER, patch, priority, review};
+    use super::{REVIEWER, patch, priority, review};
     let key = std::env::var("NITPICK_OPENROUTER_API_KEY")?;
     let files = [
         serde_json::json!({"filename":"src/labels.py","patch":"@@ -1,2 +1,2 @@\n def status_label(active):\n-    return 'active' if active else 'paused'\n+    return 'running' if active else 'paused'"}),
@@ -208,7 +208,7 @@ async fn caller_ablation() -> anyhow::Result<()> {
             ev.add(priority(path, &files).unwrap(), path, &code, &files, &symbols(&files));
         }
         ev.prepare();
-        let result = review(&key, REVIEWER, VERIFIER, "", &diff, ev).await?;
+        let result = review(&key, REVIEWER, REVIEWER, "", &diff, ev).await?;
         println!("{case}: {}", serde_json::to_string(&result)?);
         if case == "regression" {
             assert!(

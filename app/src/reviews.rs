@@ -61,18 +61,14 @@ fn hosted_key() -> Option<String> {
 }
 
 fn shared_allowed(github: bool, model: &str, verifier: &str) -> bool {
-    github
-        && model == engine::REVIEWER
-        && verifier == engine::VERIFIER
-        && model.ends_with(":free")
-        && verifier.ends_with(":free")
+    github && model == engine::REVIEWER && verifier == engine::REVIEWER && model.ends_with(":free")
 }
 
 async fn ensure_settings(pool: &sqlx::PgPool, id: Uuid, hosted: bool) -> Result<bool, AppError> {
     if hosted {
         sqlx::query!(
             "INSERT INTO review_settings(user_id,secret,model,focus,inline_notes,drafts,verifier_model) VALUES ($1,$2,$3,'',true,false,$4) ON CONFLICT DO NOTHING",
-            id, b"".as_slice(),engine::REVIEWER,engine::VERIFIER
+            id, b"".as_slice(),engine::REVIEWER,engine::REVIEWER
         ).execute(pool).await?;
         return Ok(true);
     }
@@ -282,7 +278,6 @@ pub(crate) async fn preferences(s: &SharedState, id: Uuid, error: bool) -> Resul
                 p {"Both models receive code. Models without :free may incur charges."}
                 datalist id="review-models" {
                     option value=(engine::REVIEWER) {"Nemotron 3.5 Super VL · Free"}
-                    option value=(engine::VERIFIER) {"Meta Muse Ember 1.1 · Free"}
                     option value="deepseek/deepseek-v4.1-flash" {"DeepSeek Flash · Paid"}
                 }
                 label { "1 · Reviewer" input name="model" list="review-models" value=(cfg.model) required maxlength="120"; }
@@ -433,7 +428,7 @@ async fn render(s: &SharedState, user: &app_auth::User, tab: &str, error: Option
                 h1 {"Choose your review model"}
                 p {"Start free or choose a paid model. Nitpick never upgrades you automatically."}
                 form class="review-card review-form" method="post" action="/reviews" {
-                    label class="review-choice plan" {input type="radio" name="model" checked value=(engine::REVIEWER); span {strong {"Free · Two models"} small {"Nemotron 3.5 Super VL reviews. Meta Muse Ember 1.1 verifies. Daily limits apply."}}}
+                    label class="review-choice plan" {input type="radio" name="model" checked value=(engine::REVIEWER); span {strong {"Free · Two passes"} small {"Nemotron 3.5 Super VL reviews, then checks its own findings. Daily limits apply."}}}
                     label class="review-choice plan" {input type="radio" name="model" value="deepseek/deepseek-v4.1-flash"; span {strong {"Paid · DeepSeek Flash"} small {"Both passes use DeepSeek. Billed by OpenRouter. Set a spending limit."}}}
                     p {"Both options need an OpenRouter account. Authorize Nitpick to create and store an encrypted key. No copying needed."}
                     input type="hidden" name="inline" value="on";
@@ -698,9 +693,9 @@ fn secrets_bound_to_account() {
 
 #[test]
 fn shared_route_is_github_only_and_pins_both_passes() {
-    assert!(shared_allowed(true, engine::REVIEWER, engine::VERIFIER));
-    assert!(!shared_allowed(false, engine::REVIEWER, engine::VERIFIER));
-    assert!(!shared_allowed(true, "other/model:free", engine::VERIFIER));
+    assert!(shared_allowed(true, engine::REVIEWER, engine::REVIEWER));
+    assert!(!shared_allowed(false, engine::REVIEWER, engine::REVIEWER));
+    assert!(!shared_allowed(true, "other/model:free", engine::REVIEWER));
     assert!(!shared_allowed(true, engine::REVIEWER, "paid/model"));
 }
 

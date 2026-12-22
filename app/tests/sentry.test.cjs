@@ -22,7 +22,9 @@ async function load({ enabled = true, profilingFails = false, sdkMissing = false
   };
   vm.runInNewContext(source, {
     window: { Sentry: sdkMissing ? undefined : Sentry, Profiler: function () {}, location: { origin: 'https://example.test' } },
+    location: { pathname: "/" },
     document: {
+      referrer: "",
       currentScript: { dataset: enabled ? { dsn: 'https://public@example.com/1', environment: 'test', release: 'test', tracesRate: '1', replayRate: '0.25', profileRate: '0.25', ...Object.fromEntries(capabilities.map(key => [key, String(selected.includes(key))])) } : {} },
       createElement: () => ({}), head: { appendChild: value => { element = value; } },
     },
@@ -99,4 +101,13 @@ test('all capability subsets load only selected instrumentation and filter unsel
     assert.equal(calls.includes('browser telemetry initialized'), has('logs'));
     assert.equal(calls.includes('browser.page_load'), has('metrics'));
   }
+});
+
+test('private routes and callback parameters never load the SDK', () => {
+    for (const url of ['/dashboard', '/?code=test', '/#private', '/auth/callback']) {
+        vm.runInNewContext(source, {
+            location: new URL(url, 'https://example.test'),
+            document: { referrer: '' },
+        });
+    }
 });

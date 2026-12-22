@@ -22,7 +22,7 @@ Pick **Nitpick** if you want a clear merge signal on GitHub, the freedom to pick
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | Pro Team from $30/month for 2,000 pooled credits |
 | Cost per review | Free on default models; otherwise your model's price | About $1.55 on average, per Qodo |
-| Free option | Default GitHub reviews on shared free models; MIT CLI runner | 14-day trial; no permanent free tier |
+| Free option | Free beta by invitation; MIT CLI runner | 14-day trial; no permanent free tier |
 | Bring your own model key | Yes, on every account | Enterprise only |
 | Review depth | Reviewer pass, then verifier pass | Auto: Lite, Standard or Extended by risk |
 | Rules | Repository instructions as context | Rules system, no limit |
@@ -35,7 +35,7 @@ Pick **Nitpick** if you want a clear merge signal on GitHub, the freedom to pick
 
 Qodo's Pro Team plan starts at $30 a month for 2,000 credits at $0.015 each, pooled across your team. Qodo says that's about 19 PR reviews, or about $1.55 per review on average. Credits expire monthly, and overage runs at the same rate up to a cap you set. There's no permanent free tier after the 14-day trial.
 
-Nitpick's default GitHub reviews run on shared free models, so you can start without an API key or a card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
+Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
 ## Why teams pick Nitpick over Qodo
 
@@ -71,4 +71,4 @@ CodeRabbit and Greptile for full-featured hosted review, Copilot code review if 
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up) and request one review. More comparisons: [Nitpick vs Greptile](/blog/nitpick-vs-greptile) and [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. More comparisons: [Nitpick vs Greptile](/blog/nitpick-vs-greptile) and [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit).

@@ -22,7 +22,7 @@ Pick **Nitpick** if you're on GitHub and want a clear merge signal, control over
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | Pro: $1 per credit, no seat fees |
 | Cost per review | Free on default models; otherwise your model's price | Base 1 credit, Plus 3, Apex 10 |
-| Free option | Default GitHub reviews on shared free models; MIT CLI runner | Starter: 1 developer, 50 credits/month |
+| Free option | Free beta by invitation; MIT CLI runner | Starter: 1 developer, 50 credits/month |
 | Context | Patch, nearby code and traced callers | Whole-repo graph, cross-repo context on Pro |
 | Model choice | Any OpenRouter model with your key; separate reviewer and verifier | Chosen by Greptile |
 | Output on the PR | One sticky summary updated per push; inline comments optional | Review comments and summary |
@@ -36,7 +36,7 @@ Pick **Nitpick** if you're on GitHub and want a clear merge signal, control over
 
 Greptile Pro charges $1 per credit, shared across your org, with no seat fees. A base review is 1 credit, Plus is 3 and Apex is 10. Starter is free for one developer with 50 credits a month.
 
-Nitpick's default GitHub reviews run on shared free models, so you can start without an API key or a card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
+Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
 If most of your PRs are small and a mid-range model is good enough, pass-through pricing usually comes out lower. If you need Greptile's deepest reviews on big PRs, its higher tiers buy real extra context.
 
@@ -70,8 +70,8 @@ CodeRabbit for a broad feature set, Cursor Bugbot if you work in Cursor, GitHub 
 
 **Can I try Nitpick on a repo Greptile already reviews?**
 
-Yes. Use **Manual** mode in Nitpick and request a review on one PR, then compare the two results.
+Yes. Once you have beta access, use **Manual** mode in Nitpick and request a review on one PR, then compare the two results.
 
 ## Try it on one PR
 
-[Create a Nitpick account](/sign-up), connect one repository and review one open PR. Comparing more tools? Read [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit) and [Nitpick vs Qodo](/blog/nitpick-vs-qodo).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. Comparing more tools? Read [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit) and [Nitpick vs Qodo](/blog/nitpick-vs-qodo).

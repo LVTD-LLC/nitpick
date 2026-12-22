@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Blog: reviewing AI-generated code
+
+- Published a guide to reviewing AI-generated code: six checks with commands and real output from a sample pull request with four planted mistakes. The tool roundup and open source guide link to it.
+
 ## 2026-12-22 — Default free verifier
 
 - Use free Nemotron 3.5 Super VL for both review passes. OpenRouter no longer offers Meta Muse Ember 1.1 for free, so the second pass failed. Saved settings that used it now use the free Nemotron model. No account moves to a paid model.

@@ -11,6 +11,7 @@ use std::sync::Arc;
 /// Application error boundary. Keep the original error on the response so the
 /// observability middleware can report its source chain without exposing it.
 #[cfg(feature = "sentry-errors")]
+#[derive(Debug)]
 pub enum AppError {
     Internal(anyhow::Error),
     Status(StatusCode, String),

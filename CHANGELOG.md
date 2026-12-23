@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 — Blog: Claude Code Review comparison
+
+- Published a comparison with Claude Code Review: what it costs, how it differs from `/code-review` and ultrareview, why its check never fails, and what each GitHub App can access. The tool roundup now covers eight tools.
+
 ## 2026-12-22 — Nitpick v0.4.1 (runner)
 
 - Published the free verifier fix for the standalone runner. Version 0.4.0 fails on its default settings; upgrade or set `NITPICK_VERIFIER_MODEL=""`.

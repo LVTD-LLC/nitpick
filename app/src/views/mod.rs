@@ -113,6 +113,7 @@ pub fn layout_with_metadata(
                     link rel="alternate" type="application/rss+xml" title={ (SITE_NAME) " Blog" } href="/blog/rss.xml";
                 }
                 link rel="icon" href=(state.asset_url("favicon.png")) type="image/png";
+                link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin;
                 link rel="stylesheet" href=(state.asset_url("style.css"));
                 // Apply the saved theme before first paint to avoid a flash.
                 script { (PreEscaped(THEME_BOOT)) }
@@ -199,15 +200,24 @@ fn account_avatar(state: &AppState, user: &User) -> Markup {
 }
 
 fn navbar(state: &AppState, page: &Page<'_>) -> Markup {
-    let dashboard_active = page.path == "/dashboard";
+    // Setup adds repositories, so it belongs to the same entry as the list.
+    #[cfg(feature = "api")]
+    let agents_active = page.path == crate::reviews::AGENTS_PATH;
+    #[cfg(not(feature = "api"))]
+    let agents_active = false;
+    let dashboard_active = page.path == "/dashboard" || (page.path == "/reviews" && !agents_active);
+    let settings_active = page.path.starts_with("/settings");
     html! {
         header class=(if page.user.is_some() { "site-header nav-account" } else { "site-header" }) {
             div class="container header-inner" {
-                a class="brand" href="/" { img class="brand-icon" src=(state.asset_url("logo.png")) alt="" width="34" height="34"; span { (SITE_NAME) } }
+                a class="brand" href=(if page.user.is_some() { "/dashboard" } else { "/" }) { img class="brand-icon" src=(state.asset_url("logo.png")) alt="" width="32" height="32"; span { (SITE_NAME) } }
                 @if page.user.is_some() {
                     nav class="primary-nav" aria-label="Main navigation" {
-                        a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { "Dashboard" }
-
+                        a class="nav-item" href="/dashboard" aria-current=[dashboard_active.then_some("page")] { (if cfg!(feature = "api") { "Repositories" } else { "Dashboard" }) }
+                        @if cfg!(feature = "api") {
+                            a class="nav-item" href="/reviews?tab=agents" aria-current=[agents_active.then_some("page")] { "Agent setup" }
+                        }
+                        a class="nav-item" href="/settings" aria-current=[settings_active.then_some("page")] { "Settings" }
                     }
                 }
                 div class="header-actions" {
@@ -218,7 +228,7 @@ fn navbar(state: &AppState, page: &Page<'_>) -> Markup {
                     }
                     a class="github-link" href="https://github.com/LVTD-LLC/nitpick" aria-label="Nitpick on GitHub" title="Nitpick on GitHub" {
                         // Primer Octicons mark-github-16, see docs/octicons-license.txt.
-                        svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true" {
+                        svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" {
                             path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" {}
                         }
                     }
@@ -245,8 +255,7 @@ fn account_actions(state: &AppState, page: &Page<'_>) -> Markup {
                         @if user.is_admin {
                             a href="/admin" aria-current=[(page.path == "/admin").then_some("page")] { "Admin panel" }
                         }
-                        @if cfg!(feature="api"){a href="/reviews?tab=agents" {"Agent setup"}}
-                        a href="/settings" aria-current=[(page.path == "/settings").then_some("page")] { "Account settings" }
+                        a href="/settings" { "Account settings" }
                         form method="post" action="/sign-out" { button type="submit" { "Sign out" } }
                     }
                 }

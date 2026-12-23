@@ -15,22 +15,19 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
         account.push(("avatar", "Profile picture"));
     }
     account.push(("appearance", "Appearance"));
-    if cfg!(feature = "api") {
-        account.push(("reviews", "Review preferences"));
-    }
     let mut security = sign_in_toc(view);
     security.extend([("passkeys", "Passkeys".to_owned()), ("two-factor", "Two-factor".to_owned())]);
     let security: Vec<(&str, &str)> = security.iter().map(|(id, label)| (*id, label.as_str())).collect();
     html! {
         section class="page settings settings-page" {
             header class="settings-header" {
-                h1 { "Account settings" }
-
+                h1 { "Settings" }
             }
             @if let Some(error) = view.flash.error { p class="alert" role="alert" { (error) } }
             @if let Some(notice) = view.flash.notice { p class="alert" role="status" { (notice) } }
             div class="settings-layout" {
                 nav class="settings-toc" aria-label="Settings sections" {
+                    @if cfg!(feature = "api") { (toc_group("Reviews", &[("reviews", "Review preferences")])) }
                     (toc_group("Account", &account))
                     (toc_group("Sign-in & security", &security))
                     @if cfg!(feature = "stripe") { (toc_group("Billing", &[("billing", "Billing")])) }
@@ -38,6 +35,11 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
                     (toc_group("Danger zone", &[("delete-account", "Delete account")]))
                 }
                 div class="settings-sections" {
+                    @if cfg!(feature = "api") {
+                        (group("Reviews", html! {
+                            section class="panel" id="reviews" aria-labelledby="reviews-heading" { (review_panel(view)) }
+                        }))
+                    }
                     (group("Account", html! {
                         section class="panel" id="profile" aria-labelledby="profile-heading" {
                             (panel_head("profile-heading", "Profile", "Your name and the email address you sign in with."))
@@ -56,7 +58,6 @@ pub fn page(profile: &Profile, view: &View<'_>, user: &User) -> Markup {
                             }
                         }
                         (avatar_panel(view, user))
-                        @if cfg!(feature="api"){section class="panel" id="reviews" aria-labelledby="reviews-heading" {(review_panel(view))}}
                         section class="panel appearance-panel" id="appearance" aria-labelledby="appearance-heading" {
                             (panel_head("appearance-heading", "Appearance", "Saved in this browser. System follows your device."))
                             (super::theme_choices())

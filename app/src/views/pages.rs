@@ -32,10 +32,10 @@ fn contact_button() -> Markup {
 #[cfg(feature = "auth")]
 pub fn dashboard(overview: Markup) -> Markup {
     html! {
-        section class="page repo-dashboard" {
+        section class="page app-page" {
             @if !cfg!(feature="api") {h1 {"Dashboard"}}
             (overview)
-            @if cfg!(feature="stripe") { a class="btn" href="/billing" { "Billing" } }
+            @if cfg!(feature="stripe") { p class="list-note" { a class="text-link" href="/billing" { "Billing" } } }
         }
     }
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — Simpler app design
+
+- Signed-in navigation now has three entries: Repositories, Agent setup and Settings.
+- Repositories show the latest score as a labelled badge. Click a row to request a review, change its trigger or models, or disconnect it.
+- Setup shows where you are (model, GitHub, repositories) with one main action per screen. An empty dashboard lists the same steps.
+- Review preferences are the first section of Settings, with each option explained next to its checkbox.
+- Confirmations and errors now look different, and every form field, button and card shares one style in light and dark themes.
+- Instrument Sans and IBM Plex Mono are now served by the app. They were named in the stylesheet but never loaded, so pages fell back to system fonts.
+
 ## 2026-12-23 — Blog: Claude Code Review comparison
 
 - Published a comparison with Claude Code Review: what it costs, how it differs from `/code-review` and ultrareview, why its check never fails, and what each GitHub App can access. The tool roundup now covers eight tools.

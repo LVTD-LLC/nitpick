@@ -400,6 +400,15 @@ async fn assets_are_immutable(pool: PgPool) {
     let (status, headers, _) = send(&app, get("/assets/favicon.png", None)).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(headers[header::CONTENT_TYPE], "image/png");
+    // The stylesheet's fonts are embedded with it; none load from a third party.
+    let css = include_str!("../assets/style.css");
+    for font in css.split("url(\"fonts/").skip(1).map(|rest| rest.split('"').next().unwrap()) {
+        let (status, headers, _) = send(&app, get(&format!("/assets/fonts/{font}"), None)).await;
+        assert_eq!(status, StatusCode::OK, "{font}");
+        assert_eq!(headers[header::CONTENT_TYPE], "font/woff2");
+    }
+    assert_eq!(css.matches("url(\"fonts/").count(), 3);
+    assert!(!css.contains("https://"), "styles must not depend on external hosts");
     let (status, _, _) = send(&app, get("/assets/missing.css", None)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
@@ -2908,6 +2917,14 @@ async fn review_setup_tracks_saved_key_and_connected_repo(pool: PgPool) {
     assert!(ordered.find("demo/z").unwrap() < ordered.find("demo/example").unwrap());
     assert!(ordered.find("demo/example").unwrap() < ordered.find("demo/a").unwrap());
     assert!(ordered.contains("demo/z/pull/2") && ordered.contains("5/5"));
+    // The score is always a number; its tone class only adds emphasis.
+    assert!(ordered.contains("class=\"score score-5\">5/5") && ordered.contains("class=\"score score-3\">3/5"));
+    for (notice, role) in [("queued", "status"), ("failed", "alert")] {
+        let page = send(&site, get(&format!("/dashboard?tab={notice}"), Some(&cookie))).await.2;
+        assert!(page.contains(&format!("<p role=\"{role}\" class=\"alert\">")), "{notice}");
+    }
+    let header = ordered.split_once("</header>").unwrap().0;
+    assert_eq!(header.matches("class=\"nav-item\"").count(), 3, "{header}");
     let custom = "action=repository&repository=demo%2Fexample&mode=inherit&model=custom%2Fmodel";
     assert_eq!(send(&site, form("/reviews", custom, Some(&cookie))).await.0, StatusCode::SEE_OTHER);
     let (_, other) = settings_user(&pool, "other-reviewer@example.com").await;
@@ -2978,6 +2995,9 @@ async fn github_selection_queues_once_without_contacting_github(pool: PgPool) {
     sqlx::query!("INSERT INTO review_link(user_id,github_id,login,choices,expires_at) VALUES($1,17,'tester',$2,now()+interval '20 minutes')",user.id,serde_json::json!([{"id":42,"installation":1,"repo":"invalid"}])).execute(&pool).await.unwrap();
     let picker = send(&site, get("/reviews", Some(&cookie))).await.2;
     assert!(picker.contains("value=\"42\" checked") && picker.contains("id=\"confirm-repos\">Continue</button>"));
+    let current = picker.split_once("aria-current=\"step\">").expect("setup shows the current step").1;
+    assert!(current.starts_with("<span>Choose repositories"), "{current}");
+    assert!(picker.contains("Connect GitHub<span class=\"visually-hidden\"> (done)</span>"));
     let post = |body| form("/reviews/github/enable", body, Some(&cookie));
     assert_eq!(send(&site, post("repository=43")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     for _ in 0..2 {

@@ -65,7 +65,7 @@ Watch for silent skips too. Claude Code Action's docs say a skipped fork PR stil
 
 **Pick it if** your team already uses Claude and wants an agent that can also change code.
 
-**Watch for:** you write the review prompt and choose the allowed tools, so quality and permissions are yours to manage.
+**Watch for:** you write the review prompt and choose the allowed tools, so quality and permissions are yours to manage. Anthropic also sells a managed reviewer, which we cover in [Nitpick vs Claude Code Review](/blog/nitpick-vs-claude-code-review).
 
 ### Kodus
 

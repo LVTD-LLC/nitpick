@@ -66,7 +66,7 @@ CodeRabbit offers a 14-day trial of Essentials and Advanced. After that, reviews
 
 **What's the best CodeRabbit alternative?**
 
-It depends on why you're leaving. For whole-repo context, look at Greptile. For a bundled platform, Graphite. For a simpler GitHub reviewer with your own models, Nitpick. Our [roundup of AI code review tools](/blog/best-ai-code-review-tools) covers seven options.
+It depends on why you're leaving. For whole-repo context, look at Greptile. For a bundled platform, Graphite. For a simpler GitHub reviewer with your own models, Nitpick. Our [roundup of AI code review tools](/blog/best-ai-code-review-tools) covers eight options.
 
 **Can I run Nitpick and CodeRabbit side by side?**
 

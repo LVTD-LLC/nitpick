@@ -1,14 +1,14 @@
 +++
 title = "The best AI code review tools for GitHub pull requests in 2026"
 slug = "best-ai-code-review-tools"
-description = "Seven AI PR review tools compared on pricing and what lands on your PR: Nitpick, CodeRabbit, Greptile, Bugbot, Copilot, Qodo and Graphite."
+description = "Eight AI PR review tools compared on price and PR output: Nitpick, CodeRabbit, Greptile, Bugbot, Copilot, Claude, Qodo and Graphite."
 author = "Nitpick team"
 date = "2026-12-15"
 +++
 
 Every AI code review tool promises to catch bugs before merge. The differences show up later: in the bill, in how many comments land on each PR, and in whether you can see what the reviewer actually checked.
 
-We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked on December 15, 2026, and each entry says who should pick it over us.
+We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked on December 15, 2026 (Claude on December 23), and each entry says who should pick it over us.
 
 ## The short version
 
@@ -19,6 +19,7 @@ We build [Nitpick](/), so we're biased. We've tried to keep this list useful any
 | **Greptile** | $1 per credit, 1 credit per base review | 50 credits/month for one developer | Large codebases that need whole-repo context |
 | **Cursor Bugbot** | Usage-based (since May 2026) | Included usage on some plans | Teams already living in Cursor |
 | **GitHub Copilot code review** | GitHub AI Credits per review | Part of Copilot plans | Teams already paying for Copilot |
+| **Claude Code Review** | Token usage billed on top of a Team or Enterprise plan | None for the managed service | Teams already on a Claude organization plan |
 | **Qodo** | $30/month for 2,000 pooled credits | 14-day trial | Teams that want rules and review depth matched to risk |
 | **Graphite** | $40/seat/month for unlimited AI reviews | Limited on Hobby | Teams that want stacked PRs and a merge queue too |
 
@@ -90,6 +91,14 @@ Graphite is a code review platform first: stacked PRs, an inbox, a merge queue a
 **Pricing:** Hobby is free with limited AI reviews on personal repos. Starter is $20 per seat per month (billed annually) with limited AI reviews. Team is $40 per seat per month for unlimited AI reviews and the merge queue.
 
 **Pick it if:** you want to change how your team does review, not just add a bot. See [Nitpick vs Graphite](/blog/nitpick-vs-graphite).
+
+## 8. Claude Code Review
+
+Claude Code Review is Anthropic's managed reviewer for GitHub. Several agents read each PR, a verification step checks their findings, and the results arrive as inline comments marked Important, Nit or Pre-existing.
+
+**Pricing:** you need a Claude Team or Enterprise plan, and reviews are billed on token usage on top of it. Anthropic lists no fixed price per review. New repositories start on a review after every push, so set a monthly limit first.
+
+**Pick it if:** your company already pays for a Claude organization plan and wants detailed inline findings. See [Nitpick vs Claude Code Review](/blog/nitpick-vs-claude-code-review), which also explains how it differs from `/code-review` and ultrareview.
 
 ## Which one should you pick?
 

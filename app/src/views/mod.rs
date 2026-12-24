@@ -58,7 +58,7 @@ pub fn layout_with_metadata(
     state: &AppState,
     page: Page<'_>,
     description: Option<&str>,
-    article: Option<(&str, time::Date)>,
+    article: Option<(&str, time::Date, time::Date)>,
 ) -> Markup {
     let full_title = if page.path == "/" {
         format!("{SITE_NAME} — {}", page.title)
@@ -105,9 +105,12 @@ pub fn layout_with_metadata(
                 meta name="twitter:description" content=(description);
                 meta name="twitter:image" content={ (site_url) (image) };
                 meta name="twitter:image:alt" content=(image_alt);
-                @if let Some((author, date)) = article {
+                @if let Some((author, published, modified)) = article {
                     meta name="author" content=(author);
-                    meta property="article:published_time" content={ (date) "T00:00:00Z" };
+                    meta property="article:published_time" content={ (published) "T00:00:00Z" };
+                    @if modified != published {
+                        meta property="article:modified_time" content={ (modified) "T00:00:00Z" };
+                    }
                 }
                 @if cfg!(feature = "blog") {
                     link rel="alternate" type="application/rss+xml" title={ (SITE_NAME) " Blog" } href="/blog/rss.xml";

@@ -4,11 +4,12 @@ slug = "nitpick-vs-coderabbit"
 description = "Looking for a CodeRabbit alternative? How Nitpick and CodeRabbit compare on pricing, review noise, model choice and self-hosting."
 author = "Nitpick team"
 date = "2026-12-15"
+updated = "2026-12-24"
 +++
 
 CodeRabbit is the default answer to "which AI code reviewer should we use?" It's broad, polished and works across Git hosts. It's also a lot of product, billed per review in its own credits.
 
-Nitpick is narrower on purpose: one GitHub App, one updated summary per PR, a 1–5 merge safety score and a model you choose. Here's how they compare. Prices are from CodeRabbit's pricing page as of December 15, 2026.
+Nitpick is narrower on purpose: one GitHub App, one updated summary per PR, a 1–5 merge safety score and a model you choose. Here's how they compare. Prices are from CodeRabbit's pricing page as of December 24, 2026.
 
 ## Our take
 
@@ -21,7 +22,7 @@ Pick **Nitpick** if you're on GitHub and mostly want an answer to "is this PR sa
 | | Nitpick | CodeRabbit |
 | --- | --- | --- |
 | Pricing | Free on default models; your own OpenRouter key for others | 1 Carrot ($1) per review on Essentials, 3 on Advanced |
-| Free option | Free beta by invitation; MIT CLI runner | 14-day trial |
+| Free option | Free beta by invitation; MIT CLI runner | Free reviews on public repositories; PR summaries only on private ones; 14-day Advanced trial |
 | Git hosts | GitHub | GitHub, GitLab, Azure DevOps and more |
 | Model choice | Any OpenRouter model, set separately for reviewer and verifier | Chosen by CodeRabbit |
 | Output on the PR | One sticky summary, updated on each push; inline comments optional | Summary, walkthrough, diagrams and inline comments |
@@ -62,11 +63,11 @@ Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitl
 
 **Is CodeRabbit free?**
 
-CodeRabbit offers a 14-day trial of Essentials and Advanced. After that, reviews are billed in Carrots ($1 each). Nitpick's hosted beta is free, by invitation.
+Partly. Pull request reviews on public repositories are free. For private repositories, the Free plan covers PR summaries and limited IDE and CLI reviews. Full reviews there cost Carrots ($1 each) after a 14-day trial of Advanced. Nitpick's hosted beta is free, by invitation.
 
 **What's the best CodeRabbit alternative?**
 
-It depends on why you're leaving. For whole-repo context, look at Greptile. For a bundled platform, Graphite. For a simpler GitHub reviewer with your own models, Nitpick. Our [roundup of AI code review tools](/blog/best-ai-code-review-tools) covers eight options.
+It depends on why you're leaving. For whole-repo context, look at Greptile. For a bundled platform, Graphite. For a simpler GitHub reviewer with your own models, Nitpick. Our [roundup of AI code review tools](/blog/best-ai-code-review-tools) covers nine options.
 
 **Can I run Nitpick and CodeRabbit side by side?**
 

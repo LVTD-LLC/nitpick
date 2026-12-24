@@ -29,6 +29,8 @@ draft = true
 
 Write the article below the closing delimiter. The title becomes the page heading; start body headings at `##`. Use a unique slug with lowercase letters, digits, and single hyphens. Raw HTML is displayed as text.
 
+When you change what a published post says, add `updated = "2026-10-21"` below `date`. Readers see both dates, and the sitemap and structured data use the newer one. Leave it alone for typo fixes.
+
 ## Publish
 
 Set `draft = false`, or remove the draft field. Drafts are excluded from article pages, the listing, RSS, and the sitemap. A future date does not schedule publication.

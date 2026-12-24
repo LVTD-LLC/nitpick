@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Blog: Codex code review and corrected competitor prices
+
+- Published a comparison with Codex code review: which ChatGPT plans include it, how GitHub reviews count, how to turn it on, and what its GitHub App can access. The tool roundup now covers nine tools.
+- Corrected facts that changed at the source: Greptile no longer has a free Starter plan, Cursor is now called Grok Build and new customers need its $30 plan for Bugbot, and CodeRabbit reviews public repositories for free.
+- Posts can show an "Updated" date. Structured data and the sitemap use it too.
+
 ## 2026-12-23 — Simpler app design
 
 - Signed-in navigation now has three entries: Repositories, Agent setup and Settings.

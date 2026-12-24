@@ -1,14 +1,17 @@
 +++
 title = "Nitpick vs Cursor Bugbot: a Bugbot alternative outside Cursor"
 slug = "nitpick-vs-bugbot"
-description = "Cursor Bugbot vs Nitpick: pricing after Bugbot's usage-based change, model choice, PR output and when each AI code reviewer fits."
+description = "Cursor is now Grok Build. Which plans include Bugbot, what it costs, and when Nitpick is the better AI code reviewer for GitHub pull requests."
 author = "Nitpick team"
 date = "2026-12-15"
+updated = "2026-12-24"
 +++
 
 Bugbot is Cursor's PR reviewer. It reads the diff, leaves line comments with a severity, and gives you a link that opens the fix in your editor. If your team lives in Cursor, that loop is hard to beat.
 
-Nitpick is editor-agnostic: a GitHub App that posts one updated summary per PR, with a 1–5 merge safety score, from models you choose. Here's how they compare, based on Bugbot's docs as of December 15, 2026.
+**Cursor is now called Grok Build.** Its docs and pricing have moved to Grok's sites, and new customers buy different plans. Bugbot keeps its name, its GitHub check is still called `Cursor Bugbot`, and `cursor review` still starts a review. We use "Cursor" below where the old name is clearer.
+
+Nitpick is editor-agnostic: a GitHub App that posts one updated summary per PR, with a 1–5 merge safety score, from models you choose. Here's how they compare, based on Bugbot's docs and plan pages as of December 24, 2026.
 
 ## Our take
 
@@ -20,10 +23,10 @@ Pick **Nitpick** if your team uses a mix of editors and agents, you want to choo
 
 | | Nitpick | Cursor Bugbot |
 | --- | --- | --- |
-| Pricing | Free on default models; your own OpenRouter key for others | Usage-based since May 2026; included usage, then prepaid credit |
-| Free option | Free beta by invitation; MIT CLI runner | Included usage on eligible plans |
+| Pricing | Free on default models; your own OpenRouter key for others | New customers: Premium at $30/month or higher, then prepaid credit |
+| Free option | Free beta by invitation; MIT CLI runner | None; Free and Plus don't include Bugbot |
 | Git hosts | GitHub | GitHub, GitLab, Bitbucket, Azure DevOps |
-| Editor tie-in | None; any editor or agent | "Fix in" links open findings in Cursor |
+| Editor tie-in | None; any editor or agent | "Fix in" links open findings in Grok Build |
 | Model choice | Any OpenRouter model with your key; separate reviewer and verifier | Effort levels (usage-based plans) |
 | Output on the PR | One sticky summary updated per push; inline comments optional | Inline comments with severity, plus a check run |
 | Merge signal | 1–5 merge safety score; CLI exit codes for CI | Check status; can fail on unresolved findings |
@@ -33,7 +36,18 @@ Pick **Nitpick** if your team uses a mix of editors and agents, you want to choo
 
 ## Pricing
 
-Bugbot moved to usage-based billing in May 2026. Each review first uses your plan's included usage, then bills from prepaid credit. Learning runs count as usage too, and Autofix bills as Cloud Agent usage. Cursor's pricing page has current rates.
+Bugbot is usage-based, and it comes with some plans only. On December 24, 2026, the [plan page](https://docs.grok.com/build/agents-window/models-and-pricing) and [price list](https://docs.grok.com/x-subscription/pricing) showed:
+
+| Plan for new customers | Price per month | Bugbot |
+| --- | --- | --- |
+| Free and Plus | $0 and $8 | Not included |
+| Premium | $30 | Included |
+| Super and Ultra | $100 and $200 | Included |
+| Teams | From $30 per seat | Billed from the team's prepaid credit |
+
+On an individual plan, each review first draws on your included usage. That's one weekly pool shared with Grok and Grok Build, so heavy coding leaves less for reviews. After that, reviews bill from prepaid credit. Learning runs count as usage too, and Autofix bills as Cloud Agent usage.
+
+Already on Cursor Pro, Pro+ or Ultra? Those legacy plans keep working and include Bugbot. Compare before you switch, because switching is permanent.
 
 Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 
@@ -49,7 +63,7 @@ Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitl
 
 ## Where Bugbot wins
 
-**The fix loop.** Findings that open straight into Cursor, plus Autofix, close the gap between "found" and "fixed" faster than anything Nitpick offers.
+**The fix loop.** Findings that open straight into Grok Build, plus Autofix, close the gap between "found" and "fixed" faster than anything Nitpick offers.
 
 **More Git hosts.** GitLab, Bitbucket and Azure DevOps are supported. Nitpick is GitHub-only.
 
@@ -59,11 +73,15 @@ Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitl
 
 **How much does Cursor Bugbot cost?**
 
-Bugbot is usage-based. It consumes your plan's included usage first, then bills additional reviews from prepaid credit. Check Cursor's pricing page for current rates. Teams on the older seat-based plan follow legacy pricing.
+New customers need at least the $30 Premium plan. Reviews use that plan's included usage first, then prepaid credit. There is no fixed price per review. Bugbot's [product page](https://cursor.com/bugbot) puts the average at $1.00 to $1.50. Teams pay from $30 per seat, with reviews billed from prepaid credit. Older Cursor plans keep their own terms.
 
 **Does Bugbot work without Cursor?**
 
-Bugbot runs on your Git host, so anyone can receive its PR comments. The "Fix in" links are built for Cursor's apps.
+Yes. Reviews appear on your Git host. On an individual plan, the docs say Bugbot runs only on PRs you author. A team plan covers everyone who contributes to its enabled private repositories. The "Fix in" links are built for Grok Build's apps, the new name for Cursor's.
+
+**Is Bugbot still called Cursor Bugbot?**
+
+On GitHub, yes: its check is named `Cursor Bugbot`. The product around it is now Grok Build.
 
 **What's a good Cursor Bugbot alternative?**
 

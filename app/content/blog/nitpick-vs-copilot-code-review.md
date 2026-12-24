@@ -71,4 +71,4 @@ CodeRabbit for breadth, Greptile for whole-repo context, or Nitpick for a clear 
 
 ## Try it on one PR
 
-[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. More comparisons: [Nitpick vs Claude Code Review](/blog/nitpick-vs-claude-code-review), [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot) and [Nitpick vs Graphite](/blog/nitpick-vs-graphite).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. More comparisons: [Nitpick vs Codex code review](/blog/nitpick-vs-codex-code-review), [Nitpick vs Claude Code Review](/blog/nitpick-vs-claude-code-review), [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot) and [Nitpick vs Graphite](/blog/nitpick-vs-graphite).

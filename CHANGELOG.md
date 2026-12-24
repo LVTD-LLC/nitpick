@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Waitlist measurement
+
+- Count completed waitlist requests with one analytics event that carries no email address or other form data. The waitlist page now records pageviews like the other public pages.
+
 ## 2026-12-24 — Blog: Codex code review and corrected competitor prices
 
 - Published a comparison with Codex code review: which ChatGPT plans include it, how GitHub reviews count, how to turn it on, and what its GitHub App can access. The tool roundup now covers nine tools.

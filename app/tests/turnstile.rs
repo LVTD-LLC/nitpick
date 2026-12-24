@@ -178,6 +178,7 @@ async fn waitlist_verifies_and_queues_once_per_address(pool: sqlx::PgPool) {
     assert!(
         page.contains(SITE_KEY) && page.contains("data-action=\"waitlist\"") && !page.contains("type=\"password\"")
     );
+    assert!(!page.contains("data-waitlist-joined"));
     for (email, token, status) in
         [("Dev", "bad", StatusCode::BAD_REQUEST), ("Dev", GOOD, StatusCode::OK), ("dev", GOOD, StatusCode::OK)]
     {
@@ -193,6 +194,11 @@ async fn waitlist_verifies_and_queues_once_per_address(pool: sqlx::PgPool) {
             .await
             .unwrap();
         assert_eq!(response.status(), status);
+        // The analytics marker appears only on success, and the page never echoes the address.
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        let body = std::str::from_utf8(&body).unwrap();
+        assert_eq!(body.contains("data-waitlist-joined"), status == StatusCode::OK);
+        assert!(!body.contains("example.org"));
         let count = sqlx::query_scalar!("SELECT count(*) FROM jobs WHERE kind='waitlist_notify'")
             .fetch_one(&pool)
             .await

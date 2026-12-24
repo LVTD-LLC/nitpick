@@ -27,7 +27,8 @@ fn render(state: &SharedState, error: Option<&str>, joined: bool) -> Response {
         section class="page auth-page" {
             div class="auth-card" {
                 @if joined {
-                    h1 {"You’re on the list."}
+                    // analytics.js counts this marker; it must never carry the address.
+                    h1 data-waitlist-joined {"You’re on the list."}
                     p {"I’ll email you personally when it’s your turn to try Nitpick. — Rasul"}
                     a href="/" {"Back to Nitpick"}
                 } @else {

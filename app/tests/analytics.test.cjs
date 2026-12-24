@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = readFileSync(join(__dirname, '../assets/analytics.js'), 'utf8');
 
-function load(userId = '', previousUser, sdkAvailable = true, webAnalytics = true, production = false) {
+function load(userId = '', previousUser, sdkAvailable = true, webAnalytics = true, production = false, page = {}) {
     const calls = [];
     let script;
     let options;
@@ -19,13 +19,17 @@ function load(userId = '', previousUser, sdkAvailable = true, webAnalytics = tru
         get_property(name) { assert.equal(name, '$user_id'); return previousUser; },
         reset(resetDevice) { calls.push(['reset', resetDevice]); },
         identify(id) { calls.push(['identify', id]); },
-        capture(event) { calls.push(['capture', event]); },
+        capture(...args) { calls.push(['capture', ...args]); },
     };
     const context = {
         window: { location: { hostname: 'nitpick.sh' }, posthog: sdkAvailable ? posthog : undefined },
-    location: { pathname: "/" },
+    location: { pathname: page.pathname || "/" },
         document: {
       referrer: "",
+            querySelector(selector) {
+                assert.equal(selector, '[data-waitlist-joined]');
+                return page.joined ? {} : null;
+            },
             currentScript: { dataset: {
                 projectToken: 'phc_test', apiHost: production ? 'https://us.i.posthog.com' : 'https://eu.i.posthog.com',
                 sdkUrl: 'https://eu-assets.i.posthog.com/static/array.js', userId,
@@ -103,4 +107,19 @@ test('US browser SDK and events use the first-party proxy', () => {
     const { options } = load('', undefined, true, true, true);
     assert.equal(options.api_host, 'https://e.nitpick.sh');
     assert.equal(options.ui_host, 'https://us.posthog.com');
+});
+
+test('a completed waitlist request sends one event without properties', () => {
+    const joined = { pathname: '/waitlist', joined: true };
+    assert.deepEqual(load('', undefined, true, true, false, joined).calls,
+        [['capture', '$pageview'], ['capture', 'waitlist_joined']]);
+    assert.deepEqual(load('user-a', undefined, true, true, false, joined).calls,
+        [['identify', 'user-a'], ['capture', '$pageview'], ['capture', 'waitlist_joined']]);
+    assert.deepEqual(load('user-b', 'user-a', true, true, false, joined).calls,
+        [['reset', true], ['identify', 'user-b'], ['capture', '$pageview'], ['capture', 'waitlist_joined']]);
+});
+
+test('opening the waitlist form or failing it only counts a pageview', () => {
+    assert.deepEqual(load('', undefined, true, true, false, { pathname: '/waitlist' }).calls,
+        [['capture', '$pageview']]);
 });

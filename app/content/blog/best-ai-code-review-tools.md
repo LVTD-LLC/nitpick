@@ -1,24 +1,26 @@
 +++
 title = "The best AI code review tools for GitHub pull requests in 2026"
 slug = "best-ai-code-review-tools"
-description = "Eight AI PR review tools compared on price and PR output: Nitpick, CodeRabbit, Greptile, Bugbot, Copilot, Claude, Qodo and Graphite."
+description = "Nine AI PR review tools compared on price and PR output, including CodeRabbit, Greptile, Bugbot, Copilot, Claude, Codex and Qodo."
 author = "Nitpick team"
 date = "2026-12-15"
+updated = "2026-12-24"
 +++
 
 Every AI code review tool promises to catch bugs before merge. The differences show up later: in the bill, in how many comments land on each PR, and in whether you can see what the reviewer actually checked.
 
-We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked on December 15, 2026 (Claude on December 23), and each entry says who should pick it over us.
+We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked on December 24, 2026 (Claude on December 23), and each entry says who should pick it over us.
 
 ## The short version
 
 | Tool | Pricing model | Free option | Best for |
 | --- | --- | --- | --- |
 | **Nitpick** | Free on shared models; bring an OpenRouter key for others | Free beta by invitation, MIT CLI | GitHub teams who want a merge score and control over models and cost |
-| **CodeRabbit** | Credits ("Carrots", $1 each) per review | 14-day trial | Teams that want the broadest feature set |
-| **Greptile** | $1 per credit, 1 credit per base review | 50 credits/month for one developer | Large codebases that need whole-repo context |
-| **Cursor Bugbot** | Usage-based (since May 2026) | Included usage on some plans | Teams already living in Cursor |
+| **CodeRabbit** | Credits ("Carrots", $1 each) per review | Public repositories; summaries only on private ones | Teams that want the broadest feature set |
+| **Greptile** | $1 per credit, 1 credit per Base review | 100 trial credits for two weeks | Large codebases that need whole-repo context |
+| **Cursor Bugbot** | Usage-based, on plans from $30/month | None for new customers | Teams already living in Cursor, now Grok Build |
 | **GitHub Copilot code review** | GitHub AI Credits per review | Part of Copilot plans | Teams already paying for Copilot |
+| **Codex code review** | Part of a paid ChatGPT plan, from $20/month | None on GitHub | Teams already paying for ChatGPT |
 | **Claude Code Review** | Token usage billed on top of a Team or Enterprise plan | None for the managed service | Teams already on a Claude organization plan |
 | **Qodo** | $30/month for 2,000 pooled credits | 14-day trial | Teams that want rules and review depth matched to risk |
 | **Graphite** | $40/seat/month for unlimited AI reviews | Limited on Hobby | Teams that want stacked PRs and a merge queue too |
@@ -48,7 +50,7 @@ What you get on the PR is one sticky summary with a **1–5 merge safety score**
 
 CodeRabbit is the most searched name in the category and has the widest product: PR reviews, IDE and CLI reviews, a PR triage queue, security review, agentic QA and a coding agent.
 
-**Pricing:** reviews cost "Carrots", where 1 Carrot is $1. On Essentials a review costs 1 Carrot; on Advanced it costs 3 and adds security review, blast radius and architecture impact. Enterprise uses an annual commitment. Both self-serve plans start with a 14-day trial.
+**Pricing:** reviews cost "Carrots", where 1 Carrot is $1. On Essentials a review costs 1 Carrot; on Advanced it costs 3 and adds security review, blast radius and architecture impact. Enterprise uses an annual commitment. Those prices cover up to 25 files on Essentials and 50 on Advanced, and each re-review counts. Reviews on public repositories are free. Private ones get PR summaries on the Free plan and a 14-day trial of Advanced.
 
 **Pick it if:** you want one vendor for review, triage and security, across several Git hosts. Read our [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit) comparison for the details.
 
@@ -56,17 +58,17 @@ CodeRabbit is the most searched name in the category and has the widest product:
 
 Greptile builds context from your whole repository, which shows on large codebases where a bug lives two files away from the diff.
 
-**Pricing:** the Starter plan is free for one developer with 50 credits a month. Pro has no seat fees: $1 per credit, with a base review at 1 credit, a Plus review at 3 and an Apex review at 10. Self-hosting is on Enterprise. Qualifying open source projects can apply for free use.
+**Pricing:** Pro has no seat fees: $1 per credit, with a Base review at 1 credit, a Plus review at 3 and an Apex review at 10. Core is $100 a month for one developer, with unlimited Lite reviews. Both start with 100 free credits that expire after two weeks. The old free Starter plan is gone. Self-hosting is on Enterprise. Qualifying open source projects can apply for free use.
 
 **Pick it if:** cross-file and cross-repo context matters more than anything else. See [Nitpick vs Greptile](/blog/nitpick-vs-greptile).
 
 ## 4. Cursor Bugbot
 
-Bugbot reviews PRs on GitHub, GitLab, Bitbucket and Azure DevOps, leaves line comments with severity, and links each finding straight into the editor to fix it. It can learn rules from merged PRs.
+Cursor is now called Grok Build, but Bugbot keeps its name. It reviews PRs on GitHub, GitLab, Bitbucket and Azure DevOps, leaves line comments with severity, and links each finding straight into the editor to fix it. It can learn rules from merged PRs.
 
-**Pricing:** usage-based since Cursor's May 2026 pricing change. Bugbot first uses your plan's included usage, then bills further reviews from prepaid credit. Current rates are on Cursor's pricing page.
+**Pricing:** usage-based. New customers need the Premium plan at $30 a month or higher; Free and Plus don't include Bugbot. Reviews use your plan's included usage first, then prepaid credit. Bugbot's product page puts the average review at $1.00 to $1.50. Teams start at $30 per seat, with reviews billed from the team's prepaid credit. Older Cursor plans keep working.
 
-**Pick it if:** your team already works in Cursor and wants review findings one click from a fix. See [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot).
+**Pick it if:** your team already works in Cursor (Grok Build) and wants review findings one click from a fix. See [Nitpick vs Cursor Bugbot](/blog/nitpick-vs-bugbot).
 
 ## 5. GitHub Copilot code review
 
@@ -100,9 +102,17 @@ Claude Code Review is Anthropic's managed reviewer for GitHub. Several agents re
 
 **Pick it if:** your company already pays for a Claude organization plan and wants detailed inline findings. See [Nitpick vs Claude Code Review](/blog/nitpick-vs-claude-code-review), which also explains how it differs from `/code-review` and ultrareview.
 
+## 9. Codex code review
+
+Codex reviews a GitHub PR when you comment `@codex review`, or automatically if you turn that on. It posts a normal GitHub review and only flags its two highest priorities, P0 and P1. Rules live in `AGENTS.md`.
+
+**Pricing:** it comes with paid ChatGPT plans: Plus at $20 a month, Pro from $100, and Business at $25 per user a month or $20 billed annually. GitHub reviews count as Code Review usage on your plan. OpenAI doesn't publish a price per review, and an API key alone doesn't include the GitHub integration.
+
+**Pick it if:** your team already pays for ChatGPT and wants few, serious comments. See [Nitpick vs Codex code review](/blog/nitpick-vs-codex-code-review) for the setup steps, limits and app permissions.
+
 ## Which one should you pick?
 
-- **Already on Copilot or Cursor?** Try the reviewer you already pay for first. It costs nothing to set up.
+- **Already on Copilot, Cursor or ChatGPT?** Try the reviewer you already pay for first. Check that your plan includes it.
 - **Need several Git hosts or enterprise controls?** CodeRabbit, Greptile or Qodo.
 - **Want stacked PRs and a merge queue?** Graphite.
 - **On GitHub and want one clear score per PR, a model you choose and a bill you can predict?** [Join the Nitpick waitlist](/waitlist).
@@ -112,7 +122,7 @@ Claude Code Review is Anthropic's managed reviewer for GitHub. Several agents re
 
 **Which AI code review tool is free?**
 
-Greptile's Starter plan is free for one developer (50 credits a month). Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's hosted beta is free by invitation, and its CLI runner is MIT licensed. CodeRabbit and Qodo offer 14-day trials.
+CodeRabbit reviews public repositories for free and summarizes PRs on private ones. Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's hosted beta is free by invitation, and its CLI runner is MIT licensed. Qualifying open source projects can apply for free Greptile use. For private code, CodeRabbit and Qodo have 14-day trials, and Greptile gives you 100 credits for two weeks.
 
 **Can an AI reviewer replace human code review?**
 

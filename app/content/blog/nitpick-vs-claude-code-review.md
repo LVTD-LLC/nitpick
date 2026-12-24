@@ -127,4 +127,4 @@ Yes. They're separate GitHub Apps. Once you have beta access, set both to manual
 
 ## Try it on one PR
 
-[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. Still comparing? Read [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review) or the [full roundup of AI code review tools](/blog/best-ai-code-review-tools).
+[Join the waitlist](/waitlist) for the hosted beta. To try one PR today, [run the open source runner](/blog/open-source-ai-code-review) from your terminal. Still comparing? Read [Nitpick vs Codex code review](/blog/nitpick-vs-codex-code-review), [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review) or the [full roundup of AI code review tools](/blog/best-ai-code-review-tools).

@@ -219,7 +219,11 @@ pub fn build_configured(
     let blog_urls = maud::html! {
         url { loc { (cfg.site_url.trim_end_matches('/')) "/blog" } }
         @for post in &blog.posts {
-            url { loc { (cfg.site_url.trim_end_matches('/')) (post.path) } }
+            url {
+                loc { (cfg.site_url.trim_end_matches('/')) (post.path) }
+                // A content date from front matter, never the build date.
+                lastmod { (post.modified()) }
+            }
         }
     };
     #[cfg(not(feature = "blog"))]

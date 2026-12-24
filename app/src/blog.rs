@@ -24,6 +24,8 @@ struct FrontMatter {
     description: String,
     author: String,
     date: String,
+    /// Set when the content materially changes, never for a rebuild.
+    updated: Option<String>,
     #[serde(default)]
     draft: bool,
 }
@@ -35,8 +37,17 @@ pub struct Post {
     pub author: String,
     pub date: Date,
     pub display_date: String,
+    /// Last material content change, with its display form. Never earlier than `date`.
+    pub updated: Option<(Date, String)>,
     pub path: String,
     pub body: Markup,
+}
+
+impl Post {
+    /// The content date for sitemaps and structured data.
+    pub fn modified(&self) -> Date {
+        self.updated.as_ref().map_or(self.date, |(date, _)| *date)
+    }
 }
 
 pub struct Blog {
@@ -72,6 +83,14 @@ impl Blog {
     }
 }
 
+fn parse_date(value: &str) -> Result<Date> {
+    Ok(Date::parse(value, format_description!("[year]-[month]-[day]"))?)
+}
+
+fn display_date(date: Date) -> Result<String> {
+    Ok(date.format(format_description!("[month repr:long] [day padding:none], [year]"))?)
+}
+
 fn parse(source: &str) -> Result<(FrontMatter, Post)> {
     let source = source.replace("\r\n", "\n");
     let source = source.strip_prefix("+++\n").context("expected +++ TOML front matter")?;
@@ -89,9 +108,11 @@ fn parse(source: &str) -> Result<(FrontMatter, Post)> {
                 .all(|part| !part.is_empty() && part.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())),
         "slug must contain lowercase letters or digits separated by single hyphens"
     );
-    let date = Date::parse(&meta.date, format_description!("[year]-[month]-[day]"))?;
+    let date = parse_date(&meta.date)?;
     // RSS 2.0 dates use RFC 2822, which requires a year of at least 1900.
     ensure!(date.year() >= 1900, "date must be in 1900 or later");
+    let updated = meta.updated.as_deref().map(parse_date).transpose()?;
+    ensure!(updated.is_none_or(|updated| updated >= date), "updated must not be earlier than date");
     let mut body = String::new();
     let events =
         Parser::new_ext(markdown, Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES).map(|event| match event {
@@ -106,7 +127,8 @@ fn parse(source: &str) -> Result<(FrontMatter, Post)> {
         description: meta.description.clone(),
         author: meta.author.clone(),
         date,
-        display_date: date.format(format_description!("[month repr:long] [day padding:none], [year]"))?,
+        display_date: display_date(date)?,
+        updated: updated.map(|date| anyhow::Ok((date, display_date(date)?))).transpose()?,
         path: format!("/blog/{}", meta.slug),
         body: PreEscaped(body),
     };
@@ -187,6 +209,22 @@ mod tests {
         assert!(rss.contains("A &lt;guide&gt; &amp; notes"));
         assert!(rss.contains("<link>https://example.com/blog/new</link>"));
         assert!(rss.contains("Tue, 06 Oct 2026 00:00:00 +0000"));
+    }
+
+    #[test]
+    fn updated_date_is_optional_and_never_precedes_publication() {
+        let (_, original) = source("post", "2026-10-06", false);
+        let post = parse(&original).unwrap().1;
+        assert!(post.updated.is_none());
+        assert_eq!(post.modified(), post.date);
+        let with = |updated: &str| original.replace("draft =", &format!("updated = \"{updated}\"\ndraft ="));
+        let post = parse(&with("2026-12-24")).unwrap().1;
+        assert_eq!(post.modified().to_string(), "2026-12-24");
+        assert_eq!(post.updated.unwrap().1, "December 24, 2026");
+        assert_eq!(post.display_date, "October 6, 2026");
+        for invalid in ["2026-10-05", "2026-02-30", ""] {
+            assert!(parse(&with(invalid)).is_err(), "{invalid}");
+        }
     }
 
     #[test]

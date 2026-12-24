@@ -105,7 +105,11 @@ async fn sitemap_lists_enabled_public_pages(pool: PgPool) {
     assert_eq!(body.contains("<loc>http://test.local/blog</loc>"), cfg!(feature = "blog"));
     #[cfg(feature = "blog")]
     for post in app::blog::Blog::load("http://test.local").unwrap().posts {
-        assert!(body.contains(&format!("<loc>http://test.local{}</loc>", post.path)));
+        assert!(body.contains(&format!(
+            "<loc>http://test.local{}</loc><lastmod>{}</lastmod>",
+            post.path,
+            post.modified()
+        )));
     }
     assert!(body.contains("<loc>http://test.local/terms</loc>"));
     assert!(body.contains("<loc>http://test.local/privacy</loc>"));
@@ -2488,6 +2492,12 @@ async fn public_pages_have_linked_json_ld_and_private_pages_do_not(pool: PgPool)
         assert_eq!(article["description"], post.description);
         assert_eq!(article["author"]["name"], post.author);
         assert_eq!(article["datePublished"], post.date.to_string());
+        assert_eq!(article["dateModified"], post.modified().to_string());
+        let modified_meta = format!("article:modified_time\" content=\"{}T00:00:00Z\"", post.modified());
+        assert_eq!(body.contains(&modified_meta), post.updated.is_some(), "{}", post.path);
+        if let Some((date, display)) = &post.updated {
+            assert!(body.contains(&format!("Updated <time datetime=\"{date}\">{display}</time>")), "{}", post.path);
+        }
     }
     for path in [
         "/sign-in",

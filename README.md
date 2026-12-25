@@ -15,7 +15,7 @@ A merge safety score, the lines worth checking, and a suggested fix.</p>
 
 One model reads the patch and nearby code. A second pass checks the proposed findings against that evidence. Pick a different model for each pass or use the same one twice.
 
-Nitpick updates one summary as you push fixes, so you can see which commit it reviewed without scrolling through old reports. Turn on inline comments for line-by-line feedback, or keep everything in the summary.
+Nitpick updates one summary as you push fixes, so you can see which commit it reviewed without scrolling through old reports. Inline comments give line-by-line feedback and are on by default. Turn them off to keep everything in the summary.
 
 ## Try it on one PR
 

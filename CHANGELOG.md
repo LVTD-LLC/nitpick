@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — Blog: our code review prompts
+
+- Published the two prompts Nitpick runs, with a version to copy into any chat or coding agent, the reason behind the main rules, and how the Codex, PR-Agent, Claude Code security review and Open Code Review prompts differ. The open source guide and the AI-generated code guide link to it.
+- Prompt text in posts wraps on narrow screens instead of scrolling sideways.
+- The README now says inline comments are on by default.
+
 ## 2026-12-24 — Waitlist measurement
 
 - Count completed waitlist requests with one analytics event that carries no email address or other form data. The waitlist page now records pageviews like the other public pages.

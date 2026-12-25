@@ -493,6 +493,7 @@ fieldset > .hint { margin-top: 10px; }
 .prose code { font-size: .85em; padding: 2px 5px; border-radius: 4px; background: var(--bg-soft); }
 .prose pre { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); overflow-x: auto; line-height: 1.65; }
 .prose pre code { padding: 0; background: none; }
+.prose pre .language-prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .prose blockquote { margin-left: 0; margin-right: 0; padding-left: 20px; border-left: 3px solid var(--accent); color: var(--fg-muted); }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9em; }

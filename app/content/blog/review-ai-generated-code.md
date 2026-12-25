@@ -205,7 +205,7 @@ If you want that first read on GitHub, [join the Nitpick waitlist](/waitlist). T
 
 **Can the same AI review the code it wrote?**
 
-It can, and it may catch slips. But if it misread the request, it can make the same mistake again in the review. Start a fresh session or use a different model, and give it the original request along with the diff. Keep a person on the final decision.
+It can, and it may catch slips. But if it misread the request, it can make the same mistake again in the review. Start a fresh session or use a different model, and give it the original request along with the diff. Our [AI code review prompt](/blog/ai-code-review-prompt) is ready to paste. Keep a person on the final decision.
 
 **Can I approve a pull request that Copilot wrote for me?**
 

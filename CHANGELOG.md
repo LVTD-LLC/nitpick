@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Blog: what "nit" means in code review
+
+- Published a guide to the word "nit" with counts from 11,650 public review comments in 16 open source projects: how often reviewers use it, whether nits hold up an approval, and what they ask for. The Claude Code Review comparison and the AI-generated code guide link to it.
+- The homepage links to three guides under the waitlist button.
+
 ## 2026-12-25 — Blog: our code review prompts
 
 - Published the two prompts Nitpick runs, with a version to copy into any chat or coding agent, the reason behind the main rules, and how the Codex, PR-Agent, Claude Code security review and Open Code Review prompts differ. The open source guide and the AI-generated code guide link to it.

@@ -1,5 +1,13 @@
 use maud::{Markup, html};
 
+/// Posts the hosted homepage links to: the two guides for choosing a tool, then the word we're named after.
+#[cfg(feature = "blog")]
+const HOME_GUIDES: [(&str, &str); 3] = [
+    ("/blog/best-ai-code-review-tools", "Compare AI reviewers"),
+    ("/blog/open-source-ai-code-review", "Open source options"),
+    ("/blog/what-does-nit-mean-in-code-review", "What \u{201c}nit\u{201d} means"),
+];
+
 pub fn home(beta: bool) -> Markup {
     html! {
         section class="hero" {
@@ -13,6 +21,7 @@ pub fn home(beta: bool) -> Markup {
                 }
                 div class="cta" { a class="btn btn-primary btn-lg" href="/waitlist" { "Join waitlist" } }
                 p class="muted" { "Free during beta. No API key required." }
+                (home_guides())
             } @else {
                 p class="lede" { "Nitpick reviews GitHub pull requests, scores merge safety out of five and suggests fixes on the lines that matter." }
                 div class="cta" {
@@ -22,6 +31,17 @@ pub fn home(beta: bool) -> Markup {
             }
         }
     }
+}
+
+fn home_guides() -> Markup {
+    #[cfg(feature = "blog")]
+    return html! {
+        nav class="home-guides" aria-label="Guides" {
+            @for (path, label) in HOME_GUIDES { a href=(path) { (label) } }
+        }
+    };
+    #[cfg(not(feature = "blog"))]
+    html! {}
 }
 
 /// The call to action of a site without accounts.
@@ -231,6 +251,17 @@ mod tests {
             }
         }
         assert_eq!(h1_count, 1, "homepage needs exactly one H1");
+    }
+
+    #[cfg(feature = "blog")]
+    #[test]
+    fn homepage_guides_point_at_published_posts() {
+        let blog = crate::blog::Blog::load("https://example.test").unwrap();
+        let html = home(true).into_string();
+        for (path, _) in HOME_GUIDES {
+            assert!(html.contains(&format!("href=\"{path}\"")), "homepage must link to {path}");
+            assert!(blog.posts.iter().any(|post| post.path == path), "{path} is not a published post");
+        }
     }
 
     #[cfg(feature = "auth")]

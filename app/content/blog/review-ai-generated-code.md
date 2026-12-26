@@ -185,6 +185,8 @@ We fixed the code by using `percent_of` and changing the check to `today > coupo
 
 Two of those tests still pass on the old code. The last-day test should, because it guards a rule that already worked. The small-order test is harmless, so we left it in, but we wouldn't count it as evidence for the fix.
 
+When you write up what you found, keep the must-fix bugs apart from the [nits](/blog/what-does-nit-mean-in-code-review), so the author knows what blocks the merge.
+
 ## What to automate and what to keep
 
 | Check | Good fit for CI | Needs a person when |

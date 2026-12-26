@@ -250,6 +250,9 @@ main:has(> .hero) { display: grid; place-items: center; }
 .hero .cta + .muted { margin-top: 12px; font-size: 14px; }
 .hero .lede { font-size: clamp(16px, 2vw, 19px); margin-top: 24px; text-wrap: pretty; }
 .eyebrow { display: inline-block; font-size: 12px; font-weight: 500; color: var(--fg-muted); border: 1px solid var(--border); background: var(--card); padding: 3px 10px; border-radius: 999px; margin-bottom: 18px; font-family: var(--mono); }
+.home-guides { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 28px; font-size: 14px; }
+.home-guides a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+.home-guides a:hover { color: var(--fg); }
 .cta { display: flex; gap: 10px; justify-content: center; margin-top: 28px; }
 @media (max-width: 480px), (max-height: 640px) {
   .hero { padding: 12px 0; }
@@ -257,6 +260,7 @@ main:has(> .hero) { display: grid; place-items: center; }
   .hero .model-choice { margin-top: 10px; font-size: 14px; line-height: 1.4; }
   .hero .cta { margin-top: 16px; }
   .hero .cta + .muted { margin-top: 8px; font-size: 13px; }
+  .home-guides { margin-top: 14px; font-size: 13px; }
   body:has(main > .hero) .site-footer { padding: 12px 0; }
   body:has(main > .hero) .footer-inner { gap: 6px; flex-wrap: wrap; }
   body:has(main > .hero) .footer-inner nav { gap: 4px 12px; }

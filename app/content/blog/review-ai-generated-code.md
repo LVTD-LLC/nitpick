@@ -215,7 +215,7 @@ You can, but it may not be enough to merge. [GitHub's docs](https://docs.github.
 
 **What if the pull request is too big for this?**
 
-Ask for a smaller one. GitHub's guide suggests doing that when you can't describe the purpose in one sentence. Split it by behavior and run these checks on each part.
+Ask for a smaller one, or [split it without redoing the work](/blog/pull-request-size). GitHub's guide suggests doing that when you can't describe the purpose in one sentence. Split it by behavior and run these checks on each part.
 
 **Do I need all six checks every time?**
 

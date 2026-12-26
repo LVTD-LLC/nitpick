@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 — Blog: how big a pull request should be
+
+- Published a guide to pull request size with measurements from 8,482 merged pull requests in 13 open source projects, a size guide, and tested Git commands for splitting a large branch. The AI-generated code guide and the open source guide link to it.
+
 ## 2026-12-26 — Blog: what "nit" means in code review
 
 - Published a guide to the word "nit" with counts from 11,650 public review comments in 16 open source projects: how often reviewers use it, whether nits hold up an approval, and what they ask for. The Claude Code Review comparison and the AI-generated code guide link to it.

@@ -81,7 +81,7 @@ Watch for silent skips too. Claude Code Action's docs say a skipped fork PR stil
 
 **Pick it if** you want to try AI review on one PR without installing an app, or you want a score your own script can act on.
 
-**Watch for:** it's the most limited tool here. It's GitHub-only, refuses fork PRs, stops at 100 files or 100 KB of diff, and has no ready-made GitHub Action. Only the runner is MIT licensed. The hosted dashboard and GitHub App have [separate terms](https://github.com/LVTD-LLC/nitpick/blob/main/LICENSE.md).
+**Watch for:** it's the most limited tool here. It's GitHub-only, refuses fork PRs, stops at 100 files or 100 KB of diff ([how to split a big pull request](/blog/pull-request-size)), and has no ready-made GitHub Action. Only the runner is MIT licensed. The hosted dashboard and GitHub App have [separate terms](https://github.com/LVTD-LLC/nitpick/blob/main/LICENSE.md).
 
 ## Self-hosted doesn't always mean private
 

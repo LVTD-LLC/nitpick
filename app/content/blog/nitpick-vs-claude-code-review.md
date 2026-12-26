@@ -40,7 +40,7 @@ The rest of this page is about the first one. Ultrareview is a research preview,
 | Model choice | Any OpenRouter model with your key; separate reviewer and verifier | Chosen by Anthropic; you pick Quick, Standard or Deep |
 | Checks its own findings | Yes, in a second pass | Yes, in a verification step |
 | Output on the PR | Hosted: one summary updated per push, plus inline comments you can turn off | Inline comments, a review summary and a check run |
-| Severity or score | 1–5 merge safety score | Important, Nit or Pre-existing on each finding |
+| Severity or score | 1–5 merge safety score | Important, [Nit](/blog/what-does-nit-mean-in-code-review) or Pre-existing on each finding |
 | Can fail CI by itself | The runner exits 1 on a score of 1 to 3 | No; the check run ends as neutral |
 | Fork PRs | Not supported | Skipped automatically; a maintainer can request one |
 | Git hosts | GitHub.com | GitHub.com and GitHub Enterprise Server |

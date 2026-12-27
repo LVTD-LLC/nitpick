@@ -17,6 +17,7 @@ pub mod oauth_server;
 pub mod pages;
 #[cfg(feature = "auth")]
 pub mod settings;
+pub mod tools;
 #[cfg(feature = "auth")]
 pub mod two_factor;
 
@@ -66,7 +67,14 @@ pub fn layout_with_metadata(
         format!("{} — {SITE_NAME}", page.title)
     };
     let description = description
-        .or_else(|| legal::PAGES.iter().chain(company::PAGES).find(|entry| entry.0 == page.path).map(|entry| entry.2))
+        .or_else(|| {
+            legal::PAGES
+                .iter()
+                .chain(company::PAGES)
+                .chain(tools::PAGES)
+                .find(|entry| entry.0 == page.path)
+                .map(|entry| entry.2)
+        })
         .unwrap_or(SITE_DESCRIPTION);
     let site_url = state.cfg.site_url.trim_end_matches('/');
     let (image, image_alt) = og_image(state, page.path);
@@ -139,6 +147,7 @@ pub fn layout_with_metadata(
                                 a class="muted" href="/blog" { "Blog" }
                                 a class="muted" href="/blog/rss.xml" { "RSS" }
                             }
+                            a class="muted" href=(tools::CODEOWNERS_PATH) { "CODEOWNERS validator" }
                             a class="muted" href="/about" { "About" }
                             a class="muted" href="/contact" { "Contact" }
                             a class="muted" href="/terms" { "Terms" }

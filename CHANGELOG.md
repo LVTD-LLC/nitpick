@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — Free tool: CODEOWNERS validator
+
+- Added a CODEOWNERS checker at `/tools/codeowners-validator`. It finds lines GitHub skips and rules that never apply, and shows who owns each path. It runs in the browser and sends nothing to the server.
+- The page includes counts from the CODEOWNERS files of 470 public repositories. The footer, the tool roundup and the AI-generated code guide link to it.
+- Pageviews and error reports now cover pages under `/tools/`, without anything typed into them.
+
 ## 2026-12-26 — Blog: how big a pull request should be
 
 - Published a guide to pull request size with measurements from 8,482 merged pull requests in 13 open source projects, a size guide, and tested Git commands for splitting a large branch. The AI-generated code guide and the open source guide link to it.

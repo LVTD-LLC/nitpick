@@ -52,6 +52,12 @@ pub fn build(state: &AppState) -> HashMap<String, Markup> {
         let kind = if path == "/about" { "AboutPage" } else { "ContactPage" };
         add(path, kind, title, description, json!({"mainEntity": organization}));
     }
+    for &(path, title, description) in views::tools::PAGES {
+        let extra = json!({"applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser",
+            "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}});
+        add(path, "WebApplication", title, description, extra);
+    }
     #[cfg(feature = "blog")]
     {
         add("/blog", "Blog", "Blog", crate::blog::DESCRIPTION, json!({}));

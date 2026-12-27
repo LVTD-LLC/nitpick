@@ -1205,6 +1205,7 @@ async fn indexnow_matches_only_public_sitemap_pages(pool: PgPool) {
                 || path.starts_with("/blog/")
                 || app::views::company::PATHS.contains(&path.as_str())
                 || app::views::legal::PATHS.contains(&path.as_str())
+                || app::views::tools::PATHS.contains(&path.as_str())
         );
         assert_eq!(send(&router, get(path, None)).await.0, StatusCode::OK);
     }

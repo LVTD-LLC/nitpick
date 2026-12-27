@@ -71,6 +71,12 @@ pub fn load(
             title: title.into(),
             description: description.into(),
         }));
+        pages.extend(crate::views::tools::PAGES.iter().map(|&(path, title, description)| Page {
+            path: path.into(),
+            label: "Free tool".into(),
+            title: title.into(),
+            description: description.into(),
+        }));
         #[cfg(feature = "blog")]
         {
             pages.push(Page {

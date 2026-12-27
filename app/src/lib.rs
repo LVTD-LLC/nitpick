@@ -247,7 +247,7 @@ pub fn build_configured(
             urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" {
                 (docs_urls)
                 url { loc { (cfg.site_url.trim_end_matches('/')) "/" } }
-                @for path in views::company::PATHS.iter().chain(&views::legal::PATHS) {
+                @for path in views::company::PATHS.iter().chain(&views::legal::PATHS).chain(&views::tools::PATHS) {
                     url { loc { (cfg.site_url.trim_end_matches('/')) (path) } }
                 }
                 (blog_urls)
@@ -320,7 +320,13 @@ pub fn worker_router() -> axum::Router {
 /// Only public, published pages; feature-disabled and draft content never enters this list.
 pub fn indexnow_paths(state: &SharedState) -> Vec<String> {
     let mut paths = vec!["/".to_string()];
-    paths.extend(views::company::PATHS.iter().chain(&views::legal::PATHS).map(|path| path.to_string()));
+    paths.extend(
+        views::company::PATHS
+            .iter()
+            .chain(&views::legal::PATHS)
+            .chain(&views::tools::PATHS)
+            .map(|path| path.to_string()),
+    );
     #[cfg(feature = "blog")]
     {
         paths.push("/blog".into());

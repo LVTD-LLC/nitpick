@@ -126,7 +126,7 @@ CodeRabbit reviews public repositories for free and summarizes PRs on private on
 
 **Can an AI reviewer replace human code review?**
 
-No. Treat it as a first pass that catches the obvious failure before a person spends time on the PR. A high score means the reviewer found little risk, not that the code is correct. Keep your tests and your human reviewers. Our guide to [reviewing AI-generated code](/blog/review-ai-generated-code) shows six checks a person or your CI can run.
+No. Treat it as a first pass that catches the obvious failure before a person spends time on the PR. A high score means the reviewer found little risk, not that the code is correct. Keep your tests and your human reviewers. A CODEOWNERS file can pick those reviewers for you, and our free [CODEOWNERS checker](/tools/codeowners-validator) shows who it picks. Our guide to [reviewing AI-generated code](/blog/review-ai-generated-code) shows six checks a person or your CI can run.
 
 **Which AI code reviewer is cheapest for small teams?**
 

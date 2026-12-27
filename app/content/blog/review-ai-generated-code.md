@@ -69,7 +69,7 @@ git diff --stat "$base" HEAD
  tests/test_coupons.py | 10 +++++++++-
 ```
 
-Two files for a coupon fix is about right. Slow down if you see CI workflows, lockfiles, test settings or folders the task never mentioned.
+Two files for a coupon fix is about right. Slow down if you see CI workflows, lockfiles, test settings or folders the task never mentioned. On GitHub, a CODEOWNERS file can ask the right person whenever those files change. Our [CODEOWNERS validator](/tools/codeowners-validator) shows who owns a path before you rely on it.
 
 Look up any new package before you install it. In a [study of 16 models](https://arxiv.org/abs/2406.10279) last revised in March 2025, an average of at least 5.2% of the packages suggested by commercial models didn't exist. Newer models may do better, but an attacker can register an invented name, so a package that exists still needs a look.
 

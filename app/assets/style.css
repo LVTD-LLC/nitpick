@@ -471,6 +471,22 @@ fieldset > .hint { margin-top: 10px; }
 .admin-table td { white-space: nowrap; }
 .admin-pagination { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 
+/* ---------- Free tools: a checker above an article ---------- */
+.tool .blog-heading { margin-bottom: 24px; }
+.tool-panel { margin-bottom: 56px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+.tool-panel .form { gap: 8px; margin-top: 0; }
+.tool-panel textarea { margin-bottom: 8px; font: 13px/1.65 var(--mono); }
+.tool-panel h2 { margin-top: 32px; font-size: 20px; }
+.tool-panel h3 { margin-top: 24px; font-size: 16px; }
+.tool-panel h2 + p { margin-top: 8px; }
+.tool-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; padding: 0; list-style: none; font-size: 14px; overflow-wrap: anywhere; }
+.tool-list:empty { display: none; }
+.tool-list li { padding: 10px 14px; border-left: 3px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg-soft); }
+.tool-list li.error { border-left-color: var(--danger); background: var(--danger-soft); }
+.tool-list li.warning { border-left-color: var(--warn); background: var(--warn-soft); }
+.tool-list .link-button { color: inherit; font-weight: 600; }
+.tool-list code { display: block; font-weight: 500; }
+
 /* ---------- Legal, blog and docs ---------- */
 .legal { max-width: 720px; }
 .legal-updated { margin: 8px 0 32px; }

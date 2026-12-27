@@ -67,6 +67,7 @@ pub fn router(state: SharedState) -> Router {
         .route("/contact", public_page(&state, contact))
         .route("/terms", public_page(&state, terms))
         .route("/privacy", public_page(&state, privacy))
+        .route(views::tools::CODEOWNERS_PATH, public_page(&state, codeowners))
         .route("/healthz", get(healthz))
         .route("/nitpick-cli.tar.gz", get(cli_source))
         .route("/assets/{*path}", get(assets::serve))
@@ -268,6 +269,11 @@ fn privacy(state: &SharedState, user: Option<&User>) -> Markup {
     let page =
         Page { title: "Privacy Policy", path: "/privacy", user, body: views::legal::privacy(turnstile_enabled(state)) };
     views::layout(state, page)
+}
+
+fn codeowners(state: &SharedState, user: Option<&User>) -> Markup {
+    let (path, title, _) = views::tools::PAGES[0];
+    views::layout(state, Page { title, path, user, body: views::tools::codeowners(state) })
 }
 
 #[cfg(feature = "auth")]

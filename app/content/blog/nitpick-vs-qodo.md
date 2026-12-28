@@ -4,11 +4,12 @@ slug = "nitpick-vs-qodo"
 description = "Qodo vs Nitpick compared: Qodo's pooled-credit pricing, review depth and rules system against Nitpick's merge score and bring-your-own-model reviews."
 author = "Nitpick team"
 date = "2026-12-15"
+updated = "2026-12-28"
 +++
 
 Qodo (formerly CodiumAI) is built for teams that want code review governed by rules: a rules system with no limits, a context engine across repos, and review depth that scales with the risk of each change.
 
-Nitpick is the lighter option: a GitHub App that posts one updated summary per PR with a 1–5 merge safety score, from models you choose and pay for directly. Qodo's prices below are from its pricing page as of December 15, 2026.
+Nitpick is the lighter option: a GitHub App that posts one updated summary per PR with a 1–5 merge safety score, from models you choose and pay for directly. Qodo's prices below are from its pricing page as of December 28, 2026.
 
 ## Our take
 

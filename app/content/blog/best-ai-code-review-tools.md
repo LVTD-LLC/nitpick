@@ -4,12 +4,12 @@ slug = "best-ai-code-review-tools"
 description = "Nine AI PR review tools compared on price and PR output, including CodeRabbit, Greptile, Bugbot, Copilot, Claude, Codex and Qodo."
 author = "Nitpick team"
 date = "2026-12-15"
-updated = "2026-12-24"
+updated = "2026-12-28"
 +++
 
 Every AI code review tool promises to catch bugs before merge. The differences show up later: in the bill, in how many comments land on each PR, and in whether you can see what the reviewer actually checked.
 
-We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked on December 24, 2026 (Claude on December 23), and each entry says who should pick it over us.
+We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked between December 23 and 28, 2026, and each entry says who should pick it over us.
 
 ## The short version
 
@@ -19,7 +19,7 @@ We build [Nitpick](/), so we're biased. We've tried to keep this list useful any
 | **CodeRabbit** | Credits ("Carrots", $1 each) per review | Public repositories; summaries only on private ones | Teams that want the broadest feature set |
 | **Greptile** | $1 per credit, 1 credit per Base review | 100 trial credits for two weeks | Large codebases that need whole-repo context |
 | **Cursor Bugbot** | Usage-based, on plans from $30/month | None for new customers | Teams already living in Cursor, now Grok Build |
-| **GitHub Copilot code review** | GitHub AI Credits per review | Part of Copilot plans | Teams already paying for Copilot |
+| **GitHub Copilot code review** | GitHub AI Credits per review | Eligible students, teachers and maintainers; not in Copilot Free | Teams already paying for Copilot |
 | **Codex code review** | Part of a paid ChatGPT plan, from $20/month | None on GitHub | Teams already paying for ChatGPT |
 | **Claude Code Review** | Token usage billed on top of a Team or Enterprise plan | None for the managed service | Teams already on a Claude organization plan |
 | **Qodo** | $30/month for 2,000 pooled credits | 14-day trial | Teams that want rules and review depth matched to risk |
@@ -74,7 +74,7 @@ Cursor is now called Grok Build, but Bugbot keeps its name. It reviews PRs on Gi
 
 Copilot code review is built into GitHub. You request a review from Copilot like you would from a teammate, or turn on automatic reviews per repository.
 
-**Pricing:** each review consumes GitHub AI Credits. GitHub's docs estimate about $0.25 for a Lite review, $1.50 for Balanced and $10 for Max, plus GitHub Actions minutes for its agentic context gathering. Copilot Pro is $10 per user per month and Pro+ is $39.
+**Pricing:** each review consumes GitHub AI Credits. GitHub's docs estimate about $0.25 for a Lite review, $1.50 for Balanced and $10 for Max, plus GitHub Actions minutes for its agentic context gathering. Copilot Pro is $10 a month and Pro+ is $39. Copilot Free can't review pull requests. See [how many reviews each plan covers](/blog/copilot-code-review-cost).
 
 **Pick it if:** you already pay for Copilot and want zero new vendors. See [Nitpick vs GitHub Copilot code review](/blog/nitpick-vs-copilot-code-review).
 

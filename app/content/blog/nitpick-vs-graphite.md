@@ -4,11 +4,12 @@ slug = "nitpick-vs-graphite"
 description = "Graphite code review vs Nitpick: per-seat pricing for unlimited AI reviews and stacked PRs, compared with a bring-your-own-model GitHub reviewer."
 author = "Nitpick team"
 date = "2026-12-15"
+updated = "2026-12-28"
 +++
 
 Graphite isn't just an AI reviewer. It's a code review platform: stacked PRs, a review inbox, a merge queue and CI optimization, with AI reviews from Graphite Agent built in.
 
-Nitpick does one thing: it reviews GitHub PRs and posts one updated summary with a 1–5 merge safety score. The question is whether you want to change how your team reviews code or just add a reviewer. Graphite's prices below are from its docs as of December 15, 2026.
+Nitpick does one thing: it reviews GitHub PRs and posts one updated summary with a 1–5 merge safety score. The question is whether you want to change how your team reviews code or just add a reviewer. Graphite's prices below are from its docs as of December 28, 2026.
 
 ## Our take
 
@@ -39,7 +40,7 @@ Nitpick has no seats. The hosted beta is free and opens by invitation from the [
 
 ## Why teams pick Nitpick over Graphite
 
-**No new workflow to adopt.** Nitpick works on the PRs you already open. Nobody has to learn stacking.
+**No new workflow to adopt.** Nitpick works on the PRs you already open. Nobody has to learn stacking. If stacking is the part you want, GitHub now has its own [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs), and our guide shows [how to split a branch into a stack](/blog/pull-request-size).
 
 **No per-seat math.** Adding a developer, a contractor or an agent that opens PRs doesn't change what you pay per month.
 

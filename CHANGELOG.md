@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — Blog: what Copilot code review costs
+
+- Published a guide to GitHub Copilot code review costs: how many reviews each plan covers, how to cap spending, the defaults that change on December 30 and January 14, and counts from 3,440 results Copilot posted on public pull requests.
+- Corrected the Copilot comparison and the tool roundup: Copilot now gives an approval assessment and can approve pull requests, and Copilot Free can't review pull requests.
+- Rechecked Graphite and Qodo prices. The Graphite comparison now mentions GitHub's own stacked pull requests.
+
 ## 2026-12-27 — Free tool: CODEOWNERS validator
 
 - Added a CODEOWNERS checker at `/tools/codeowners-validator`. It finds lines GitHub skips and rules that never apply, and shows who owns each path. It runs in the browser and sends nothing to the server.

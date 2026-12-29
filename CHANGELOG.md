@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Blog: GitHub stacked pull requests
+
+- Published a tested guide to GitHub's stacked pull requests: how to create, update and merge a stack, why a review job that uses `GITHUB_BASE_REF` rereads the lower layers, when workflows miss the `stacked` event, and how 403 popular public repositories use stacks. The pull request size guide and the Graphite comparison link to it.
+
 ## 2026-12-28 — Blog: what Copilot code review costs
 
 - Published a guide to GitHub Copilot code review costs: how many reviews each plan covers, how to cap spending, the defaults that change on December 30 and January 14, and counts from 3,440 results Copilot posted on public pull requests.

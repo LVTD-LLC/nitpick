@@ -4,6 +4,7 @@ slug = "pull-request-size"
 description = "Aim for one change under 200 lines and look for a split at 400. See what 8,482 merged pull requests show about size, and how to split a big one."
 author = "Nitpick team"
 date = "2026-12-26"
+updated = "2026-12-29"
 +++
 
 Aim for one change that takes fewer than 200 changed lines, not counting lockfiles and generated code. At 400, look for a place to split. Past 1,000, split it or ask your reviewer first.
@@ -139,7 +140,7 @@ The `sed -i` line is for Linux. On a Mac, use `sed -i ''` or edit the file yours
 
 Each branch above builds on the one before. Open the first pull request against `main`, the second against `split-1-deps`, and the third against `split-2-move`. Each one then shows only its own changes.
 
-GitHub now supports this directly as [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs). It shows the order, applies the rules for `main` to every layer, and updates the rest when the bottom one merges. When your branches already line up, it [offers to turn them into a stack](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests). All branches must be in the same repository, so this doesn't work from a fork.
+GitHub now supports this directly as [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs). It shows the order, applies the rules for `main` to every layer, and updates the rest when the bottom one merges. When your branches already line up, it [offers to turn them into a stack](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests). All branches must be in the same repository, so this doesn't work from a fork. We [tested stacks and what they change for CI and review bots](/blog/github-stacked-pull-requests).
 
 Without that feature you have to update the later branches yourself. After a squash merge of the first one, `git rebase --onto main split-1-deps split-2-move` moves the second onto the new `main` without repeating the first.
 

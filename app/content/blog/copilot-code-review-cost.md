@@ -4,13 +4,14 @@ slug = "copilot-code-review-cost"
 description = "Copilot code review costs about $0.25, $1.50 or $10 per review. See what each plan covers, how to cap spending, and what 3,440 public results show."
 author = "Nitpick team"
 date = "2026-12-28"
+updated = "2026-12-30"
 +++
 
 A GitHub Copilot code review costs about **$1.50** at the default setting. GitHub's own averages are $0.25 for Lite, $1.50 for Balanced and $10 for Max. Private repositories also use GitHub Actions minutes.
 
 Many requests never get a review. We make [Nitpick](/), another AI code reviewer, and on December 28, 2026 we looked at 3,440 results that Copilot had posted on public pull requests. In 1,366 of them, or 40%, there was no review. Copilot only said that the person who asked had insufficient quota. We can't tell whether they had used up their credits or never had any for code review.
 
-Two defaults are also about to change, one on December 30 and one on January 14. Both can move or raise your bill.
+Two default settings also affect the cost. Since December 30, organizations on Copilot Business or Enterprise with paid usage turned on pay for licensed members' reviews, unless an owner chose otherwise. On January 14, the default effort changes.
 
 ## Price per review
 
@@ -72,13 +73,13 @@ It's about the person who asked, not the repository. For automatic reviews, that
 
 1. **Ask again at Lite**, if some credits are left. Most of these messages suggest a lower effort level. On average, Lite uses a sixth of the credits of Balanced.
 2. **Allow extra spending.** On an individual plan, set a budget for additional usage. In an organization, an admin controls this.
-3. **Let the organization pay.** An owner can bill reviews by licensed members to the organization that owns the repository.
+3. **Let the organization pay.** An owner can bill reviews by licensed members to the organization that owns the repository. Since December 30 that's the default where paid usage is on and nobody made a choice.
 4. **Wait for the reset.** Credits return on the first day of the month at 00:00 UTC. Unused ones don't carry over.
 
 ## Three dates to know
 
-- **December 30, 2026: organizations start paying by default.** This affects Copilot Business and Enterprise. If nobody has chosen who pays for reviews by licensed members, [the bill moves from the member to the organization](https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/). To keep the old behavior, an owner selects **Member**. Accounts without paid usage turned on are set to Member.
-- **December 31, 2026: a discount ends.** Automatic reviews at Adaptive effort are 30% off until 23:59 Pacific time.
+- **December 30, 2026: organizations pay by default.** This affects Copilot Business and Enterprise. If nobody chose who pays for reviews by licensed members, [the bill moved from the member to the organization](https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/). To go back, an owner selects **Member**. GitHub said accounts without paid usage turned on would be set to Member.
+- **December 31, 2026: a discount ends.** The 30% discount on automatic reviews at Adaptive effort lasts through 23:59 Pacific time that day.
 - **January 14, 2027: the default effort becomes Adaptive.** [GitHub's announcement](https://github.blog/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/) says this applies only where nobody has set a level. Adaptive can choose Max unless you set a lower maximum.
 
 The January change could go either way. Our sample had 172 Adaptive reviews: 48 Lite, 89 Balanced and 35 Max. At GitHub's averages that's about $2.90 each, against $1.50 for Balanced. Treat that as a rough hint. All 35 Max reviews came from 9 of the 40 accounts using Adaptive, and our two smaller samples came out higher, at $3.50 to $4.90.

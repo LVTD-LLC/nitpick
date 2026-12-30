@@ -4,7 +4,7 @@ slug = "nitpick-vs-copilot-code-review"
 description = "GitHub Copilot code review vs Nitpick: cost per review, approvals, model choice, and when a dedicated PR reviewer is worth adding."
 author = "Nitpick team"
 date = "2026-12-15"
-updated = "2026-12-28"
+updated = "2026-12-30"
 +++
 
 If you already pay for GitHub Copilot, you already have an AI code reviewer. Request a review from Copilot like a teammate, or turn on automatic reviews for a repository. That's a strong default.
@@ -36,7 +36,7 @@ Add or switch to **Nitpick** if you want to pick the model, prefer a 1–5 score
 
 Each Copilot review consumes GitHub AI Credits. GitHub's own estimates are about $0.25 for a Lite review, $1.50 for Balanced and $10 for Max, with wide ranges depending on PR size. Agentic context gathering also uses GitHub Actions minutes, which are free on public repositories with standard runners. Organizations can let members without a Copilot license use code review, billed to the org.
 
-Quota is a common blocker: 40% of the results Copilot posted on public PRs in our December 7–13 sample were quota messages, not reviews. Our guide to [what Copilot code review costs](/blog/copilot-code-review-cost) shows how many reviews each plan covers, how to cap spending, and which defaults change on December 30 and January 14.
+Quota is a common blocker: 40% of the results Copilot posted on public PRs in our December 7–13 sample were quota messages, not reviews. Our guide to [what Copilot code review costs](/blog/copilot-code-review-cost) shows how many reviews each plan covers, how to cap spending, and what the default changes of December 30 and January 14 mean for your bill.
 
 Nitpick's hosted beta is free and opens by invitation from the [waitlist](/waitlist). Default GitHub reviews there run on shared free models, with no API key or card. To use any other model, add your own OpenRouter key and pay that model's price directly. At the time of writing, Nitpick adds no fee on top. Free models have rate limits, and Nitpick never switches you to a paid model on its own. You can show each review's reported cost on the PR.
 

@@ -1,12 +1,13 @@
 +++
 title = 'What does "nit" mean in code review?'
 slug = "what-does-nit-mean-in-code-review"
-description = "Nit marks a small code review comment that shouldn't block the merge. We counted 11,650 public comments to see how reviewers really use it."
+description = "Nit is short for nitpick: a small code review comment that shouldn't block the merge. See what \"approve with nits\" means and how reviewers use it."
 author = "Nitpick team"
 date = "2026-12-26"
+updated = "2026-12-30"
 +++
 
-"Nit" is short for nitpick. In a code review it marks a small comment that shouldn't hold up the merge: a clearer name, a typo, a tidier line. Fix it if you agree. If you don't, say so in a sentence and move on.
+"Nit" is short for nitpick. It isn't an acronym, so it has no full form. In a code review it marks a small comment that shouldn't hold up the merge: a clearer name, a typo, a tidier line. Fix it if you agree. If you don't, say so in a sentence and move on.
 
 ```prompt
 nit: `retries` would be clearer than `n` here
@@ -24,6 +25,19 @@ Usually not, but the guides don't fully agree. Google's public review guide says
 [Conventional Comments](https://conventionalcomments.org/), a popular format for labeling review comments, calls nitpicks "trivial preference-based requests" that "should be non-blocking by nature."
 
 So the safe reading is: do it if it takes a minute, and don't let it delay the merge. If your team means something else, write it down.
+
+## What "approve with nits" means
+
+The reviewer has approved the change and left a few small comments. They're happy for you to merge once the repository's other rules are met. Fix the nits you agree with first, and answer the rest in a sentence. "LGTM with nits" usually means the same thing (LGTM is "looks good to me"), but check that they also clicked **Approve**.
+
+Most branches still change before the merge. On December 30 we went back to the sample described below and found 96 approvals that came with a nit on the code and were later merged:
+
+- In 85 of them (89%), the branch changed between the approval and the merge. For approvals with other comments but no nit, it was 77% of 524.
+- In 65, GitHub marked a nit as outdated, which usually means the code under it changed.
+
+Some of those branches were rebased, and we didn't check whether each change fixed the nit. A third of the 96 approvals also come from one project, Ruff.
+
+**Before you push a fix, check whether a new push will cancel the approval.** A repository can [dismiss stale approvals](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). With that setting on, a push that changes the diff removes the approval, and you need a new one before you can merge. Push all your nit fixes together, then ask for one more look. If you review in a repository like that, each nit may cost both of you a second round.
 
 ## What 11,650 comments show
 
@@ -120,17 +134,18 @@ A few limits:
 - We chose the projects because they're large and active. They don't stand for every team, and private teams may behave differently.
 - We counted a comment as a nit only when it opened with the label, including forms like "[nit]", "super nit" and "nitpick:". A nit mentioned later in the text wasn't counted.
 - Some people used the label far more than others. In Airflow, one reviewer wrote 46 of the 102 nits.
+- For approvals with nits, we compared the commit the reviewer approved with the last commit on the branch. The 96 come from 11 of the 16 projects and leave out approvals that were later dismissed.
 - Some projects approve in other ways. Kubernetes reviewers approve with [comment commands](https://www.kubernetes.dev/docs/guide/owners/), so GitHub's approval figures run low. Leaving out any one project kept approvals between 22% and 32% for reviews with only nits, and between 9% and 13% for reviews with none.
 
 ## FAQ
 
-**What does "nit" stand for?**
+**What is the full form of "nit" in code review?**
 
-It isn't an acronym. It's short for "nitpick."
+There isn't one. "Nit" is short for "nitpick," not an acronym.
 
-**What does "LGTM with nits" mean?**
+**What do LGTM and PTAL mean?**
 
-"Looks good to me, with small comments." The reviewer is happy for you to merge. Fix the nits you agree with first.
+LGTM is "looks good to me": the reviewer is happy with the change. PTAL is "please take a look," or "please take another look" after an update.
 
 **Is it rude to leave nits?**
 

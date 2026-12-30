@@ -96,7 +96,7 @@ Graphite is a code review platform first: stacked PRs, an inbox, a merge queue a
 
 ## 8. Claude Code Review
 
-Claude Code Review is Anthropic's managed reviewer for GitHub. Several agents read each PR, a verification step checks their findings, and the results arrive as inline comments marked Important, Nit or Pre-existing.
+Claude Code Review is Anthropic's managed reviewer for GitHub. Several agents read each PR, a verification step checks their findings, and the results arrive as inline comments marked Important, [Nit](/blog/what-does-nit-mean-in-code-review) or Pre-existing.
 
 **Pricing:** you need a Claude Team or Enterprise plan, and reviews are billed on token usage on top of it. Anthropic lists no fixed price per review. New repositories start on a review after every push, so set a monthly limit first.
 

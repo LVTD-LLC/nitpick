@@ -144,4 +144,4 @@ One likely reason is that the prompt asks for issues and never says that none is
 
 **Should the prompt ask for style fixes?**
 
-Not in the same review. A formatter and a linter catch most of it the same way every time, and style comments bury the one that matters.
+Not in the same review. A formatter and a linter catch most of it the same way every time, and a pile of [nits](/blog/what-does-nit-mean-in-code-review) buries the comment that matters.

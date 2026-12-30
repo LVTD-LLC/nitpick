@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 — Blog: what "approve with nits" means
+
+- The guide to "nit" now explains "approve with nits", with counts of what happened after 96 such approvals and a warning about repositories that dismiss stale approvals. It also answers what the full form of "nit" is. The tool roundup and the code review prompt post link to it.
+- Updated the Copilot cost guide and comparison now that organizations pay for members' reviews by default, a change GitHub announced for December 30.
+
 ## 2026-12-29 — Blog: GitHub stacked pull requests
 
 - Published a tested guide to GitHub's stacked pull requests: how to create, update and merge a stack, why a review job that uses `GITHUB_BASE_REF` rereads the lower layers, when workflows miss the `stacked` event, and how 403 popular public repositories use stacks. The pull request size guide and the Graphite comparison link to it.

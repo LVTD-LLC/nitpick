@@ -30,10 +30,10 @@ So the safe reading is: do it if it takes a minute, and don't let it delay the m
 
 The reviewer has approved the change and left a few small comments. They're happy for you to merge once the repository's other rules are met. Fix the nits you agree with first, and answer the rest in a sentence. "LGTM with nits" usually means the same thing (LGTM is "looks good to me"), but check that they also clicked **Approve**.
 
-Most branches still change before the merge. On December 30 we went back to the sample described below and found 96 approvals that came with a nit on the code and were later merged:
+Most branches still change before the merge. On December 30 we went back to the sample described below and found 96 approvals that came with a nit on the code, on pull requests that were later merged:
 
 - In 85 of them (89%), the branch changed between the approval and the merge. For approvals with other comments but no nit, it was 77% of 524.
-- In 65, GitHub marked a nit as outdated, which usually means the code under it changed.
+- In 65 of those 85, GitHub marked a nit as outdated, which usually means the code under it changed.
 
 Some of those branches were rebased, and we didn't check whether each change fixed the nit. A third of the 96 approvals also come from one project, Ruff.
 

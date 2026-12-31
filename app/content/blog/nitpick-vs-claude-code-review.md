@@ -99,7 +99,7 @@ Nitpick's hosted service fetches the patch and a few short excerpts from GitHub,
 
 **Follow-up.** It resolves its own comment threads when you fix the problem and reads replies to its earlier findings.
 
-**Rules.** `REVIEW.md` can redefine severity, cap minor comments and add checks for a folder. Protect your default branch to use all of it.
+**Rules.** `REVIEW.md` can redefine severity, cap minor comments and add checks for a folder. Protect your default branch to use all of it. If you run more than one reviewer, see [which files each one reads](/blog/code-review-instructions).
 
 **Bigger organizations.** It supports GitHub Enterprise Server, can cover a whole GitHub.com organization and shows the estimated cost per repository. Nitpick is young and has no enterprise controls.
 

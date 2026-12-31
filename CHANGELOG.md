@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — Blog: code review instructions
+
+- Published a guide to the instruction files eight AI code reviewers read, how much of each file they use, and whether a pull request can change its own rules. It has a shared setup to copy and counts from 1,740 popular public repositories. The Claude and Codex comparisons, the Copilot cost guide and the code review prompt post link to it.
+
 ## 2026-12-30 — Blog: what "approve with nits" means
 
 - The guide to "nit" now explains "approve with nits", with counts of what happened after 96 such approvals and a warning about repositories that dismiss stale approvals. It also answers what the full form of "nit" is. The tool roundup and the code review prompt post link to it.

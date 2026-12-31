@@ -23,7 +23,7 @@ Copilot charges in AI credits, and one credit is $0.01. These are [GitHub's esti
 | Balanced (default) | $0.25 to $5 | $1.50 |
 | Max | $1.50 to $25 | $10 |
 
-There's a fourth setting, Adaptive, which picks one of the three for each pull request. Larger pull requests and longer custom instructions cost more. GitHub chooses the model and doesn't say which one it used.
+There's a fourth setting, Adaptive, which picks one of the three for each pull request. Larger pull requests and longer [custom instructions](/blog/code-review-instructions) cost more. GitHub chooses the model and doesn't say which one it used.
 
 You pay for every review, not for every pull request. If Copilot reviews each push, five pushes can mean five more charges.
 

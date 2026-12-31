@@ -52,9 +52,7 @@ Replace the `AccountScope` line and the folder with your own. Keep the section n
 - [Shared rules](../AGENTS.md)
 ```
 
-Bugbot reads up to 30,000 characters of it. It also follows links inside `AGENTS.md`, so other Markdown files you link there can load as rules too.
-
-The file has to be inside `.cursor/`. Bugbot ignores a `BUGBOT.md` in the root of the repository.
+Keep `BUGBOT.md` inside `.cursor/`, because Bugbot ignores one in the root of the repository. It reads up to 30,000 characters of `AGENTS.md` and also follows the links in it, so other Markdown files you link there can load as rules too.
 
 **3. Use Greptile? Copy the section into `.greptile/rules.md`.** Greptile's command-line setup [imports `AGENTS.md` and `CLAUDE.md`](https://www.greptile.com/docs/code-review/cli-onboarding) as rules for your whole organization. Its documentation doesn't say that later edits to those files carry over.
 

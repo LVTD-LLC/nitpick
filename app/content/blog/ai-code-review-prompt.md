@@ -119,7 +119,7 @@ That's a real choice. Nitpick asks the model to drop what it can't prove. That s
 
 - **Add what the code can't show.** "Amounts are in cents." "This endpoint is public." "Old clients still send the `v1` field." A model can't trace a rule it has never seen.
 - **Ask for one thing at a time.** For security, use a security prompt. Claude Code's has a long list of things not to report, which is worth reading even if you use another tool.
-- **Keep the rules in the repository.** Codex reads `AGENTS.md`. Nitpick reads up to 4 KB each of `.nitpick/review.md` and `AGENTS.md`, as context rather than commands. It takes them from the base branch, so a pull request can't swap out that copy.
+- **Keep the rules in the repository.** Codex reads `AGENTS.md`. Nitpick reads up to 4 KB each of `.nitpick/review.md` and `AGENTS.md`, as context rather than commands. It takes them from the base branch, so a pull request can't swap out that copy. Other tools do this differently: see [which instruction files each reviewer reads](/blog/code-review-instructions).
 - **Change one rule at a time.** Keep a few old diffs: some with a known bug, some clean. Run them again after each edit. The clean ones show whether your prompt invents problems.
 
 ## What a prompt can't fix

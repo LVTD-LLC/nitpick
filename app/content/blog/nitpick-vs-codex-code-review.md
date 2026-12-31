@@ -79,7 +79,7 @@ You need push or admin permission on the repository to change its settings.
 
 If nothing happens, check both switches. OpenAI's [setup guide](https://learn.chatgpt.com/docs/third-party/github) lists the repository setting and the personal one as separate things to confirm. Also use the exact phrase: `@codex review`.
 
-To add your own rules, put a `## Code Review Rules` section in `AGENTS.md`. Codex applies the root file and any closer one that covers the changed files. Nitpick reads the root `AGENTS.md` too, so short rules there can serve both.
+To add your own rules, put a `## Code Review Rules` section in `AGENTS.md`. Codex applies the root file and any closer one that covers the changed files. Nitpick reads the root `AGENTS.md` too, so short rules there can serve both. Our guide to [code review instructions](/blog/code-review-instructions) covers six other reviewers.
 
 ## A quiet review isn't an approval
 

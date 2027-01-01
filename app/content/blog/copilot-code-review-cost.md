@@ -125,7 +125,7 @@ Multiply the counts by $0.25, $1.50 and $10 for a rough total. GitHub's search s
 
 If you already pay for Copilot and open a few pull requests a week, yes, try it first. There's nothing to install, and Lite is cheap. Large teams that want a review on every push should do the math above before turning that on.
 
-If you'd rather choose the model and pay for its tokens directly, that's how Nitpick works. The hosted beta is free, runs on shared free models by default and opens by invitation: [join the waitlist](/waitlist). Free models have rate limits too. Our [Nitpick and Copilot comparison](/blog/nitpick-vs-copilot-code-review) lists where each one is better, and the [tool roundup](/blog/best-ai-code-review-tools) has prices for seven others.
+If you'd rather choose the model and pay for its tokens directly, that's how Nitpick works. The hosted beta is free, runs on shared free models by default and opens by invitation: [join the waitlist](/waitlist). Free models have rate limits too, and so does [CodeRabbit](/blog/coderabbit-rate-limit). Our [Nitpick and Copilot comparison](/blog/nitpick-vs-copilot-code-review) lists where each one is better, and the [tool roundup](/blog/best-ai-code-review-tools) has prices for seven others.
 
 ## How we counted
 

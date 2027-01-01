@@ -3078,6 +3078,7 @@ async fn hosted_waitlist(pool: PgPool) {
     let (_, router) = app::build(cfg, pool);
     let (_, _, home) = send(&router, get("/", None)).await;
     let (before_footer, footer) = home.split_once("<footer").unwrap();
+    assert!(footer.contains(&format!("© {} ", time::OffsetDateTime::now_utc().year())));
     assert!(!home.contains("on our servers"));
     let header = before_footer.split_once("<header").unwrap().1.split_once("</header>").unwrap().0;
     assert!(header.contains("href=\"https://github.com/LVTD-LLC/nitpick\""));

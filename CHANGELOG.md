@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Copyright year
+
+- Show the current year automatically in the site footer.
+
 ## 2027-01-01 — Blog: CodeRabbit rate limits
 
 - Published a guide to CodeRabbit's "Review limit reached" message: the limits on each plan, the free limits by star count as observed in 1,749 comments, how to use fewer reviews, and how often public pull requests hit the limit.

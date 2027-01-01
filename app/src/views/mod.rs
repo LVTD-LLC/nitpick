@@ -137,7 +137,7 @@ pub fn layout_with_metadata(
                 footer class="site-footer" {
                     div class="container footer-inner" {
                         span class="muted" {
-                            "© " (legal::COMPANY) ". "
+                            "© " (time::OffsetDateTime::now_utc().year()) " " (legal::COMPANY) ". "
                             // Optional attribution: remove this link if you prefer.
                             a href=(attribution::URL) { (attribution::CREDIT) }
                         }

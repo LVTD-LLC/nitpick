@@ -4,19 +4,19 @@ slug = "best-ai-code-review-tools"
 description = "Nine AI PR review tools compared on price and PR output, including CodeRabbit, Greptile, Bugbot, Copilot, Claude, Codex and Qodo."
 author = "Nitpick team"
 date = "2026-12-15"
-updated = "2026-12-28"
+updated = "2027-01-01"
 +++
 
 Every AI code review tool promises to catch bugs before merge. The differences show up later: in the bill, in how many comments land on each PR, and in whether you can see what the reviewer actually checked.
 
-We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked between December 23 and 28, 2026, and each entry says who should pick it over us.
+We build [Nitpick](/), so we're biased. We've tried to keep this list useful anyway: every price below comes from the vendor's own pricing page or docs, checked between December 23, 2026 and January 1, 2027, and each entry says who should pick it over us.
 
 ## The short version
 
 | Tool | Pricing model | Free option | Best for |
 | --- | --- | --- | --- |
 | **Nitpick** | Free on shared models; bring an OpenRouter key for others | Free beta by invitation, MIT CLI | GitHub teams who want a merge score and control over models and cost |
-| **CodeRabbit** | Credits ("Carrots", $1 each) per review | Public repositories; summaries only on private ones | Teams that want the broadest feature set |
+| **CodeRabbit** | Credits ("Carrots", $1 each) per review | Public repositories; $50 a month of credit on a personal account; summaries only for private organization repositories | Teams that want the broadest feature set |
 | **Greptile** | $1 per credit, 1 credit per Base review | 100 trial credits for two weeks | Large codebases that need whole-repo context |
 | **Cursor Bugbot** | Usage-based, on plans from $30/month | None for new customers | Teams already living in Cursor, now Grok Build |
 | **GitHub Copilot code review** | GitHub AI Credits per review | Eligible students, teachers and maintainers; not in Copilot Free | Teams already paying for Copilot |
@@ -50,7 +50,7 @@ What you get on the PR is one sticky summary with a **1–5 merge safety score**
 
 CodeRabbit is the most searched name in the category and has the widest product: PR reviews, IDE and CLI reviews, a PR triage queue, security review, agentic QA and a coding agent.
 
-**Pricing:** reviews cost "Carrots", where 1 Carrot is $1. On Essentials a review costs 1 Carrot; on Advanced it costs 3 and adds security review, blast radius and architecture impact. Enterprise uses an annual commitment. Those prices cover up to 25 files on Essentials and 50 on Advanced, and each re-review counts. Reviews on public repositories are free. Private ones get PR summaries on the Free plan and a 14-day trial of Advanced.
+**Pricing:** reviews cost "Carrots", where 1 Carrot is $1. On Essentials a review costs 1 Carrot; on Advanced it costs 3 and adds security review, blast radius and architecture impact. Enterprise uses an annual commitment. Those prices cover up to 25 files on Essentials and 50 on Advanced, and each re-review counts. Reviews on public repositories are free, with [hourly limits that depend on stars](/blog/coderabbit-rate-limit). On a personal GitHub account, one developer gets $50 of credit a month for private ones. Organizations get PR summaries on the Free plan and a 14-day trial of Advanced.
 
 **Pick it if:** you want one vendor for review, triage and security, across several Git hosts. Read our [Nitpick vs CodeRabbit](/blog/nitpick-vs-coderabbit) comparison for the details.
 
@@ -122,7 +122,7 @@ Codex reviews a GitHub PR when you comment `@codex review`, or automatically if 
 
 **Which AI code review tool is free?**
 
-CodeRabbit reviews public repositories for free and summarizes PRs on private ones. Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's hosted beta is free by invitation, and its CLI runner is MIT licensed. Qualifying open source projects can apply for free Greptile use. For private code, CodeRabbit and Qodo have 14-day trials, and Greptile gives you 100 credits for two weeks.
+CodeRabbit reviews public repositories for free, and one developer on a personal GitHub account gets $50 of credit a month for private ones. Graphite's Hobby plan includes limited AI reviews on personal repos. Nitpick's hosted beta is free by invitation, and its CLI runner is MIT licensed. Qualifying open source projects can apply for free Greptile use. For private code, CodeRabbit and Qodo have 14-day trials, and Greptile gives you 100 credits for two weeks.
 
 **Can an AI reviewer replace human code review?**
 

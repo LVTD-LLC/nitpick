@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Blog: CodeRabbit rate limits
+
+- Published a guide to CodeRabbit's "Review limit reached" message: the limits on each plan, the free limits by star count as observed in 1,749 comments, how to use fewer reviews, and how often public pull requests hit the limit.
+- Updated the CodeRabbit comparison and the tool roundup: one developer on a personal GitHub account gets $50 of credit a month for private repositories. The comparison also gives the maximum base charge per review. Both link to the guide, and so does the Copilot cost guide.
+
 ## 2026-12-31 — Blog: code review instructions
 
 - Published a guide to the instruction files eight AI code reviewers read, how much of each file they use, and whether a pull request can change its own rules. It has a shared setup to copy and counts from 1,740 popular public repositories. The Claude and Codex comparisons, the Copilot cost guide and the code review prompt post link to it.

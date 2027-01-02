@@ -230,7 +230,8 @@ async fn pass(
     // Without reasoning this model invents defects when it checks its own draft.
     let deep_check = draft.is_some() && model == REVIEWER;
     if deep_check {
-        body["reasoning"] = json!({"effort":"low"});
+        // An effort level alone can spend every output token on reasoning and return no answer.
+        body["reasoning"] = json!({"max_tokens":3000});
         body["max_tokens"] = json!(9000);
     } else if !model.starts_with("nvidia/") {
         body.as_object_mut().unwrap().remove("reasoning");
@@ -260,12 +261,32 @@ async fn pass(
         .error_for_status()?
         .json::<Value>()
         .await?;
-    let mut r: Report =
-        serde_json::from_str(reply["choices"][0]["message"]["content"].as_str().context("missing response")?)?;
+    let mut r: Report = serde_json::from_str(answer(&reply)?)?;
     ensure!((1..=5).contains(&r.score) && !r.summary.trim().is_empty() && r.summary.len() < 3000, "invalid report");
     r.cost = cost(&reply);
     r.finalize();
     Ok(r)
+}
+
+fn answer(reply: &Value) -> Result<&str> {
+    let choice = &reply["choices"][0];
+    let text = choice["message"]["content"].as_str().filter(|text| !text.trim().is_empty());
+    ensure!(
+        text.is_some() || choice["finish_reason"] != "length",
+        "the model reached its output limit before answering; retry, review a smaller PR or choose another model"
+    );
+    text.context("the model returned no answer; retry or choose another model")
+}
+#[test]
+fn empty_answers_explain_the_output_limit() {
+    let reply = |content: Value, finish: &str| json!({"choices":[{"finish_reason":finish,"message":{"content":content,"reasoning":"private"}}]});
+    assert_eq!(answer(&reply(json!("{}"), "stop")).unwrap(), "{}");
+    for content in [Value::Null, json!(" ")] {
+        let error = answer(&reply(content.clone(), "length")).unwrap_err().to_string();
+        assert!(error.contains("output limit") && !error.contains("private"));
+        assert!(answer(&reply(content, "stop")).unwrap_err().to_string().contains("no answer"));
+    }
+    assert!(answer(&json!({})).is_err());
 }
 
 impl Report {

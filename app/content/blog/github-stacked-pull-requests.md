@@ -112,7 +112,7 @@ If you use someone else's action or app, open a stack and see which files it com
 
 ### Listen for `stacked`
 
-Before linking, a workflow limited to `branches: [main]` ran only on the bottom pull request. Linking started it on the others, through an event type called `stacked`.
+Before linking, a workflow limited to `branches: [main]` ran only on the bottom pull request. Linking started it on the others, through an event type called `stacked`. Our [trigger checker](/tools/github-actions-trigger-checker) shows which line of a workflow starts or stops it.
 
 A workflow that lists its own `types` can miss that. Ours had `opened`, `synchronize`, `reopened` and `ready_for_review`, and in three of four stacks it didn't run on the upper layers when they were linked. Adding `stacked` to the list fixed it:
 

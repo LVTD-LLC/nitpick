@@ -67,7 +67,9 @@ pub fn router(state: SharedState) -> Router {
         .route("/contact", public_page(&state, contact))
         .route("/terms", public_page(&state, terms))
         .route("/privacy", public_page(&state, privacy))
+        .route(views::tools::HUB_PATH, public_page(&state, tools_hub))
         .route(views::tools::CODEOWNERS_PATH, public_page(&state, codeowners))
+        .route(views::tools::TRIGGERS_PATH, public_page(&state, triggers))
         .route("/healthz", get(healthz))
         .route("/nitpick-cli.tar.gz", get(cli_source))
         .route("/assets/{*path}", get(assets::serve))
@@ -271,9 +273,19 @@ fn privacy(state: &SharedState, user: Option<&User>) -> Markup {
     views::layout(state, page)
 }
 
-fn codeowners(state: &SharedState, user: Option<&User>) -> Markup {
+fn tools_hub(state: &SharedState, user: Option<&User>) -> Markup {
     let (path, title, _) = views::tools::PAGES[0];
+    views::layout(state, Page { title, path, user, body: views::tools::hub() })
+}
+
+fn codeowners(state: &SharedState, user: Option<&User>) -> Markup {
+    let (path, title, _) = views::tools::PAGES[1];
     views::layout(state, Page { title, path, user, body: views::tools::codeowners(state) })
+}
+
+fn triggers(state: &SharedState, user: Option<&User>) -> Markup {
+    let (path, title, _) = views::tools::PAGES[2];
+    views::layout(state, Page { title, path, user, body: views::tools::triggers(state) })
 }
 
 #[cfg(feature = "auth")]

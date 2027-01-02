@@ -2,7 +2,7 @@
 (function () {
     // Keep callbacks, private views and search parameters out of browser telemetry.
     if (location.search || location.hash || document.referrer.includes('?') ||
-        !/^\/(?:blog(?:\/[-a-z0-9/]+)?|docs(?:\/[-a-z0-9/]+)?|tools\/[-a-z0-9]+|pricing|about|projects(?:\/[-a-z0-9/]+)?|categories(?:\/[-a-z0-9/]+)?)?$/.test(location.pathname)) return;
+        !/^\/(?:blog(?:\/[-a-z0-9/]+)?|docs(?:\/[-a-z0-9/]+)?|tools(?:\/[-a-z0-9]+)?|pricing|about|projects(?:\/[-a-z0-9/]+)?|categories(?:\/[-a-z0-9/]+)?)?$/.test(location.pathname)) return;
   "use strict";
   var script = document.currentScript;
   if (!script || !script.dataset.dsn) return;

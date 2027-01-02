@@ -125,6 +125,6 @@ test('opening the waitlist form or failing it only counts a pageview', () => {
 });
 
 test('a free tool page sends only its pageview', () => {
-    const page = { pathname: '/tools/codeowners-validator' };
-    assert.deepEqual(load('', undefined, true, true, false, page).calls, [['capture', '$pageview']]);
+    for (const pathname of ['/tools', '/tools/codeowners-validator', '/tools/github-actions-trigger-checker'])
+        assert.deepEqual(load('', undefined, true, true, false, { pathname }).calls, [['capture', '$pageview']]);
 });

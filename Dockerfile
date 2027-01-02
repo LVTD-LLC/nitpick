@@ -1,4 +1,4 @@
-FROM rust:1.100.1-bookworm AS chef
+FROM rust:1.101.0-bookworm AS chef
 RUN cargo install cargo-chef --version 0.1.78 --locked
 WORKDIR /app
 ENV SQLX_OFFLINE=true

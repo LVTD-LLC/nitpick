@@ -211,7 +211,7 @@ It can, and it may catch slips. But if it misread the request, it can make the s
 
 **Can I approve a pull request that Copilot wrote for me?**
 
-You can, but it may not be enough to merge. [GitHub's docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output) say your approval of a Copilot pull request doesn't count toward required approvals, so another person has to approve it. By default, Actions workflows also wait for someone to approve them when Copilot pushes. Check that your tests ran at all.
+You can, but it may not be enough to merge. [GitHub's docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output) say your approval of a Copilot pull request doesn't count toward required approvals, so another person has to approve it. By default, Actions workflows also wait for someone to approve them when Copilot pushes. Check that your tests ran at all. If they didn't, our [GitHub Actions trigger checker](/tools/github-actions-trigger-checker) shows which line of the workflow stopped them.
 
 **What if the pull request is too big for this?**
 

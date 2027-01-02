@@ -484,6 +484,7 @@ fieldset > .hint { margin-top: 10px; }
 .tool-list li { padding: 10px 14px; border-left: 3px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg-soft); }
 .tool-list li.error { border-left-color: var(--danger); background: var(--danger-soft); }
 .tool-list li.warning { border-left-color: var(--warn); background: var(--warn-soft); }
+.tool-list li.ok { border-left-color: var(--ok); }
 .tool-list .link-button { color: inherit; font-weight: 600; }
 .tool-list code { display: block; font-weight: 500; }
 

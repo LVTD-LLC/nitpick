@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Free tool: GitHub Actions trigger checker
+
+- Added a checker at `/tools/github-actions-trigger-checker`. Paste a workflow and the changed files to see whether GitHub starts it, and which line decides. It runs in the browser and sends nothing to the server. Its answers match GitHub's on 6,504 of 6,582 results from a private test repository, and it says it can't tell for the other 78.
+- The page covers mistakes GitHub doesn't report, path patterns that match more or less than they seem to, and counts from 1,589 popular public repositories.
+- Added a `/tools` page that lists both free tools. The footer links to it. The stacked pull request guide, the AI-generated code guide and the CODEOWNERS validator link to the new checker.
+
 ## 2027-01-01 — Copyright year
 
 - Show the current year automatically in the site footer.

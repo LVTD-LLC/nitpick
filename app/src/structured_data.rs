@@ -53,6 +53,10 @@ pub fn build(state: &AppState) -> HashMap<String, Markup> {
         add(path, kind, title, description, json!({"mainEntity": organization}));
     }
     for &(path, title, description) in views::tools::PAGES {
+        if path == views::tools::HUB_PATH {
+            add(path, "CollectionPage", title, description, json!({}));
+            continue;
+        }
         let extra = json!({"applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser",
             "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}});

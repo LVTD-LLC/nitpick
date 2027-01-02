@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 — Blog: who should resolve a GitHub conversation
+
+- Published a guide to GitHub's "Resolve conversation" button: what it does and doesn't do, who resolves review threads in a sample from 706 popular public repositories, which AI reviewers close their own comments, a rule to copy, and commands that list open or silently resolved threads. The "nit" guide, the AI-generated code guide and the Claude comparison link to it.
+
 ## 2027-01-02 — Free tool: GitHub Actions trigger checker
 
 - Added a checker at `/tools/github-actions-trigger-checker`. Paste a workflow and the changed files to see whether GitHub starts it, and which line decides. It runs in the browser and sends nothing to the server. Its answers match GitHub's on 6,504 of 6,582 results from a private test repository, and it says it can't tell for the other 78.

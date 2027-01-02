@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 — Fix reviews that ended without an answer
+
+- The free default's second pass could spend its whole output limit on reasoning and return nothing, so the review failed with "missing response". Reasoning is now capped at 3,000 of its 9,000 output tokens. This applies to hosted reviews and the CLI source; CLI 0.4.1 still has the old behavior.
+- The error now says when a model reached its output limit and what to try next.
+
 ## 2027-01-02 — Free tool: GitHub Actions trigger checker
 
 - Added a checker at `/tools/github-actions-trigger-checker`. Paste a workflow and the changed files to see whether GitHub starts it, and which line decides. It runs in the browser and sends nothing to the server. Its answers match GitHub's on 6,504 of 6,582 results from a private test repository, and it says it can't tell for the other 78.

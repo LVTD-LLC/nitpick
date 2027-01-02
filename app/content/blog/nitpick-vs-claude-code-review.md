@@ -97,7 +97,7 @@ Nitpick's hosted service fetches the patch and a few short excerpts from GitHub,
 
 **Depth.** Several agents work on each review, and you can raise the level to Deep. Nitpick makes two model calls and skips a PR over 100 files or 100 KB of diff.
 
-**Follow-up.** It resolves its own comment threads when you fix the problem and reads replies to its earlier findings.
+**Follow-up.** It resolves its own comment threads when you fix the problem and reads replies to its earlier findings. Nitpick leaves its threads for you to resolve. Here's [how often six other AI reviewers close their own](/blog/resolve-conversation-github).
 
 **Rules.** `REVIEW.md` can redefine severity, cap minor comments and add checks for a folder. Protect your default branch to use all of it. If you run more than one reviewer, see [which files each one reads](/blog/code-review-instructions).
 

@@ -153,4 +153,4 @@ Not by itself. The label is there to say "this one is minor." A long list of the
 
 **Can a nit block a merge?**
 
-The label can't. An unresolved thread can, if the repository [requires every conversation to be resolved](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) before merging. Reply, then resolve it.
+The label can't. An unresolved thread can, if the repository [requires every conversation to be resolved](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) before merging. Reply, then resolve it. Teams differ on [who should resolve a conversation](/blog/resolve-conversation-github).
